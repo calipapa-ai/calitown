@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mouse Pop</title>
-<meta name="claude:search" content="Mouse Pop. 잔디밭 구멍에서 튀어나오는 생쥐를 눌러 잡는 픽셀 아트 두더지잡기 미니게임. 금색 생쥐는 5점이고 강아지를 누르면 하트가 줄어든다. 60초 제한시간, 생쥐 10마리마다 코인 10개. 파란 고양이가 울타리 위에서 지켜보는 도트 배경.">
+<meta name="claude:search" content="Mouse Pop. 잔디밭 구멍에서 튀어나오는 생쥐를 눌러 잡는 픽셀 아트 두더지잡기 미니게임. 금색 생쥐는 5점이고 강아지를 누르면 하트가 줄어든다. 60초 제한시간, 생쥐 10마리마다 코인 50개. 파란 고양이가 울타리 위에서 지켜보는 도트 배경.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
     <p>구멍에서 생쥐가 뿅 나오면 손가락으로 콕 눌러!</p>
     <p>회색 생쥐는 1점, 반짝 금색 생쥐는 5점이야.</p>
     <p>강아지는 누르면 안 돼! 누르면 하트가 하나 줄어.</p>
-    <p>생쥐를 10마리 잡을 때마다 코인 10개를 받아.</p>
+    <p>생쥐를 10마리 잡을 때마다 코인 50개를 받아.</p>
     <p>시간은 60초! 시간이 다 되거나 하트가 다 없어지면 끝나.</p>
   </div>
 </main>
@@ -222,7 +222,7 @@ function tap(x,y){
         if(hearts<=0)over();}
       else{const p=h.who==='gold'?5:1;score+=p;got++;h.st='bonk';h.t=.35;
         parts.push({x:h.x,y:h.y-16,t:0,txt:'+'+p,c:h.who==='gold'?'#ffd23c':'#ffffff'});
-        if(got%10===0){coins+=10;try{if(parent!==window)parent.postMessage({calitown:'coin',n:10},'*')}catch(e){}banner=1.8}hud()}
+        if(got%10===0){coins+=50;try{if(parent!==window)parent.postMessage({calitown:'coin',n:50},'*')}catch(e){}banner=1.8}hud()}
       return}}
 }
 
@@ -251,7 +251,7 @@ function draw(){
   if(banner>0&&st==='play'){const y=Math.round(40-Math.max(0,banner-1.5)*40);
     ctx.fillStyle='#163a78';ctx.fillRect(28,y-14,124,22);ctx.fillStyle='#ffd23c';ctx.fillRect(30,y-12,120,18);
     for(const [cx,cy] of [[42,y-3],[138,y-3]]){ctx.fillStyle='#b8860b';ctx.fillRect(cx-4,cy-4,8,8);ctx.fillStyle='#ffe98a';ctx.fillRect(cx-3,cy-3,6,6);ctx.fillStyle='#d4a017';ctx.fillRect(cx-1,cy-2,2,4)}
-    txt('10 coin earned!',W/2,y+1,11,'#ffffff')}
+    txt('50 coin earned!',W/2,y+1,11,'#ffffff')}
   if(st==='ready'){txt('Mouse Pop',W/2,40,20,'#ffffff');txt('시작! 을 눌러줘',W/2,58,11,'#ffe066')}
   if(st==='pause')txt('잠깐 쉬는 중',W/2,46,16,'#ffffff');
   if(st==='over'){ctx.fillStyle='rgba(22,58,120,.55)';ctx.fillRect(0,0,W,H);

@@ -53,7 +53,7 @@ button svg{width:30px;height:30px;vertical-align:middle}
     <p>야옹이는 구름을 밟으면 혼자 통통 뛰어올라. 왼쪽 오른쪽으로 움직여서 구름 위에 내려앉게 해줘!</p>
     <p>화면 왼쪽 끝으로 가면 오른쪽 끝에서 나와.</p>
     <p>회색 비구름은 한 번 밟으면 사라져. 조심!</p>
-    <p>물고기는 1점, 금붕어는 5점. 10마리마다 코인 10개!</p>
+    <p>물고기는 1점, 금붕어는 5점. 10마리마다 코인 50개!</p>
     <p>밑으로 떨어지거나 60초가 지나면 끝나. 높이 올라가면 밤하늘이 나와.</p>
   </div>
 </main>
@@ -163,7 +163,7 @@ function update(dt){
   // fish
   for(let i=fish.length-1;i>=0;i--){const f=fish[i];
     if(Math.abs(f.x+5-cat.x)<11&&f.y+6>cat.y+1&&f.y<cat.y+14){fish.splice(i,1);const pt=f.gold?5:1;score+=pt;got++;
-      parts.push({x:f.x+5,y:f.y,t:0,txt:'+'+pt,c:f.gold?'#ffd23c':'#ffffff'});if(got%10===0){coins+=10;try{if(parent!==window)parent.postMessage({calitown:'coin',n:10},'*')}catch(e){}banner=1.8}hud()}}
+      parts.push({x:f.x+5,y:f.y,t:0,txt:'+'+pt,c:f.gold?'#ffd23c':'#ffffff'});if(got%10===0){coins+=50;try{if(parent!==window)parent.postMessage({calitown:'coin',n:50},'*')}catch(e){}banner=1.8}hud()}}
   // camera
   const want=cat.y-95;if(want<camY)camY=want;
   const h=GROUND-14-cat.y;if(h>maxH){maxH=h;hud()}
@@ -202,7 +202,7 @@ function draw(){
   if(banner>0&&st==='play'){const y=Math.round(40-Math.max(0,banner-1.5)*40);
     ctx.fillStyle='#163a78';ctx.fillRect(28,y-14,124,22);ctx.fillStyle='#ffd23c';ctx.fillRect(30,y-12,120,18);
     for(const [cx,cy] of [[42,y-3],[138,y-3]]){ctx.fillStyle='#b8860b';ctx.fillRect(cx-4,cy-4,8,8);ctx.fillStyle='#ffe98a';ctx.fillRect(cx-3,cy-3,6,6);ctx.fillStyle='#d4a017';ctx.fillRect(cx-1,cy-2,2,4)}
-    txt('10 coin earned!',W/2,y+1,11,'#ffffff')}
+    txt('50 coin earned!',W/2,y+1,11,'#ffffff')}
   if(st==='ready'){txt('Cloud Jump',W/2,70,20,'#ffffff');txt('시작! 을 눌러줘',W/2,90,11,'#ffe066')}
   if(st==='pause')txt('잠깐 쉬는 중',W/2,80,16,'#ffffff');
   if(st==='over'){ctx.fillStyle='rgba(22,58,120,.55)';ctx.fillRect(0,0,W,H);

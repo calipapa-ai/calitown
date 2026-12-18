@@ -55,7 +55,7 @@ button svg{width:30px;height:30px;vertical-align:middle}
     <p>야옹이를 왼쪽 오른쪽으로 움직여서 물고기를 받아!</p>
     <p>주황 물고기는 1점, 반짝 금붕어는 5점이야.</p>
     <p>갈색 밤송이는 피해! 맞으면 하트가 하나 줄어.</p>
-    <p>물고기를 10마리 잡을 때마다 코인 10개를 받아!</p>
+    <p>물고기를 10마리 잡을 때마다 코인 50개를 받아!</p>
     <p>시간은 60초! 시간이 다 되거나 하트가 다 없어지면 끝나.</p>
     <p>화면을 손가락으로 누르면 야옹이가 그쪽으로 가. 키보드 화살표도 돼.</p>
   </div>
@@ -204,7 +204,7 @@ function update(dt){
     if(ix+w>cx+3&&ix<cx+18&&it.y+h>cy+2&&it.y<cy+13){
       items.splice(i,1);
       if(it.type==='burr'){if(hurtT<=0){hearts--;hurtT=1.2;shake=.3;parts.push({x:ix,y:it.y,t:0,txt:'아야!',c:'#ff5a7a'});if(hearts<=0){hud();over();return}}}
-      else{const p=it.type==='gold'?5:1;score+=p;fishN++;if(fishN%10===0){coins+=10;try{if(parent!==window)parent.postMessage({calitown:'coin',n:10},'*')}catch(e){}banner=1.8}parts.push({x:ix,y:it.y,t:0,txt:'+'+p,c:it.type==='gold'?'#ffd23c':'#ffffff'})}
+      else{const p=it.type==='gold'?5:1;score+=p;fishN++;if(fishN%10===0){coins+=50;try{if(parent!==window)parent.postMessage({calitown:'coin',n:50},'*')}catch(e){}banner=1.8}parts.push({x:ix,y:it.y,t:0,txt:'+'+p,c:it.type==='gold'?'#ffd23c':'#ffffff'})}
       hud();continue}
     if(it.y>GROUND)items.splice(i,1)}
   parts.forEach(p=>{p.t+=dt;p.y-=18*dt});parts=parts.filter(p=>p.t<.9);
@@ -230,7 +230,7 @@ function draw(){
   if(banner>0&&st==='play'){const y=Math.round(52-Math.max(0,banner-1.5)*40);
     ctx.fillStyle='#163a78';ctx.fillRect(28,y-14,124,22);ctx.fillStyle='#ffd23c';ctx.fillRect(30,y-12,120,18);
     for(const [cx,cy] of [[42,y-3],[138,y-3]]){ctx.fillStyle='#b8860b';ctx.fillRect(cx-4,cy-4,8,8);ctx.fillStyle='#ffe98a';ctx.fillRect(cx-3,cy-3,6,6);ctx.fillStyle='#d4a017';ctx.fillRect(cx-1,cy-2,2,4)}
-    txt('10 coin earned!',W/2,y+1,11,'#ffffff')}
+    txt('50 coin earned!',W/2,y+1,11,'#ffffff')}
   if(st==='ready'){txt('Fish Catching',W/2,78,18,'#ffffff');txt('시작! 을 눌러줘',W/2,100,11,'#ffe066')}
   if(st==='pause')txt('잠깐 쉬는 중',W/2,90,16,'#ffffff');
   if(st==='over'){txt(why==='time'?'시간 끝!':'게임 끝!',W/2,74,20,'#ffffff');txt(score+'점',W/2,100,16,'#ffe066');txt('코인 '+coins+'개',W/2,140,12,'#ffffff');
