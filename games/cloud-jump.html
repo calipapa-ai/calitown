@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Jump</title>
+<meta name="claude:search" content="Cloud Jump. 파란 고양이가 구름을 밟고 통통 튀며 하늘 높이 올라가는 픽셀 아트 점프 미니게임. 좌우로 움직여 구름에 내려앉고 물고기를 모은다. 회색 비구름은 한 번 밟으면 사라지고, 높이 올라갈수록 하늘이 밤하늘로 바뀐다. 두들점프 같은 게임.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff0ff,#0c1a33);--ink:light-dark(#10264d,#e4f0ff);--blue:#2f7ff0;--deep:#1a4fae;--pink:#ff8fb1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Jua",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:480px;margin:0 auto;padding:16px 14px 28px}
+h1{font-size:38px;line-height:1.05;margin:4px 0 12px;text-align:center;color:var(--blue);font-weight:400}
+.box{background:var(--deep);border-radius:26px;padding:14px;box-shadow:0 6px 0 #0f3478}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-size:18px;padding:0 6px 10px;flex-wrap:wrap}
+.hud b{font-weight:400;color:#ffe066}
+canvas{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;image-rendering:pixelated;touch-action:none;background:#6fb4f8}
+.pad{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;margin-top:14px}
+button{font:inherit;font-size:22px;min-height:58px;border:0;border-radius:16px;cursor:pointer;color:#fff;background:var(--blue);box-shadow:0 4px 0 #0f3478;touch-action:none;user-select:none;-webkit-user-select:none}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0f3478}
+button:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+#go{background:var(--pink);box-shadow:0 4px 0 #b8496f}
+button svg{width:30px;height:30px;vertical-align:middle}
+.how{margin-top:18px}
+.how p{margin:6px 0}
+</style>
+<main>
+  <h1>Cloud Jump</h1>
+  <div class="box">
+    <div class="hud">
+      <span>점수 <b id="score">0</b></span>
+      <span>최고 <b id="best">0</b></span>
+      <span>높이 <b id="hi">0</b>m</span>
+      <span>시간 <b id="tm">60</b></span>
+      <span>코인 <b id="coin">0</b></span>
+    </div>
+    <canvas id="c" width="360" height="480"></canvas>
+    <div class="pad">
+      <button id="lb" aria-label="왼쪽"><svg viewBox="0 0 10 10"><path d="M7 1 2 5l5 4z" fill="#fff"/></svg></button>
+      <button id="go">시작!</button>
+      <button id="rb" aria-label="오른쪽"><svg viewBox="0 0 10 10"><path d="M3 1l5 4-5 4z" fill="#fff"/></svg></button>
+    </div>
+  </div>
+  <div class="how">
+    <p>야옹이는 구름을 밟으면 혼자 통통 뛰어올라. 왼쪽 오른쪽으로 움직여서 구름 위에 내려앉게 해줘!</p>
+    <p>화면 왼쪽 끝으로 가면 오른쪽 끝에서 나와.</p>
+    <p>회색 비구름은 한 번 밟으면 사라져. 조심!</p>
+    <p>물고기는 1점, 금붕어는 5점. 10마리마다 코인 10개!</p>
+    <p>밑으로 떨어지거나 60초가 지나면 끝나. 높이 올라가면 밤하늘이 나와.</p>
+  </div>
+</main>
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=180,H=240,GROUND=212,$=id=>document.getElementById(id);
+ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
+
+function spr(map,pal,x,y,flip){
+  x=Math.round(x);y=Math.round(y);const w=map[0].length;
+  for(let j=0;j<map.length;j++){const r=map[j];
+    for(let i=0;i<r.length;i++){const c=r[i];if(c==='.')continue;
+      ctx.fillStyle=pal[c];ctx.fillRect(x+(flip?w-1-i:i),y+j,1,1)}}
+}
+const TOP=[
+"..............D..D..",
+".............DPDDPD.",
+"D............DBBBBD.",
+"DB...........DBBWKBD",
+".DB..........DBBBBBD",
+"..DB.........DBBBBPD",
+"..DB..DDDDDDDDBBLLD.",
+"...DDDBBBBBBBBBBLD..",
+"....DBBBBBBBBBBLLD..",
+"....DBBBBBBBBBLLLD..",
+"....DBBBBBBBBBBBBD..",
+".....DBBDDDDDBBDD..."];
+const CAT_STAND=TOP.concat([".....DBD.....DBD....",".....DD......DD....."]);
+const CAT_JUMP=TOP.concat(["....DBD.......DBD...","...DD...........DD.."]);
+const CAT_PAL={D:'#163a78',B:'#4f97ee',L:'#cfe7ff',P:'#ff9fbd',W:'#ffffff',K:'#0d1a33'};
+const FISH=["..DDDD....",".DFFFFD.DD","DFKFFFFDFD","DFFFFFFDFD",".DFFFFD.DD","..DDDD...."];
+const FISH_PAL={D:'#8a3b00',F:'#ff9a3c',K:'#1a1a1a'},GOLD_PAL={D:'#9a6a00',F:'#ffd83c',K:'#1a1a1a'};
+const CLOUD=[
+"......OOOOO.............",
+"...OOOWWWWWOOO..OOOO....",
+".OOWWWWWWWWWWWOOWWWWOO..",
+"OWWWWWWWWWWWWWWWWWWWWWO.",
+"OWWWWWWWWWWWWWWWWWWWWWWO",
+".OSSWWWWWWWWWWWWWWWWSSO.",
+"..OOSSSSSSSSSSSSSSSSOO..",
+"....OOOOOOOOOOOOOOOO...."];
+const WHITE={O:'#9fc4ef',W:'#ffffff',S:'#dcecff'},GRAY={O:'#4a5470',W:'#9aa3b8',S:'#7a849c'};
+
+// sky colours by height
+const SKY=[[90,168,247],[60,120,220],[34,62,150],[14,24,70]];
+function skyCol(t,dy){t=Math.max(0,Math.min(.999,t))*(SKY.length-1);const i=t|0,f=t-i,a=SKY[i],b=SKY[i+1];
+  return `rgb(${(a[0]+(b[0]-a[0])*f+dy)|0},${(a[1]+(b[1]-a[1])*f+dy)|0},${(a[2]+(b[2]-a[2])*f+dy)|0})`}
+const STARS=Array.from({length:50},()=>({x:Math.random()*W|0,y:Math.random()*H,b:Math.random()}));
+const PUFFS=Array.from({length:6},(_,i)=>({x:Math.random()*W,y:i*45}));
+
+// ground scene (prerendered)
+const gr=document.createElement('canvas');gr.width=W;gr.height=80;const g=gr.getContext('2d');
+(function(){
+  for(let x=0;x<W;x++){const h=30+Math.sin(x/17)*8;g.fillStyle='#6fa6dd';g.fillRect(x,h|0,1,80)}
+  for(let x=0;x<W;x++){const h=48+Math.sin(x/23+2)*7;g.fillStyle='#5cb86a';g.fillRect(x,h|0,1,80);g.fillStyle='#7fd08a';g.fillRect(x,h|0,1,1)}
+  g.fillStyle='#4caf50';g.fillRect(0,52,W,4);g.fillStyle='#a8723c';g.fillRect(0,56,W,24);
+  g.fillStyle='#8c5a2b';for(let i=0;i<50;i++)g.fillRect(Math.random()*W|0,57+Math.random()*22|0,2,1);
+  const fc=['#ff8fb1','#ffffff','#7fb8ff','#ffe066'];
+  for(let i=0;i<10;i++){const x=Math.random()*W|0;g.fillStyle='#3a8f3e';g.fillRect(x,49,1,3);g.fillStyle=fc[i%4];g.fillRect(x-1,47,3,1);g.fillRect(x,46,1,3)}
+})();
+const HEART=null;
+
+// state
+let best=0;try{best=+localStorage.getItem('cloudjump-best')||0}catch(e){}
+let st='ready',score=0,left=60,why='',got=0,coins=0,banner=0,camY=0,maxH=0,plats=[],fish=[],parts=[],time=0;
+const cat={x:90,y:GROUND-14,vy:0,dir:1};
+const keys={l:false,r:false};let target=null;
+
+function addPlat(y){const breakable=-y>500&&Math.random()<Math.min(.35,.08+(-y)/8000);
+  const p={x:4+Math.random()*(W-32),y,gray:breakable,gone:false,fy:0};plats.push(p);
+  if(!breakable&&Math.random()<.4)fish.push({x:p.x+7,y:p.y-14,gold:Math.random()<.15,ph:Math.random()*6});}
+function reset(){camY=0;maxH=0;plats=[];fish=[];parts=[];cat.x=90;cat.y=GROUND-14;cat.vy=-215;
+  let y=GROUND-36;while(y>-H){addPlat(y);y-=28+Math.random()*16}}
+function hud(){$('score').textContent=score;$('best').textContent=best;$('hi').textContent=Math.floor(maxH/10);
+  $('tm').textContent=Math.ceil(left);$('coin').textContent=coins}
+function start(){st='play';score=0;left=60;why='';got=0;coins=0;banner=0;reset();$('go').textContent='멈춤';hud()}
+function over(){st='over';$('go').textContent='다시 하기';
+  if(score>best){best=score;try{localStorage.setItem('cloudjump-best',best)}catch(e){}}hud()}
+$('go').addEventListener('click',()=>{
+  if(st==='play'){st='pause';$('go').textContent='계속!'}
+  else if(st==='pause'){st='play';$('go').textContent='멈춤'}
+  else start()});
+reset();cat.vy=0;
+
+function update(dt){
+  time+=dt;
+  parts.forEach(p=>{p.t+=dt;p.y-=16*dt});parts=parts.filter(p=>p.t<.9);
+  if(st!=='play')return;
+  const before=Math.ceil(left);left-=dt;if(Math.ceil(left)!==before)hud();
+  if(left<=0){left=0;why='time';hud();over();return}
+  if(banner>0)banner-=dt;
+  // move
+  let mv=0;if(keys.l)mv=-1;else if(keys.r)mv=1;
+  else if(target!=null){const sx=cat.x;if(Math.abs(target-sx)>3)mv=Math.sign(target-sx)}
+  if(mv){cat.dir=mv;cat.x+=mv*105*dt}
+  if(cat.x<-10)cat.x+=W+20;if(cat.x>W+10)cat.x-=W+20;
+  const prevB=cat.y+14;cat.vy+=390*dt;cat.y+=cat.vy*dt;const nb=cat.y+14;
+  // land
+  if(cat.vy>0){
+    if(nb>=GROUND&&prevB<=GROUND+1){cat.y=GROUND-14;cat.vy=-215}
+    for(const p of plats){if(p.gone)continue;
+      if(prevB<=p.y+2&&nb>=p.y+1&&cat.x+6>p.x+2&&cat.x-6<p.x+22){
+        cat.y=p.y-13;cat.vy=-215;if(p.gray){p.gone=true}break}}
+  }
+  plats.forEach(p=>{if(p.gone)p.fy+=60*dt});
+  // fish
+  for(let i=fish.length-1;i>=0;i--){const f=fish[i];
+    if(Math.abs(f.x+5-cat.x)<11&&f.y+6>cat.y+1&&f.y<cat.y+14){fish.splice(i,1);const pt=f.gold?5:1;score+=pt;got++;
+      parts.push({x:f.x+5,y:f.y,t:0,txt:'+'+pt,c:f.gold?'#ffd23c':'#ffffff'});if(got%10===0){coins+=10;try{if(parent!==window)parent.postMessage({calitown:'coin',n:10},'*')}catch(e){}banner=1.8}hud()}}
+  // camera
+  const want=cat.y-95;if(want<camY)camY=want;
+  const h=GROUND-14-cat.y;if(h>maxH){maxH=h;hud()}
+  // generate
+  let top=Math.min(...plats.map(p=>p.y));
+  while(top>camY-40){top-=28+Math.random()*16+Math.min(8,maxH/400);addPlat(top)}
+  plats=plats.filter(p=>p.y-camY<H+30&&p.fy<80);fish=fish.filter(f=>f.y-camY<H+20);
+  if(cat.y-camY>H+10){why='fall';hud();over()}
+}
+
+function txt(s,x,y,size,c){ctx.font=`${size}px Jua, sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#163a78';ctx.strokeText(s,x,y);ctx.fillStyle=c;ctx.fillText(s,x,y)}
+
+function draw(){
+  const t=(-camY)/3500;
+  for(let y=0;y<H;y+=4)ctx.fillStyle=skyCol(t+(H-y)/H*.12,(y/4%2)?3:0),ctx.fillRect(0,y,W,4);
+  // stars
+  if(t>.25){const a=Math.min(1,(t-.25)*3);STARS.forEach(s=>{const sy=((s.y-camY*.2)%H+H)%H;
+    ctx.fillStyle=`rgba(255,255,230,${a*(.5+.5*Math.sin(time*3+s.b*9))})`;ctx.fillRect(s.x,sy|0,1,1);if(s.b>.85){ctx.fillRect(s.x-1,sy|0,3,1);ctx.fillRect(s.x,(sy|0)-1,1,3)}})}
+  // far puffs (parallax)
+  if(t<.6)PUFFS.forEach(p=>{const sy=((p.y-camY*.35)%270+270)%270-20;ctx.fillStyle=`rgba(255,255,255,${.35*(1-t/.6)})`;
+    ctx.fillRect(p.x|0,sy|0,18,3);ctx.fillRect((p.x|0)+4,(sy|0)-2,9,2)});
+  // moon
+  if(t>.5){ctx.fillStyle='#fff3b0';const my=30;for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){if(x*x+y*y<=49&&(x-3)*(x-3)+(y+2)*(y+2)>25)ctx.fillRect(150+x,my+y,1,1)}}
+  // ground
+  const gy=Math.round(GROUND-52-camY);if(gy<H)ctx.drawImage(gr,0,gy);
+  // clouds
+  plats.forEach(p=>spr(CLOUD,p.gray?GRAY:WHITE,p.x,p.y-camY+p.fy));
+  plats.forEach(p=>{if(p.gray&&!p.gone){ctx.fillStyle='#7fb8ff';for(let k=0;k<3;k++){const dy=((time*30+k*5)%8)|0;ctx.fillRect(Math.round(p.x+6+k*6),Math.round(p.y-camY+8+dy),1,2)}}});
+  // fish
+  fish.forEach(f=>{spr(FISH,f.gold?GOLD_PAL:FISH_PAL,f.x,f.y-camY+Math.sin(time*3+f.ph)*1.5,true);
+    if(f.gold&&Math.sin(time*12+f.ph)>.3){ctx.fillStyle='#fff';ctx.fillRect(Math.round(f.x)+11,Math.round(f.y-camY)-2,1,1)}});
+  // cat (draw wrapped copy at edges)
+  const sp=cat.vy<-60?CAT_JUMP:CAT_STAND;
+  for(const off of [0,-(W+20),W+20]){const x=cat.x+off;if(x>-20&&x<W+20)spr(sp,CAT_PAL,x-10,cat.y-camY,cat.dir<0)}
+  parts.forEach(p=>txt(p.txt,p.x,p.y-camY,10,p.c));
+  if(banner>0&&st==='play'){const y=Math.round(40-Math.max(0,banner-1.5)*40);
+    ctx.fillStyle='#163a78';ctx.fillRect(28,y-14,124,22);ctx.fillStyle='#ffd23c';ctx.fillRect(30,y-12,120,18);
+    for(const [cx,cy] of [[42,y-3],[138,y-3]]){ctx.fillStyle='#b8860b';ctx.fillRect(cx-4,cy-4,8,8);ctx.fillStyle='#ffe98a';ctx.fillRect(cx-3,cy-3,6,6);ctx.fillStyle='#d4a017';ctx.fillRect(cx-1,cy-2,2,4)}
+    txt('10 coin earned!',W/2,y+1,11,'#ffffff')}
+  if(st==='ready'){txt('Cloud Jump',W/2,70,20,'#ffffff');txt('시작! 을 눌러줘',W/2,90,11,'#ffe066')}
+  if(st==='pause')txt('잠깐 쉬는 중',W/2,80,16,'#ffffff');
+  if(st==='over'){ctx.fillStyle='rgba(22,58,120,.55)';ctx.fillRect(0,0,W,H);
+    txt(why==='time'?'시간 끝!':'떨어졌어!',W/2,84,20,'#ffffff');txt(score+'점',W/2,108,16,'#ffe066');
+    txt('높이 '+Math.floor(maxH/10)+'m  코인 '+coins+'개',W/2,128,11,'#ffffff');if(score>=best&&score>0)txt('최고 기록!',W/2,148,12,'#ff8fb1')}
+}
+
+// controls
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a'){keys.l=true;target=null;e.preventDefault()}
+  if(e.key==='ArrowRight'||e.key==='d'){keys.r=true;target=null;e.preventDefault()}});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=false;if(e.key==='ArrowRight'||e.key==='d')keys.r=false});
+function hold(btn,k){const on=e=>{e.preventDefault();keys[k]=true;target=null},off=()=>keys[k]=false;
+  btn.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(x=>btn.addEventListener(x,off))}
+hold($('lb'),'l');hold($('rb'),'r');
+let down=false;const toX=e=>{const r=cv.getBoundingClientRect();target=(e.clientX-r.left)/r.width*W};
+cv.addEventListener('pointerdown',e=>{down=true;toX(e);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(down)toX(e)});
+['pointerup','pointercancel'].forEach(x=>cv.addEventListener(x,()=>{down=false;target=null}));
+
+let last=performance.now();
+function loop(t){const dt=Math.min(.033,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop)}
+const boot=d=>{if(d&&d.best>best)best=d.best;hud();requestAnimationFrame(loop)};
+window.claude?.hot?.snapshot?.(()=>({best}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
