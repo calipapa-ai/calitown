@@ -112,7 +112,7 @@ body:is(.lesson,.wearing23,.decorating,.ride26) #mapPin30,#mapPin30[hidden]{disp
 <div id="legend30"><span>나</span><span>친구</span><b id="town30"></b></div>
 <div id="mapLinks30"><button id="park30">눈꽃공원 가기</button><button id="goCity30">동네 바꾸기</button></div>
 <form id="addr30" hidden><select id="city30" aria-label="게임 속 도시"></select><input type="number" step="1" required min="1" max="100000000" inputmode="numeric" id="dong30" aria-label="게임 속 동 번호">동<button>이동</button></form>
-</div><div><div id="roster30"></div><p id="state30"></p><p>지도에는 지금 있는 동네의 친구만 표시돼. 다른 동네 친구는 목록에서 찾아봐.</p></div></section></dialog>
+</div><div><div id="roster30"></div><p id="state30"></p><p>지도에는 지금 있는 동네의 친구만 표시돼. 다른 동네 친구는 가기를 누르면 바로 갈 수 있어.</p></div></section></dialog>
 <style>#addr30[hidden]{display:none!important}</style>
 <style>
 #startAddr30{display:flex;gap:6px;align-items:center;margin:8px 0 13px;font-size:14px}
@@ -351,7 +351,12 @@ svg.ui{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;st
 #musicBar button{font-size:12px;border:0;color:white;border-radius:12px;background:#ffffff12;flex:1;min-height:37px;padding:0 2px}
 #musicBar button[aria-pressed=true]{background:#a5efd9;color:#12473b}
 @media(max-height:545px){#menu{grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(100dvh - 108px);bottom:calc(var(--pad) + 78px)}#menu .btn{height:43px;flex-direction:row;gap:4px}#menu .ui{width:16px}}
-#parts{grid-template-columns:repeat(8,1fr)}#choices:has(.faceRow){display:block}.faceRow,.busrow{display:flex;gap:5px;align-items:center;margin:5px 0;font-size:12px}.faceRow button{flex:1}.busrow .in{min-width:0;flex:1}.trip{background:linear-gradient(#cff1ff,#f2ffdc);border-radius:18px;text-align:center;padding:28px 12px;overflow:hidden}.trip div{font-size:52px;animation:busride 1.55s ease-in-out forwards}@keyframes busride{from{transform:translateX(-60%) scaleX(-1)}to{transform:translateX(60%) scaleX(-1)}}#menu #bBus{font-size:11px;overflow-wrap:anywhere}
+#parts{grid-template-columns:repeat(8,1fr)}#choices:has(.faceRow){display:block}.faceRow,.busrow{display:flex;gap:5px;align-items:center;margin:5px 0;font-size:12px}.faceRow button{flex:1}.busrow .in{min-width:0;flex:1}
+.dongs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:4px 0 8px}
+.dongs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;border:0;border-radius:12px;background:#eef3f6;color:#24485a;font:800 14px system-ui}
+.dongs button small{font:700 10px system-ui;color:#d2456c}
+.dongs button.on{background:#1473d8;color:#fff}.dongs button.on small{color:#ffe08a}
+#roster30 button.go30{min-height:32px;padding:6px 12px;background:#1473d8;color:#fff;border-radius:11px;flex:none}.trip{background:linear-gradient(#cff1ff,#f2ffdc);border-radius:18px;text-align:center;padding:28px 12px;overflow:hidden}.trip div{font-size:52px;animation:busride 1.55s ease-in-out forwards}@keyframes busride{from{transform:translateX(-60%) scaleX(-1)}to{transform:translateX(60%) scaleX(-1)}}#menu #bBus{font-size:11px;overflow-wrap:anywhere}
 #nextBus{position:absolute;top:calc(81px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2;padding:10px 16px;border:2px solid #90f4df;background:#14374e;color:#fff4c4;box-shadow:0 4px 14px #13384d40;border-radius:24px;font:bold 14px sans-serif;white-space:nowrap}
 #nextBus.low{top:auto;bottom:calc(var(--pad) + var(--stick) + 66px)}
 #busInfo{padding:10px;background:#daf6ed;color:#10564d;border-radius:12px;text-align:center;font-weight:bold}.boarding:disabled{opacity:.5}
@@ -402,9 +407,27 @@ if(!me.secret)me.secret=rid(20);
 const save=()=>{try{localStorage.setItem('calitown:me',JSON.stringify(me))}catch{}};save();
 
 /* ---------------- 땅 자리 ---------------- */
-const cities=['서울','전주','부산','거제','대구','인천','광주','대전','강릉','제주'],base='0-1';
+const cities=['부산','전주','서울','거제','대구','인천','광주','대전','강릉','제주','남양주','광명','용인'],base='0-1';
+const CITY_ORDER=[0,10,2,3,11,12,1,4,5,6,7,8,9];
+// 동 번호는 그대로 쓰고 이름만 붙여. 0-1(예전 첫 동네)이 부산 명지동이라 이미 지은 집과 가게는 그대로야.
+const DONGS=[
+ ['명지1동','명지2동','에코델타동','대저동','녹산동','해운대동'],
+ ['한옥마을동','풍남동','교동','효자동','송천동'],
+ ['명동','인사동','삼청동','성수동','잠실동'],
+ ['옥포동','장승포동','고현동','능포동','아주동'],
+ ['동성로동','수성동','범어동','대봉동','칠성동'],
+ ['송도동','청라동','영종동','부평동','연수동'],
+ ['충장동','양림동','상무동','첨단동','봉선동'],
+ ['둔산동','은행동','유성동','대흥동','도룡동'],
+ ['경포동','초당동','주문진동','교동','포남동'],
+ ['애월동','노형동','연동','이도동','용담동'],
+ ['다산1동','다산2동','별내동','호평동','평내동'],
+ ['철산동','하안동','소하동','광명동','일직동'],
+ ['죽전동','동백동','보정동','상현동','풍덕천동']
+];
+const dongName=(c,n)=>DONGS[+c]?.[n-1]||n+'동';
 let zone=me.homeZone||base,serial=0,world=null,watching=null,moving=false;
-const titleZone=z=>cities[+z.split('-')[0]]+' '+z.split('-')[1]+'동';
+const titleZone=z=>cities[+z.split('-')[0]]+' '+dongName(z.split('-')[0],+z.split('-')[1]);
 function address(z,l){return (z===base?'':z+':')+l.split(':').pop()}
 function decodePlace(p){if(!p)return null;const [a,b]=p.lot.split(':');return {...p,zone:b?a:base,lot:b||a}}
 function nearbyLots(rows){return rows.map(t=>{const h=decodePlace(t.house),s=decodePlace(t.shop);return {...t,house:h?.zone===zone?h:null,shop:s?.zone===zone?s:null}}).filter(t=>t.house||t.shop)}
@@ -417,9 +440,9 @@ function paintZone(){
  $('bBus').lastChild.textContent=titleZone(zone)+' 버스';$('bBus').title=titleZone(zone)}
 function arrive(id){const p=people.get(me.id),l=LOTS[id];if(!p||!l)return;
  photo=false;dest=null;p.sit=false;p.y=p.vy=0;p.x=l.x+Math.sin(l.ry)*6;p.z=l.z+Math.cos(l.ry)*6;p.ry=l.ry;camA=l.ry;camD=10.8;snapPets(p);sendMove(true);track()}
-async function ride(z,id,first=false,owner){
+async function ride(z,id,first=false,owner,free=false){
  if(moving)return;
- if(!first&&(z!==zone||($('busInfo')&&!$('sheet').hidden))&&(!atStop(people.get(me.id))||!service().open)){toast('정류장에서 버스가 도착하면 탈 수 있어!');return}
+ if(!first&&!free&&(z!==zone||($('busInfo')&&!$('sheet').hidden))&&(!atStop(people.get(me.id))||!service().open)){toast('정류장에서 버스가 도착하면 탈 수 있어!');return}
  moving=true;const old=zone;
  try{
  if(z!==old){
@@ -437,12 +460,24 @@ async function ride(z,id,first=false,owner){
 }
 function station(first=false){
  sheet(first===true?'처음 살 동네를 골라 줘':'마을버스 · '+titleZone(zone),el=>{
- el.replaceChildren();const intro=document.createElement('p');intro.textContent='게임 속 도시를 골라 줘. 실제 주소는 입력하지 마! 한 동에 집 12채 · 가게 6곳';el.append(intro);
+ el.replaceChildren();const intro=document.createElement('p');intro.textContent='가고 싶은 도시랑 동을 골라 줘. 한 동에 집 12채 · 가게 6곳';el.append(intro);
  const pop=document.createElement("p");pop.id="census30";el.append(pop);
- const row=document.createElement('div');row.className='busrow';const city=document.createElement('select'),num=document.createElement('input');city.className=num.className='in';
- cities.forEach((v,i)=>city.add(new Option(v,i)));city.value=zone.split('-')[0];num.type='number';num.min=1;num.max=100000000;num.value=zone.split('-')[1];num.setAttribute('aria-label','동 번호');
- row.append(city,num,'동');el.append(row);
- const pick=()=>city.value+'-'+int(num.value,1,100000000);
+ const row=document.createElement('div');row.className='busrow';const city=document.createElement('select');city.className='in';
+ CITY_ORDER.forEach(i=>city.add(new Option(cities[i],i)));city.value=zone.split('-')[0];city.setAttribute('aria-label','도시');
+ let dong=+zone.split('-')[1];const dongs=document.createElement('div');dongs.className='dongs';
+ function drawDongs(){
+  dongs.replaceChildren();const c=city.value,extra=[zone,my.house?.zone,my.shop?.zone].filter(z=>z&&z.split('-')[0]===c).map(z=>+z.split('-')[1]);
+  const nums=[...new Set([...DONGS[+c].map((_,i)=>i+1),...extra])].sort((a,b)=>a-b);if(!nums.includes(dong))dong=1;
+  for(const n of nums){const b=document.createElement('button');b.type='button';b.className=n===dong?'on':'';b.append(dongName(c,n));
+   const k=atlas30.count(c+'-'+n);if(k){const m=document.createElement('small');m.textContent=k+'명';b.append(m)}
+   b.onclick=()=>{dong=n;drawDongs()};dongs.append(b)}
+ }
+ city.onchange=()=>{dong=1;drawDongs()};drawDongs();
+ row.append(city);el.append(row,dongs);
+ const pick=()=>city.value+'-'+dong;
+ const pals=atlas30.friends().filter(v=>v.zone!==zone);
+ if(first!==true&&pals.length){const h=document.createElement('p');h.textContent='지금 접속한 친구';el.append(h);
+  for(const v of pals.slice(0,12))el.append(mk(v.name+'한테 가기 · '+titleZone(v.zone),()=>goFriend30(v),'btn wh'))}
  if(first!==true){const info=document.createElement('div');info.id='busInfo';info.textContent=service().text;el.prepend(info)}
  const ticket=first===true?'':' boarding';
  el.append(mk(first===true?'이 동네에서 시작하기':'무료 버스 타기',()=>ride(pick(),null,first===true),'btn'+ticket));
@@ -1265,7 +1300,7 @@ $('go').onclick=async()=>{const n=clean($('nm').value,10);if(!n){$('nm').focus()
  const first=!me.name;Object.assign(me,draft);me.name=n;save();$('make').hidden=true;
  const p=people.get(me.id);if(p)restyle(p,myLook(),me.name);else spawn(me.id,myLook(),me.name,1+Math.random()*1.3,18);if(first&&festive)visitPlaza(true);
  try{setMy(await api('ct_join',{p_name:me.name,p_look:myLook()}));await moveLocal()}catch(e){toast(errMsg(e))}
- track();if(!ch)connect();network30.pulse();if(first)station(true);};
+ track();if(!ch)connect();network30.pulse();if(first)ride(zone,null,true);};
 $('bLook').onclick=openMake;
 
 /* ---------------- 조작 ---------------- */
@@ -2481,9 +2516,14 @@ function updateBus(p){
 })();
 
 // Local map coordinates only. Never ask for a device location.
+function goFriend30(v){
+ if(moving||!v||v.zone===zone){if(v)toast(v.name+'은(는) 같은 동네에 있어!');return}
+ const where=v.area==='집 안'?'집 안':v.area==='가게 안'?'가게 안':'';
+ ride(v.zone,null,false,undefined,true).then(()=>{if(zone===v.zone)toast(v.name+'이(가) 있는 '+titleZone(v.zone)+'에 왔어!'+(where?' 지금 '+where+'에 있대':''))})
+}
 const atlas30=(()=>{
  const preview=false,dialog=$('map30'),pin=$('mapPin30'),form=$('addr30');
- const valid=z=>typeof z==='string'&&/^[0-9]-[1-9]\d{0,8}$/.test(z)&&+z.split('-')[1]<=100000000;
+ const valid=z=>typeof z==='string'&&/^\d{1,2}-[1-9]\d{0,8}$/.test(z)&&+z.split('-')[0]<cities.length&&+z.split('-')[1]<=100000000;
  let list=[],connected=false,notice='',last='',lastDraw='',nickname='캘리';
  if(preview){
   try{const s=window.localStorage.getItem('ct30.zone');if(valid(s))zone=s}catch{}
@@ -2600,7 +2640,9 @@ const atlas30=(()=>{
   const box=$('roster30');box.replaceChildren();
   for(const v of rows){
    const row=document.createElement('div'),name=document.createElement('b'),area=document.createElement('small');
-   name.textContent=v.name+(v===mine?' (나)':'');area.textContent=titleZone(v.zone)+' · '+v.area;row.append(name,area);box.append(row)
+   name.textContent=v.name+(v===mine?' (나)':'');area.textContent=titleZone(v.zone)+' · '+v.area;row.append(name,area);
+   if(v!==mine&&v.zone!==zone){const go=document.createElement('button');go.className='go30';go.textContent='가기';go.onclick=()=>{dialog.close();goFriend30(v)};row.append(go)}
+   box.append(row)
   }
  }
  function open(){
@@ -2625,7 +2667,8 @@ const atlas30=(()=>{
  pin.onclick=open;$('mapX30').onclick=()=>dialog.close();
  window.addEventListener('keydown',e=>{if(dialog.open)e.stopImmediatePropagation()},true);
  setInterval(update,400);
- return {self,valid,update,receive(a,state='',name=''){connected=Array.isArray(a);list=a||[];notice=state;if(name)nickname=name;update()}}
+ const others=()=>connected?list.filter(x=>x.id!==me.id&&valid(x.zone)):[];
+ return {self,valid,update,friends:others,count:z=>others().filter(v=>v.zone===z).length+(z===zone?1:0),receive(a,state='',name=''){connected=Array.isArray(a);list=a||[];notice=state;if(name)nickname=name;update()}}
 })();
 
 function snowPark30(parent,x,z){
@@ -2735,7 +2778,7 @@ const network30=(()=>{
  window.addEventListener('pageshow',e=>{if(e.persisted||hidden)back()});window.addEventListener('online',back);
  document.addEventListener('visibilitychange',()=>document.hidden?away():back());
  // 어디에 있든 오가는 채팅
- const zoneName=z=>{if(!atlas30.valid(z))return'';const [a,b]=z.split('-');return (cities[+a]||'')+' '+b+'동'};
+ const zoneName=z=>{if(!atlas30.valid(z))return'';return titleZone(z)};
  function hear(p){
   if(!p||typeof p.id!=='string'||p.id===me.id||typeof p.t!=='string')return;
   const t=clean(p.t,60),name=clean(p.name,10)||'친구';if(!t)return;
