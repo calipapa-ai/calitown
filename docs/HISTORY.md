@@ -21,6 +21,7 @@
 | 5.3 추가 | Claude | 달리기에 허들, 별, 번개 질주(course53, run53), 학교 나무 새 모양(canopy53, fir53, 거리별 단순화), 캐릭터 머릿결과 매끈한 빛(Phong), 손가락과 속눈썹, 벤치 옆 앉기 버튼(sit53), 메뉴를 놀이/이동/설정으로 묶기, 배경음악 새 곡(tools/make-bgm.py, 음원 MuseScore General MIT) |
 | 5.3 보완 | Claude | 배구에서 참가한 기기의 공이 튀던 것 완화(flow53), 운동 게임 중 화면 흐림 효과 끄기 |
 | 5.3 보완 2 | Claude | 배구·피구에서 참가한 사람의 캐릭터가 신호에 끌려다니던 것 수정(replay53, in53), 상대 캐릭터와 공도 부드럽게(foresee53은 방장과 같은 규칙으로 공을 미리 계산) |
+| 소개 영상 | Claude | intro/ : 눌러 가며 보는 소개 영상(게임을 한 장씩 그려 찍은 장면 13개, 낮밤 밀기, 친구 고르기, 장소 고르기, 허들 점프). 게임 파일은 안 바꿈 |
 
 운영 DB 변경 이력
 - 초기 calitown_setup → upgrade.sql(ct_block, ct_places, ct_stock, ct_receipts, ct_earn 상한) → 3.1 메시지(ct_mail31 스키마) → 5.1 리빙(living51 스키마)

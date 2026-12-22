@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>캘리타운 소개 영상</title>
+<meta name="claude:search" content="An interactive promo film for CaliTown, a cozy 3D Christmas town game, told in Korean. The viewer drags day into night, taps a character to meet, picks places to visit, and taps to jump hurdles in a race before a link to play. Vertical, full-screen game footage with music, like a playable trailer.">
+<meta name="description" content="누르면서 보는 캘리타운 소개 영상. 낮을 밤으로 바꾸고, 친구를 고르고, 허들을 넘어 봐!">
+<meta property="og:title" content="캘리타운에 놀러 올래?">
+<meta property="og:description" content="누르면서 보는 캘리타운 소개 영상">
+<meta property="og:image" content="https://calitown.art/intro/og.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{color-scheme:light;--pine:#0f4a42;--red:#d13b48;--star:#ffd85c;--snow:#fffaf0;--ink:#173a35}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--pine);color:var(--snow);font:18px/1.45 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button,a.go{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--star);outline-offset:3px}
+[hidden]{display:none!important}
+#back{position:fixed;inset:-40px;background:url(open.jpg) center/cover;filter:blur(26px) brightness(.62) saturate(1.1)}
+#stage{position:fixed;inset:0;margin:auto;width:min(100vw,calc(100dvh*.5625));height:100dvh;overflow:hidden;background:#123;isolation:isolate}
+@media(min-width:700px){#stage{height:calc(100dvh - 32px);width:calc((100dvh - 32px)*.5625);border-radius:28px;box-shadow:0 24px 80px #0009}}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s;pointer-events:none}
+video.on{opacity:1}
+#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0b2b2999,#0b2b2900 24%,#0b2b2900 58%,#0b2b29c9)}
+#top{position:absolute;z-index:5;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center}
+#bar{flex:1;display:flex;gap:5px}#bar i{flex:1;height:6px;border-radius:6px;background:#ffffff4d;overflow:hidden}#bar i::after{content:"";display:block;height:100%;width:0;background:var(--star);border-radius:6px;transition:width .5s}#bar i.on::after{width:100%}
+#top button{width:44px;height:44px;border-radius:50%;background:#0f4a42d9;display:grid;place-items:center}
+svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#top svg{width:22px;height:22px}
+.scene{position:absolute;inset:0;padding:calc(70px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;z-index:2}
+.scene>*{animation:in .5s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1,h2,p{margin:0;text-wrap:balance;word-break:keep-all}
+h1{font-size:clamp(52px,17vmin,84px);line-height:1;font-weight:400;text-shadow:0 5px 0 var(--red),0 10px 26px #0008}
+h2{font-size:clamp(28px,8vmin,38px);line-height:1.18;font-weight:400;text-shadow:0 2px 0 #0d3a35,0 4px 18px #000a}
+p{font-size:19px;margin-top:8px;text-shadow:0 1px 8px #000c}
+.gap{flex:1}
+button.go,a.go{color:#5b3300}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:62px;padding:10px 32px;border-radius:32px;background:var(--star);color:#5b3300;font-size:24px;text-decoration:none;box-shadow:0 6px 0 #c98a1d,0 14px 26px #0007}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #c98a1d}
+.soft{min-height:48px;padding:8px 20px;border-radius:24px;background:#0f4a42e0;margin-top:14px;font-size:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+/* 낮과 밤 */
+#sun{width:100%;max-width:340px;height:64px;margin:0;appearance:none;-webkit-appearance:none;border-radius:32px;background:linear-gradient(90deg,#7ccaff,#ffc27a 52%,#1c2a63);border:4px solid var(--snow);cursor:grab;touch-action:none}
+#sun::-webkit-slider-thumb{-webkit-appearance:none;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 34% 32%,#fff8d8,var(--star) 62%);box-shadow:0 0 0 4px #ffffff66,0 0 24px #ffe58a}
+#sun::-moz-range-thumb{width:54px;height:54px;border:0;border-radius:50%;background:radial-gradient(circle at 34% 32%,#fff8d8,var(--star) 62%);box-shadow:0 0 0 4px #ffffff66,0 0 24px #ffe58a}
+.hint{animation:nudge 1.3s ease-in-out infinite alternate!important}@keyframes nudge{to{transform:translateX(10px)}}
+/* 친구 고르기 */
+#pick{position:absolute;left:0;right:0;top:32%;height:42%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#pick button{background:none;display:flex;align-items:flex-end;justify-content:center;border-radius:24px}
+.name{background:var(--snow);color:var(--ink);padding:7px 15px;border-radius:20px;font-size:20px;box-shadow:0 4px 0 #0003;animation:bob 1.1s ease-in-out infinite alternate}
+#pick button:nth-child(2) .name{animation-delay:-.4s}#pick button:nth-child(3) .name{animation-delay:-.8s}
+#pick .met .name{background:var(--star)}
+@keyframes bob{to{transform:translateY(-7px)}}
+/* 가고 싶은 곳 */
+#map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:400px;flex:1;margin:18px 0;grid-auto-rows:minmax(0,1fr)}
+#map button{position:relative;border-radius:22px;background:center/cover;border:5px solid var(--snow);overflow:hidden;box-shadow:0 8px 20px #0006;padding:0}
+#map button:nth-child(odd){transform:rotate(-1.6deg)}#map button:nth-child(even){transform:rotate(1.4deg)}
+#map span{position:absolute;inset:auto 0 0;background:var(--snow);color:var(--ink);padding:6px 4px 3px;font-size:19px}
+#map svg{position:absolute;right:8px;top:8px;width:40px;height:40px;fill:var(--star);stroke:#a8650c;stroke-width:1.4;transform:scale(0);transition:transform .4s cubic-bezier(.3,1.8,.5,1)}#map .met svg{transform:none}
+/* 달리기 */
+#jump{width:148px;height:148px;border-radius:50%;background:#8ff0d4;color:#0d4b41;border:7px solid #fff;font-size:32px;box-shadow:0 8px 0 #3aa98b,0 0 0 0 #fff9;animation:ring 1s infinite!important}
+#jump:active{transform:translateY(5px)}#jump svg{width:44px;height:44px;display:block;margin:0 auto -4px}
+@keyframes ring{to{box-shadow:0 8px 0 #3aa98b,0 0 0 30px #fff0}}
+#pop{position:absolute;z-index:4;left:0;right:0;top:36%;text-align:center;font-size:46px;color:var(--star);text-shadow:0 4px 0 #6b3a00,0 6px 20px #000a;pointer-events:none;opacity:0}
+#pop.on{animation:pop .95s both}@keyframes pop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.12)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-34px)}}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#wait{position:absolute;z-index:4;left:50%;top:50%;width:54px;height:54px;margin:-27px;fill:var(--star);stroke:none;animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-height:620px){h1{font-size:46px}h2{font-size:26px}.scene{padding-top:62px}#jump{width:112px;height:112px;font-size:25px}.go{min-height:52px}}
+@media(prefers-reduced-motion:reduce){*,.hint,#jump{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="back"></div>
+<main id="stage">
+ <div id="clips"></div><div id="shade"></div><canvas id="fx"></canvas>
+ <svg id="wait" viewBox="0 0 24 24" hidden aria-label="불러오는 중"><path d="m12 1.5 3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.6l-6.5 3.6L7 14 1.6 9l7.3-.8z"/></svg>
+ <div id="top"><div id="bar" aria-hidden="true"></div>
+  <button id="skip" aria-label="다음 장면으로"><svg viewBox="0 0 24 24"><path d="m5 5 9 7-9 7zM19 5v14"/></svg></button>
+  <button id="mute" aria-label="소리 끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path id="cross" d="m17 9 5 6m0-6-5 6" hidden/></svg></button></div>
+ <div id="ui"></div><div id="pop" role="status"></div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),ui=$('#ui'),clips=$('#clips'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1.5 3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.6l-6.5 3.6L7 14 1.6 9l7.3-.8z"/></svg>';
+// 허들 앞에서 멈출 때(초). 촬영한 영상의 점프 직전에 맞춘 값이다.
+const JUMPS=[2.66,5.53,8.09,10.23];
+const friends=[['hi1','하루','안녕! 나는 하루야'],['hi0','코코','안녕! 나는 코코야'],['hi2','루나','안녕! 나는 루나야']];
+const places=[['home','우리 집','내 집을 짓고 방도 꾸며 봐'],['school','코코초','친구랑 피구, 배구, 달리기 한 판!'],['pets','동물 친구','고양이, 토끼, 펭귄이 졸졸 따라와'],['street','이웃 동네','옆집에 놀러 가서 인사해']];
+const V={},met=new Set,been=new Set;let at=0,run=0;
+
+/* 영상 */
+function clip(id){if(!V[id]){const v=V[id]=document.createElement('video');Object.assign(v,{muted:true,playsInline:true,preload:'auto',src:id+'.mp4',poster:id+'.jpg'});v.setAttribute('muted','');v.setAttribute('playsinline','');clips.append(v);v.load()}return V[id]}
+function show(ids,{loop=false,rate=1}={}){
+ const token=++run,list=[].concat(ids).map(clip);
+ const wait=setTimeout(()=>{if(token===run)$('#wait').hidden=false},350);
+ return Promise.all(list.map(v=>{v.loop=loop;v.playbackRate=rate;v.onended=v.ontimeupdate=null;try{v.currentTime=0}catch{}
+  return Promise.race([new Promise(r=>{if(v.readyState>2)r();else{v.addEventListener('canplay',r,{once:true});v.addEventListener('error',r,{once:true})}}),new Promise(r=>setTimeout(r,8000))])})).then(()=>{
+   clearTimeout(wait);if(token!==run)return false;$('#wait').hidden=true;
+   for(const k in V)if(!list.includes(V[k])){V[k].classList.remove('on');V[k].style.opacity='';setTimeout(()=>{if(!V[k].classList.contains('on'))V[k].pause()},500)}
+   for(const v of list){v.classList.add('on');v.play().catch(()=>{})}return true})
+}
+const ended=v=>new Promise(r=>{const t=setTimeout(r,((v.duration||6)+4)*1000);v.onended=()=>{clearTimeout(t);r()}});
+
+/* 소리 */
+const bgm=new Audio('bgm.mp3');bgm.loop=true;bgm.volume=.5;let ac=null,quiet=false;
+function tone(f,d=.25,w='triangle',g=.12,when=0){if(!ac||quiet)return;const t=ac.currentTime+when,o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(f,t);a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
+const chime=(...n)=>n.forEach((f,i)=>tone(f,.5,'triangle',.11,i*.09));
+function wake(){try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch{}if(!quiet)bgm.play().catch(()=>{})}
+$('#mute').onclick=()=>{quiet=!quiet;if(quiet)bgm.pause();else wake();$('#waves').toggleAttribute('hidden',quiet);$('#cross').toggleAttribute('hidden',!quiet);$('#mute').setAttribute('aria-label',quiet?'소리 켜기':'소리 끄기')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(ac&&!quiet)bgm.play().catch(()=>{})});
+
+/* 반짝이 */
+const fx=$('#fx'),c=fx.getContext('2d');let bits=[],looping=false;
+function burst(x=.5,y=.42,n=46){if(calm)return;const w=fx.width=fx.clientWidth,h=fx.height=fx.clientHeight;
+ for(let i=0;i<n;i++){const a=Math.random()*6.283,s=60+Math.random()*300;bits.push({x:x*w,y:y*h,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,r:4+Math.random()*7,l:1,s:Math.random()*6,k:['#ffd85c','#fffaf0','#ff8f9a','#8ff0d4'][i%4]})}
+ if(!looping){looping=true;let p=performance.now();requestAnimationFrame(function f(t){const d=Math.min(.05,(t-p)/1000);p=t;c.clearRect(0,0,fx.width,fx.height);bits=bits.filter(b=>(b.l-=d*.75)>0);
+  for(const b of bits){b.x+=b.vx*d;b.y+=b.vy*d;b.vy+=330*d;b.s+=d*4;c.save();c.translate(b.x,b.y);c.rotate(b.s);c.globalAlpha=Math.min(1,b.l*2);c.fillStyle=b.k;c.beginPath();for(let j=0;j<10;j++){const q=j%2?b.r*.45:b.r,a=j*.6283;c.lineTo(Math.sin(a)*q,Math.cos(a)*q)}c.fill();c.restore()}
+  if(bits.length)requestAnimationFrame(f);else looping=false})}}
+function pop(t){const e=$('#pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+
+/* 장면 */
+const paint=html=>{ui.innerHTML='<section class="scene">'+html+'</section>'},next=()=>go(at+1),on=(s,f)=>{$(s).onclick=f};
+const scenes=[
+ async()=>{paint('<div class="gap"></div><p>우리가 만드는 작은 3D 마을</p><h1>캘리타운</h1><div style="height:26px"></div><button class="go" id="start">놀러 가 볼까?</button><p>화면을 눌러 가며 보는 영상이야</p>');
+  on('#start',()=>{wake();chime(659,784,988);next()});show('open')},
+ async()=>{paint('<h2 id="say">해를 오른쪽으로 밀어 봐</h2><p id="sub">밤이 되면 무슨 일이 생길까?</p><div class="gap"></div><input id="sun" class="hint" type="range" min="0" max="100" value="0" aria-label="낮에서 밤으로"><div style="height:16px"></div><button class="go" id="n" hidden>다음</button>');
+  clip('day');const night=clip('night'),sun=$('#sun');let lit=false;
+  sun.oninput=()=>{sun.classList.remove('hint');const u=sun.value/100;night.style.transition='none';night.style.opacity=u;
+   if(u>.93&&!lit){lit=true;$('#say').textContent='트리에 불이 켜졌어!';$('#sub').textContent='진짜 시간에 맞춰 낮과 밤이 바뀌는 마을이야';$('#n').hidden=false;chime(523,659,784,1047);burst(.5,.2,60)}};
+  on('#n',()=>{night.style.transition='';next()});
+  if(await show(['day','night'],{loop:true})){night.style.opacity=sun.value/100}},
+ async()=>{const draw=()=>{paint('<h2>누구랑 인사할래?</h2><p>머리도 옷도 내 마음대로 꾸밀 수 있어</p><div id="pick">'+friends.map(([id,n])=>'<button data-id="'+id+'" class="'+(met.has(id)?'met':'')+'"><span class="name">'+n+'</span></button>').join('')+'</div><div class="gap"></div>'+(met.size?'<button class="go" id="n">다음</button>':''));
+   if(met.size)on('#n',next);
+   for(const b of ui.querySelectorAll('#pick button'))b.onclick=async()=>{const f=friends.find(v=>v[0]===b.dataset.id);chime(784,988);met.add(f[0]);paint('<div class="gap"></div><h2>'+f[2]+'</h2><div style="height:40px"></div>');
+    if(await show(f[0])){burst(.5,.3,24);const mine=run;await ended(clip(f[0]));if(mine===run&&at===2){draw();show('trio',{loop:true})}}}};
+  draw();show('trio',{loop:true})},
+ async()=>{const draw=()=>{const all=been.size===places.length;paint('<h2>'+(all?'마을을 다 둘러봤어!':been.size?'또 어디 가 볼까?':'어디부터 가 볼까?')+'</h2><div id="map">'+places.map(([id,n])=>'<button data-id="'+id+'" class="'+(been.has(id)?'met':'')+'" style="background-image:url('+id+'.jpg)">'+STAR+'<span>'+n+'</span></button>').join('')+'</div>'+(been.size?'<button class="go" id="n">다음</button>':'<p>사진을 눌러 봐</p>'));
+   if(been.size)on('#n',next);
+   for(const b of ui.querySelectorAll('#map button'))b.onclick=async()=>{const p=places.find(v=>v[0]===b.dataset.id);chime(587,880);paint('<div class="gap"></div><h2>'+p[1]+'</h2><p>'+p[2]+'</p><div style="height:22px"></div>');
+    if(await show(p[0])){const mine=run;await ended(clip(p[0]));if(mine===run&&at===3){been.add(p[0]);draw();chime(784,1047);if(been.size===places.length)burst();show('trio',{loop:true})}}}};
+  draw();show('trio',{loop:true})},
+ async()=>{paint('<h2 id="say">이제 달리기 시합이야!</h2><p id="sub">허들이 나오면 점프해 줘</p><div class="gap"></div><button id="jump" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14l8-8 8 8M12 6v14"/></svg>점프</button>');
+  if(!await show('race'))return;const v=clip('race'),mine=run;let i=0,hold=false;const b=$('#jump');
+  const leap=()=>{if(!hold||mine!==run)return;hold=false;b.hidden=true;i++;v.playbackRate=1;v.play().catch(()=>{});pop(['멋져!','좋아!','최고야!'][(i-1)%3]);chime(660,990);burst(.5,.5,18);$('#sub').textContent=i+'번 넘었어!'};
+  b.onpointerdown=e=>{e.preventDefault();leap()};b.onclick=leap;
+  const key=e=>{if(mine!==run||!hold)return;if(['Space','ArrowUp','Enter'].includes(e.code)){e.preventDefault();leap()}};addEventListener('keydown',key);
+  requestAnimationFrame(function f(){if(mine!==run){removeEventListener('keydown',key);return}
+   if(!hold&&i<JUMPS.length){const d=JUMPS[i]-v.currentTime;v.playbackRate=d<.45?.5:1;if(d<=.03){hold=true;v.pause();b.hidden=false;$('#say').textContent='지금이야!'}}requestAnimationFrame(f)});
+  await new Promise(r=>{v.onended=r});if(mine!==run)return;removeEventListener('keydown',key);
+  chime(784,988,1175,1568);burst(.5,.35,70);paint('<h2>해냈어!</h2><p>진짜 게임에서는 별도 모으고 번개 질주도 해</p><div class="gap"></div><button class="go" id="n">다음</button>');on('#n',next)},
+ async()=>{const f=friends.filter(v=>met.has(v[0])).map(v=>v[1]);
+  paint('<h2>'+(f.length?f.join(', ')+'도 기다리고 있어':'친구들이 기다리고 있어')+'</h2><div class="gap"></div><h1>캘리타운</h1><p>calitown.art</p><div style="height:18px"></div><a class="go" href="https://calitown.art/" target="_blank" rel="noopener">지금 놀러 가기</a><button class="soft" id="again">처음부터 다시 보기</button>');
+  on('#again',()=>{met.clear();been.clear();go(0)});if(await show('end')){burst(.5,.25,60);chime(523,659,784,1047)}}];
+const warm=[['day','night'],['trio'],['hi0','hi1','hi2','home'],['school','pets','street','race'],['end'],[]];
+$('#bar').innerHTML=scenes.map(()=>'<i></i>').join('');
+function go(n){at=Math.max(0,Math.min(scenes.length-1,n));run++;document.querySelectorAll('#bar i').forEach((e,i)=>e.classList.toggle('on',i<=at));$('#skip').hidden=at===scenes.length-1;$('#wait').hidden=true;
+ const night=V.night;if(night){night.style.transition='';night.style.opacity=''}scenes[at]();setTimeout(()=>warm[at].forEach(clip),900)}
+$('#skip').onclick=()=>{wake();next()};
+go(0);
+}
+</script>
+</body>
+</html>
