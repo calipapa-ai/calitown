@@ -11,7 +11,7 @@ window.supabase={createClient:()=>({rpc:async(fn,a)=>{
   const sync=()=>hs.filter(h=>h[0]==='presence').forEach(h=>h[2]());
   const c={on:(type,f,cb)=>{hs.push([type,f,cb]);return c},subscribe:cb=>{bc.postMessage({hello:1});cb&&setTimeout(()=>cb('SUBSCRIBED'),30);return c},
    track:async row=>{window.__pt=(window.__pt||0)+1;(window.__ptl=window.__ptl||[]).push(name.slice(-12)+'@'+Math.round(performance.now()/1000));mine=row;st[key]=[row];bc.postMessage({pres:row,key});sync();return 'ok'},untrack:async()=>'ok',
-   send:async m=>{window.__tx=(window.__tx||0)+1;bc.postMessage({event:m.event,payload:m.payload});return 'ok'},presenceState:()=>st};
+   send:async m=>{window.__tx=(window.__tx||0)+1;if(m.event==='mv')window.__mv=(window.__mv||0)+1;bc.postMessage({event:m.event,payload:m.payload});return 'ok'},presenceState:()=>st};
   bc.onmessage=e=>{const d=e.data;if(d.hello){if(mine)bc.postMessage({pres:mine,key});return}
    if(d.pres){st[d.key]=[d.pres];sync();return}
    if(d.unpres){delete st[d.unpres];sync();return}

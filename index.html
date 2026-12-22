@@ -3453,7 +3453,7 @@ async function send(ev,payload){if(!online||!ch)return false;try{await ch.send({
 // ClientPresenceRateLimitReached and drops the friend list. On the Free plan the whole project gets about
 // 100 realtime messages per second, and every delivery to every friend counts. NET52.budget is the share
 // for walking; raise it to about 300 after moving to the Pro plan.
-const NET52={budget:60,presenceSlots:4};
+const NET52={budget:60,presenceSlots:4,roster:10};
 const presence52=(()=>{const log=[];let timer=null;
  const clean=()=>{const now=Date.now();while(log.length&&now-log[0]>30500)log.shift()};
  return{
@@ -3461,7 +3461,19 @@ const presence52=(()=>{const log=[];let timer=null;
   use(){log.push(Date.now())},
   later(fn){if(timer)return;clean();const wait=log.length?Math.max(400,30600-(Date.now()-log[0])):400;timer=setTimeout(()=>{timer=null;fn()},wait)}
  }})();
-function moveGap52(){const n=people.size;if(n<=1)return 2000;return Math.min(2000,Math.max(110,1000*n*n/NET52.budget))}
+// 5.3 • 한도는 동네별이 아니라 프로젝트 전체 합계라서, 모든 동네가 budget 하나를 나눠 쓴다.
+// 동네 k에 n명이 있으면 한 번 움직일 때 메시지 n개(보냄 1 + 전달 n-1). 간격을 sqrt(n)*Σ(n_k^1.5)/budget 초로 하면
+// 모두 동시에 움직여도 전체 합이 budget 이고, 동네가 하나뿐이면 5.2 와 같은 n*n/budget 이 된다.
+// 친구 목록이 끊긴 동안은 마지막으로 본 다른 동네 인원을 45초까지 쓴다.
+const share53=(()=>{let others=[],seen=-1e9;
+ const load=()=>performance.now()-seen<45000?others:[];
+ return{
+  roster(rows){const m=new Map();for(const v of rows)if(v.id!==me.id&&v.zone!==zone)m.set(v.zone,(m.get(v.zone)||0)+1);others=[...m.values()];seen=performance.now()},
+  gap(n){const sum=load().reduce((a,k)=>a+k**1.5,n**1.5);return Math.min(3000,Math.max(110,1000*Math.sqrt(n)*sum/NET52.budget))},
+  // 친구 목록(presence)은 따로 초당 20개 한도가 있다. 장소만 바뀐 소식은 전체 인원이 많을수록 천천히 알린다.
+  areaGap(){const n=load().reduce((a,k)=>a+k,people.size);return Math.min(80000,1000*n*n/NET52.roster)}
+ }})();
+function moveGap52(){const n=people.size;return n<=1?2000:share53.gap(n)}
 let greet52=0;
 function track(){if(!online||!ch||!me.name)return;if(!presence52.ok()){presence52.later(track);return}presence52.use();const p=people.get(me.id);ch.track({id:me.id,look:myLook(),x:p?.x||0,z:p?.z||0,r:p?.ry||0,s:!!p?.sit,snow:snow53.mine()}).catch(()=>{})}
 let townT=null;
@@ -5347,7 +5359,7 @@ const relay31=(()=>{
 })();
 
 const network30=(()=>{
- let channel=null,ready=false,delivery=false,known=false,key='',stamp=0,next=0,hidden=false;
+ let channel=null,ready=false,delivery=false,known=false,key='',spot53='',stamp=0,next=0,hidden=false;
  const active=()=>!hidden&&!document.hidden&&navigator.onLine!==false&&!!me.name;
  function read(c){
   if(c!==channel||!active())return;
@@ -5359,7 +5371,7 @@ const network30=(()=>{
     members.set(row.id,{id:row.id,name:clean(row.name,10),area:clean(row.area,10),zone:row.zone})
    }
   }
-  if(ready&&known&&members.has(me.id))atlas30.receive([...members.values()])
+  if(ready&&known&&members.has(me.id)){share53.roster([...members.values()]);atlas30.receive([...members.values()])}
  }
  function close(state){
   relay31.pause();const old=channel;channel=null;ready=known=delivery=false;key='';
@@ -5385,12 +5397,13 @@ const network30=(()=>{
   if(!ready||delivery){if(Date.now()-stamp>17000)failed(channel);return}
   const {id,name,zone,area}=atlas30.self(),row={id,name,zone,area},k=JSON.stringify(row);
   if(k===key&&Date.now()-stamp<90000)return;
+  const who53=JSON.stringify([id,name,zone]);if(key&&who53===spot53&&Date.now()-stamp<share53.areaGap())return;
   if(!presence52.ok())return;presence52.use();
   const c=channel;stamp=Date.now();delivery=true;
   Promise.resolve().then(()=>c.track(row)).then(r=>{
    if(channel!==c)return;
    delivery=false;if(r!=='ok'){failed(c);return}
-   key=k;read(c);
+   key=k;spot53=who53;read(c);
    if(!known||!c.presenceState()[me.id]?.length)setTimeout(()=>{if(channel===c&&!c.presenceState()[me.id]?.length)failed(c)},4500)
   }).catch(()=>failed(c))
  }

@@ -13,7 +13,7 @@ HOOK = "snowPark30(S,-116,-3);"
 EXPOSE = ("window.wearUpdate=()=>wearUpdate();window.__t={person,okLook,"
           "setCam:(a,d)=>{camA=a;camD=d;photo=false},"
           "ride:(z)=>ride(z,null,false,undefined,true),"
-          "atlas30,network30,get zone(){return zone},me,people,busRide37,cam,R,S,"
+          "atlas30,network30,share53,moveGap52,NET52,get zone(){return zone},me,people,busRide37,cam,R,S,"
           "get level(){return level38}};")
 
 def main(src='index.html', name='test.html'):
