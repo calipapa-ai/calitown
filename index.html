@@ -7271,7 +7271,7 @@ sport45=(()=>{
     }
     if(!member(m.from))msg('full',{to:m.from});else publish();return
    }
-   if(active()&&member(m.from)&&!member(m.from).out)control(member(m.from),m);
+   if(active()&&member(m.from)&&!member(m.from).out){control(member(m.from),m);if(m.type==='axis')member(m.from).in53=[m.n,Math.round(room.t)]}
    return
   }
   if(m.from!==m.host||m.n<=got)return;
@@ -7663,7 +7663,7 @@ sport45=(()=>{
   if(host()||tokens53<1)return;
   if((edge!==visual.prevKey49&&(key==='0/0'||lastAxis==='0/0'||now-lastInput>48))||now-lastInput>(key!==lastAxis?g53:Math.max(238,g53*1.2))){
    tokens53--;
-   msg('axis',{x,z});lastInput=now;lastAxis=key;visual.prevKey49=edge
+   msg('axis',{x,z});sent53.set(seq,now);if(sent53.size>40)sent53.delete(sent53.keys().next().value);lastInput=now;lastAxis=key;visual.prevKey49=edge
   }
  }
  function paint49(now,dt){
@@ -7697,6 +7697,25 @@ sport45=(()=>{
  }
  // Predict local motion immediately. Other players coast briefly between snapshots.
  // Only the host changes the actual game state or awards points.
+ // 5.3: 참가한 기기의 내 캐릭터. 방장이 보낸 자리는 "조금 전의 나"라서, 그때 내가 있던 자리와 비교해 정말 틀린 만큼만 천천히 고친다.
+ const sent53=new Map();
+ function replay53(o,q,dt){
+  const now=clock(),h=o.past53??=[],mark=q.in53&&sent53.get(q.in53[0]);
+  h.push({t:now,x:o.x,z:o.z});while(h.length>2&&now-h[0].t>1600)h.shift();
+  if(o.at53!==room.t){
+   o.at53=room.t;
+   if(mark==null)return false;
+   const at=mark+room.t-q.in53[1];let i=h.length-1;while(i>0&&h[i-1].t>=at)i--;
+   const b=h[i],a=h[Math.max(0,i-1)],u=b.t>a.t?limit((at-a.t)/(b.t-a.t),0,1):1;
+   o.fx53=q.x-(a.x+(b.x-a.x)*u);o.fz53=q.z-(a.z+(b.z-a.z)*u);
+   // 움직이는 중의 아주 작은 차이는 신호 간격 때문이라 그냥 둔다.
+   if(Math.abs(o.vel)>1){const e=Math.hypot(o.fx53,o.fz53),k=e>0?Math.max(0,1-.3/e):0;o.fx53*=k;o.fz53*=k}
+  }
+  if(mark==null)return false;
+  const k=1-Math.exp(-dt*7),x=(o.fx53||0)*k,z=(o.fz53||0)*k;
+  o.x+=x;o.z+=z;o.fx53-=x;o.fz53-=z;for(const v of h){v.x+=x;v.z+=z}
+  return true
+ }
  function move49(q,dt){
   const volley=volley46(),local=q.id===me.id,lag=limit((localTime-room.t)*.001,0,lead53(150)*.001);
   const o=pose.get(q.id)||{x:q.x,z:q.z,vel:0};
@@ -7707,18 +7726,21 @@ sport45=(()=>{
   const vx=volley?q.vx:(q.ax49||0)*6.1,vz=volley?0:(q.az49||0)*6.1;
   const ox=o.x,oz=o.z;
   if(host()||stop||Math.abs(q.x-o.x)>3.75){
-   o.x=q.x;o.z=q.z;o.vel=vx
+   o.x=q.x;o.z=q.z;o.vel=vx;o.past53=null;o.fx53=o.fz53=0;o.far53=null
   }else if(local){
    const {x,z}=visual.axis49;
    o.vel=volley?o.vel+(x*9.6-o.vel)*Math.min(1,dt*23):x*6.1;
    o.x=boundX(o.x+o.vel*dt);o.z=boundZ(o.z+z*6.1*dt);
+   if(!replay53(o,q,dt)){
    const goalX=boundX(q.x+vx*lag),goalZ=boundZ(q.z+vz*lag);
    const gap=Math.hypot(goalX-o.x,goalZ-o.z);
    const k=1-Math.exp(-dt*(gap>1.45?14:gap>.24?5:1.6));
-   o.x+=(goalX-o.x)*k;o.z+=(goalZ-o.z)*k
+   o.x+=(goalX-o.x)*k;o.z+=(goalZ-o.z)*k}
   }else{
-   const k=1-Math.exp(-dt*28);
-   o.x+=(boundX(q.x+vx*lag)-o.x)*k;o.z+=(boundZ(q.z+vz*lag)-o.z)*k
+   // 친구 캐릭터도 새 신호마다 튀지 않게, 어긋난 만큼을 나눠서 따라간다.
+   const f=o.far53??={at:room.t,ex:0,ez:0,vx:0,vz:0},gx=boundX(q.x+vx*lag),gz=boundZ(q.z+vz*lag);
+   if(f.at!==room.t){f.at=room.t;f.ex=o.x+f.vx*dt-gx;f.ez=o.z+f.vz*dt-gz}
+   const k=Math.exp(-dt*7);f.ex*=k;f.ez*=k;f.vx=vx;f.vz=vz;o.x=boundX(gx+f.ex);o.z=boundZ(gz+f.ez)
   }
   o.angle=-side*(volley?1.32:Math.PI*.5);o.speed=Math.min(6.5,Math.hypot(o.x-ox,o.z-oz)/Math.max(.001,dt));
   pose.set(q.id,o)
@@ -8036,6 +8058,53 @@ sport45=(()=>{
   }
   return limit((p.goal-p.x)*2.55,-1,1)
  }
+ // 공의 움직임과 받아치기. 방장의 진짜 계산과 참가한 기기의 미리 보기가 함께 쓴다.
+ function fly53(b,dt){
+  const oldX=b.x;
+  b.x+=b.vx*dt;b.y+=b.vy*dt-.5*gravity46*dt*dt;b.vy-=gravity46*dt;
+  if(Math.abs(b.x)>10.25){const dir=Math.sign(b.x);b.x=10.25*dir;b.vx=-dir*Math.abs(b.vx)*.72}
+  // Resolve collisions against the top cord and both faces of the net.
+  const dx=b.x,dy=Math.max(b.y-net46,0),len=Math.hypot(dx,dy);
+  if(len<r46+.095){
+   const nx=len>.001?dx/len:Math.sign(oldX)||1,ny=len>.001?dy/len:0;
+   const dot=b.vx*nx+b.vy*ny;
+   if(dot<0){b.vx-=1.66*dot*nx;b.vy-=1.66*dot*ny}
+   b.x=nx*(r46+.096);if(ny)b.y=net46+ny*(r46+.096);
+   if(Math.abs(b.vx)<1.4)b.vx=1.4*(Math.sign(oldX)||1);
+   b.smash=0
+  }
+ }
+ function touch53(b,p,smashing){
+  const sy=b.y-(p.y+2.39);
+  return !(sy<-.9||Math.hypot(b.x-p.x,sy)>(smashing?1.95:1.51)||!smashing&&b.vy-p.vy>1.2)
+ }
+ function bounce53(b,p,sx,smashing,charged){
+   const dir=-sign(p);
+   const aim=p.bot?Math.random()*5.6+2.9:limit(6.35+p.vx*dir*.26+sx*dir*1.38,2.3,9.5);
+   const distance=Math.abs(b.x)+aim;
+   const speed=charged?22:smashing?17:limit(distance/1.24,5.3,13.5);
+   // Deflect from the actual contact point instead of teleporting a low ball above the head.
+   b.y=Math.max(b.y,r46+.01);
+   const flight=distance/speed;
+   b.vx=speed*dir;
+   b.vy=smashing?limit((.65-b.y)/flight+gravity46*flight/2,-8,7):limit((3.24-b.y)/flight+gravity46*flight/2,9.85,13.05);
+   if(!smashing&&Math.abs(b.x)<1.35)b.vy=12.4;
+ }
+ // 마지막 신호에서 지금까지를 같은 규칙으로 이어서 그린다. 점수와 방 상태는 건드리지 않는다.
+ function foresee53(b,lag){
+  const g={x:b.x,y:b.y,vx:b.vx,vy:b.vy,lock:b.lock||0,smash:b.smash};let left=lag,t=room.t;
+  while(left>.0001&&g.y>r46){
+   const dt=Math.min(1/90,left);left-=dt;t+=dt*1000;fly53(g,dt);
+   for(const q of room.players){
+    const o=pose.get(q.id);if(!o||t<g.lock)continue;
+    const p={i:q.i,x:o.x,y:o.air53||0,vx:q.vx,vy:q.vy-25*lag,bot:false};if(!(q.y>0||q.vy>0))p.vy=0;
+    if(p.x*g.x<0)continue;const smashing=t-q.swing<550&&(p.y>.12||p.vy>0);
+    if(!touch53(g,p,smashing))continue;
+    bounce53(g,p,g.x-p.x,smashing,smashing&&q.charge===3);g.lock=t+235;break
+   }
+  }
+  g.y=Math.max(r46,g.y);return g
+ }
  function volleyStep46(t,dt){
   const b=room.ball;
   for(const p of room.players){
@@ -8056,34 +8125,13 @@ sport45=(()=>{
    const server50=room.players[i];server50.contact50=t;server50.stroke50='serve';
    event45((i?'빨강':'파랑')+' 서브!')
   }
-  const oldX=b.x;
-  b.x+=b.vx*dt;b.y+=b.vy*dt-.5*gravity46*dt*dt;b.vy-=gravity46*dt;
-  if(Math.abs(b.x)>10.25){const dir=Math.sign(b.x);b.x=10.25*dir;b.vx=-dir*Math.abs(b.vx)*.72}
-  // Resolve collisions against the top cord and both faces of the net.
-  const dx=b.x,dy=Math.max(b.y-net46,0),len=Math.hypot(dx,dy);
-  if(len<r46+.095){
-   const nx=len>.001?dx/len:Math.sign(oldX)||1,ny=len>.001?dy/len:0;
-   const dot=b.vx*nx+b.vy*ny;
-   if(dot<0){b.vx-=1.66*dot*nx;b.vy-=1.66*dot*ny}
-   b.x=nx*(r46+.096);if(ny)b.y=net46+ny*(r46+.096);
-   if(Math.abs(b.vx)<1.4)b.vx=1.4*(Math.sign(oldX)||1);
-   b.smash=0
-  }
+  fly53(b,dt);
   for(const p of room.players){
    if(t<b.lock||p.x*b.x<0)continue;
-   const sx=b.x-p.x,sy=b.y-(p.y+2.39),smashing=t-p.swing<550&&(p.y>.12||p.vy>0);
-   const reach=smashing?1.95:1.51;
-   if(sy<-.9||Math.hypot(sx,sy)>reach||(!smashing&&b.vy-p.vy>1.2))continue;
-   const dir=-sign(p),charged=smashing&&p.charge===3;
-   const aim=p.bot?Math.random()*5.6+2.9:limit(6.35+p.vx*dir*.26+sx*dir*1.38,2.3,9.5);
-   const distance=Math.abs(b.x)+aim;
-   const speed=charged?22:smashing?17:limit(distance/1.24,5.3,13.5);
-   // Deflect from the actual contact point instead of teleporting a low ball above the head.
-   b.y=Math.max(b.y,r46+.01);
-   const flight=distance/speed;
-   b.vx=speed*dir;
-   b.vy=smashing?limit((.65-b.y)/flight+gravity46*flight/2,-8,7):limit((3.24-b.y)/flight+gravity46*flight/2,9.85,13.05);
-   if(!smashing&&Math.abs(b.x)<1.35)b.vy=12.4;
+   const sx=b.x-p.x,smashing=t-p.swing<550&&(p.y>.12||p.vy>0);
+   if(!touch53(b,p,smashing))continue;
+   const charged=smashing&&p.charge===3;
+   bounce53(b,p,sx,smashing,charged);
    b.last=p.i;b.lock=t+235;b.smash=charged?2:smashing?1:0;b.hitAt=t;
    p.contact50=t;p.stroke50=charged?'bolt':smashing?'spike':'hit';contact47(p,p.stroke50);
    room.rally++;room.longest=Math.max(room.rally,room.longest);
@@ -8291,12 +8339,14 @@ sport45=(()=>{
     if(age>.36||q.jumpAt>localTime-360&&q.vy>0)visual.leap49=null;
     else air=Math.max(air,age*(11.75-12.5*age))
    }
+   if(!host()&&!local){const f=o.sky53??={at:room.t,y:air,e:0};if(f.at!==room.t){f.at=room.t;f.e=f.y-air}f.e*=Math.exp(-Math.max(.001,dt)*16);air=Math.max(0,air+f.e);f.y=air}
    if(local){o.air49=(o.air49||0)+(air-(o.air49||0))*(1-Math.exp(-Math.max(.001,dt)*50));air=o.air49}
    if(m.actor49){p.x=o.x;p.z=mid;p.ry=o.angle;p.y=air;p.vy=q.vy;animate(p,dt,o.speed)}
    g.visible=true;g.position.set(o.x,.16+air,m.actor49?0:mid);g.rotation.y=o.angle;
    const u=g.userData;
    if(!p.light31&&u.arms)volleyPose50(u,q,b,t,local,air,side);
    if(u.shade)u.shade.visible=false;
+   o.air53=air;
    m.halo.position.set(o.x,.21,0);m.halo.scale.setScalar(1.03+air*.075);m.shield.visible=false;
    vec.set(o.x,.1,mid+1.45).project(cam);
    m.tag.style.left=limit((.5+.5*vec.x)*innerWidth,38,innerWidth-38)+'px';m.tag.style.top=((.5-.5*vec.y)*innerHeight+12)+'px';
@@ -8307,14 +8357,15 @@ sport45=(()=>{
   if(Math.abs(x)>10.25)x=Math.sign(x)*(10.25-(Math.abs(x)-10.25)*.72);
   if(lag&&b.x*x<0&&y<net46+r46+.16)x=Math.sign(b.x)*.7;
   // 5.3: 참가한 기기는 새 신호가 와도 공을 바로 옮기지 않고, 어긋난 만큼을 짧게 나눠서 따라잡는다.
+  const seen=!host()&&lag?foresee53(b,lag):null;if(seen){x=seen.x;y=seen.y+.16}
   if(!host()){
    const f=visual.flow53??={x,y,vx:0,vy:0,ex:0,ey:0,at:room.t,serve:b.serve};
    if(f.at!==room.t){
     f.ex=f.x+f.vx*dt-x;f.ey=f.y+f.vy*dt-y;f.at=room.t;
     if(f.serve!==b.serve||Math.hypot(f.ex,f.ey)>3.2)f.ex=f.ey=0;f.serve=b.serve
    }
-   const k=Math.exp(-dt*12);f.ex*=k;f.ey*=k;x+=f.ex;y=Math.max(r46+.16,y+f.ey);
-   f.x=x;f.y=y;f.vx=b.serve===null?b.vx:0;f.vy=b.serve===null?b.vy-20*lag:0
+   const k=Math.exp(-dt*8);f.ex*=k;f.ey*=k;x+=f.ex;y=Math.max(r46+.16,y+f.ey);
+   f.x=x;f.y=y;f.vx=seen?seen.vx:b.serve===null?b.vx:0;f.vy=seen?seen.vy:b.serve===null?b.vy:0
   }
   visual.orb46.position.set(x,y,0);visual.orb46.rotation.set(t*.001,t*.004,-x*.31);
   visual.outline46.position.copy(visual.orb46.position);visual.outline46.quaternion.copy(cam.quaternion);
