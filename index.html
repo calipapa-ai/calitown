@@ -412,6 +412,7 @@ body:is(.lesson,.wearing23,.decorating,.ride26) #mapPin30,#mapPin30[hidden]{disp
   </section>
  </div>
  <footer><button class="btn wh" id="undoStyle">처음으로</button><button class="btn" id="go" type="button">광장으로 가기</button></footer>
+ <a id="film53" href="intro/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>캘리타운 소개 영상 보기</a>
 </div>
 <style>
 #make #studio{width:min(456px,100%);background:#fbfcfa;padding:15px;display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 18px);overflow:auto;--sea:#166e64}
@@ -446,6 +447,7 @@ body:is(.lesson,.wearing23,.decorating,.ride26) #mapPin30,#mapPin30[hidden]{disp
 #sets button{display:flex;align-items:center;gap:9px;text-align:left;font-size:13px;color:#264258;padding:13px 8px;border-radius:14px;border:1px solid #e0e8eb;background:white}
 #sets i{display:flex;padding-left:5px}#sets span{width:18px;height:18px;margin-left:-5px;border:1px solid white;border-radius:50%}
 #sets[hidden],#tint[hidden]{display:none}
+#studio #film53{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;border-radius:13px;background:#fff1c9;color:#6b4300;font-size:15px;font-weight:800;text-decoration:none}#film53 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}@media(max-height:570px){#studio #film53{min-height:32px;font-size:13px}}
 #studio footer button{height:46px}#studio #go{margin:0;flex:1;background:var(--sea);font-size:16px}
 @media(min-width:630px),(min-width:540px) and (max-height:510px){
 #make #studio{width:min(790px,100%)}#studio .wardrobe{flex-direction:row;min-height:160px}#studio .mirror{width:39%}#studio #prev{position:absolute;height:100%}#studio .styleControls{width:58%;height:clamp(165px,calc(100dvh - 166px),488px)}#studio #nm{width:185px}
@@ -3862,7 +3864,7 @@ function goSchool38(){if(play38.block())return;
   const make=(geo,m,list)=>{const i=new THREE.InstancedMesh(geo,m,list.length);list.forEach(([x,z,q],k)=>{o.position.set(x,0,z);o.scale.set(q,q*(1+.06*Math.sin(k*2.1)),q);o.rotation.y=k*1.93;o.updateMatrix();i.setMatrixAt(k,o.matrix)});i.frustumCulled=false;i.castShadow=true;i.receiveShadow=true;campus38.add(i);return i};
   const top=make(crown[0],mat,round),firs=make(fir[0],mat,pines),stems=make(stem[0],bark53,round);
   yard53=(p,level)=>{const show=!inRoom&&Math.hypot(p.x,p.z-gate38-22)<120;top.visible=firs.visible=stems.visible=show;if(!show)return;
-   const d=Math.hypot(p.x,p.z-gate38-18),fine=level>0&&d<(level>1?48:30)?1:0;top.geometry=crown[fine];stems.geometry=stem[fine];firs.geometry=fir[level>1&&fine]||fir[0]}
+   const d=Math.hypot(p.x,p.z-gate38-18),fine=level>0&&d<(sport45.racing53()?22:level>1?48:30)?1:0;top.geometry=crown[fine];stems.geometry=stem[fine];firs.geometry=fir[level>1&&fine]||fir[0]}
  }
  // Direction boards face the crosswalk. Street trees are batched per layout.
  const avenue=new THREE.Group();S.add(avenue);
@@ -6207,6 +6209,8 @@ const gfx38=(()=>{
   const full38=Math.min(max43?4.15:plus38?3.1:2.5,Math.max(max43?1.91:plus38?1.48:1.24,devicePixelRatio*(max43?1.69:plus38?1.34:1.08)),budget38,R.capabilities.maxTextureSize/Math.max(view.clientWidth,view.clientHeight,1));
   let ratio38=ultra38?full38*(max43?[1,.865,.74,.61]:plus38?[1,.86,.73,.62]:[1,.91,.83,.76])[grade38]:Math.min(devicePixelRatio,[.83,1.22,1.78][level38]);
   if(sport45?.fast49())ratio38=sport45.cap49(ratio38,area38);
+  // 5.3: 달리기는 마을 전체를 그리며 빠르게 움직여서, 달리는 동안만 점 개수를 줄인다.
+  else if(sport45?.racing53())ratio38=Math.min(ratio38,Math.sqrt(2300000/area38));
   if(Math.abs(R.getPixelRatio()-ratio38)>.008){R.setPixelRatio(ratio38);R.shadowMap.needsUpdate=true}describe43()
  }
  function grove38(){
@@ -7221,7 +7225,7 @@ sport45=(()=>{
   resetStick47();seen47=0;pressed46=0;document.body.classList.toggle('volley46',volley46());
   dial.hidden=!race();meter.hidden=!race();jump53.hidden=turbo53.hidden=!race();hop53=-1e6;seenTrip53=seenGood53=0;lastTap=-1;lastAxis='';lastInput=lastEvent=catchFX=noticeUntil=0;lastTone='';localTime=room.t;issued=0;
   dest=null;photo=false;pose.clear();const m=own();m.sit=false;m.vy=m.y=m.buffer=0;
-  initVisual();
+  initVisual();if(race())gfx38.resize38();
   const v=race()?point(0,mine().i):mine();
   m.x=v.x;m.z=center()+v.z;snapPets(m);sendMove(true);track();renderHud()
  }
@@ -7600,7 +7604,7 @@ sport45=(()=>{
    visual.scene49.background=null;visual.back49?.dispose();visual.scene49.clear();
    R.shadowMap.needsUpdate=true;gfx38.resize38();gfx38.frame(clock(),false)
   }
-  if(visual.prevZoom46!=null){cam.zoom=visual.prevZoom46;cam.updateProjectionMatrix()}visual.canvas46?.dispose();crowd31.clear(visual.root);visual=null;pose.clear()
+  if(visual.prevZoom46!=null){cam.zoom=visual.prevZoom46;cam.updateProjectionMatrix()}visual.canvas46?.dispose();crowd31.clear(visual.root);visual=null;pose.clear();gfx38.resize38()
  }
  function roomPlayers45(){return [...people.values()].filter(p=>visual.marks.has(p.id))}
  // 4.9 Fixed-court games render the town once per camera layout.
@@ -7787,7 +7791,7 @@ sport45=(()=>{
 
  const portrait=()=>cam.aspect<1.06;
  function update(p,dt){
-  localTime=host()&&!race()?room.t:Math.max(room.t,Math.min(room.t+245,elapsed()));
+  localTime=host()&&!race()?room.t:Math.max(room.t,Math.min(room.t+(race()?450:245),elapsed()));
   if(volley46())return update46(p,dt);
   const self=mine(),now=clock();
   const front53=race()?lead53d():0;
@@ -7796,7 +7800,12 @@ sport45=(()=>{
    let target=q;
    if(race()){
     const lead=localTime>0&&!q.done?Math.max(0,localTime-Math.max(room.t,0))*.001*rate53(q,localTime,front53):0;
-    target=point(Math.min(2*lap,q.d+lead),q.i)
+    // 5.3: 새 신호가 와도 자리를 바로 옮기지 않고, 어긋난 만큼을 나눠서 따라잡는다. 뒤로는 가지 않는다.
+    const f=visual.run53??=new Map(),raw=q.d+lead,v=f.get(q.id)||{at:room.t,d:raw,e:0,rate:0};
+    if(v.at!==room.t){v.at=room.t;v.e=v.d+v.rate*dt-raw;if(Math.abs(v.e)>7||localTime<=0)v.e=0}
+    v.e*=Math.exp(-dt*6);v.d=localTime<=0||q.done||raw<v.d-7?raw:Math.max(v.d,raw+v.e);
+    v.rate=localTime>0&&!q.done?rate53(q,localTime,front53):0;f.set(q.id,v);
+    target=point(Math.min(2*lap,v.d),q.i)
    }
    const o=pose.get(q.id)||{x:target.x,z:target.z};
    const ox=o.x,oz=o.z,k=race()?1:1-Math.exp(-dt*(host()?24:14));
@@ -8382,7 +8391,7 @@ sport45=(()=>{
  }
 
 
- return {open,receive,leave,joined,remind,active,locked:()=>active()||modal.open,update,camera,draw,fast49,shared53:()=>active()&&!room.solo,paint49,cap49}
+ return {open,receive,leave,joined,remind,active,locked:()=>active()||modal.open,update,camera,draw,fast49,shared53:()=>active()&&!room.solo,paint49,cap49,racing53:()=>active()&&race()}
 })();
 
 
@@ -8958,9 +8967,10 @@ const snow53=(()=>{
 // 5.3 • 메뉴는 자주 쓰는 것만 첫 화면에 두고 나머지는 놀이, 이동, 설정 안에 넣는다. 기능은 그대로 있다.
 (()=>{
  const home=['faces32','bWave','bBag','bLook','bHome','bPets','picMenu37'],
- groups=[['play','놀이','M7 8h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 3H9a4 4 0 0 1-7-3v-1a5 5 0 0 1 5-5zM7 11v4M5 13h4M16 12v.1M18 14v.1',['athMenu45','tagMenu38','hideMenu38','learnMenu37','bSnow53','bGift53','giftMenu37']],
+ groups=[['play','놀이','M7 8h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 3H9a4 4 0 0 1-7-3v-1a5 5 0 0 1 5-5zM7 11v4M5 13h4M16 12v.1M18 14v.1',['athMenu45','tagMenu38','hideMenu38','learnMenu37','bSnow53','bGift53','giftMenu37','filmMenu53']],
   ['go','이동','M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',['bBus','bSquare','bClass','bTree','store51','labShortcut']],
   ['set','설정','M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',['quality38','clock37','musicBar','vibe47','type48']]];
+ item38('filmMenu53','소개 영상','M3 5h18v14H3zM10 9l5 3-5 3z',()=>{location.href='intro/'});
  for(const o of menu.children)o.dataset.tab53=home.includes(o.id)?'home':groups.find(g=>g[3].includes(o.id))?.[0]||'none';
  const set=t=>{menu.dataset.at53=t;menu.scrollTop=0},title=document.createElement('button');
  title.id='back53';title.type='button';title.onclick=e=>{e.stopPropagation();set('home')};menu.prepend(title);
