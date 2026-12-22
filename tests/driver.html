@@ -1,0 +1,13 @@
+<!-- 가짜 친구들: 같은 브라우저 안에서 광장(calitown:plaza:v1)에 N명이 들어와 걷게 해. start(n,hz) churn(k) restyle() stop() -->
+<script>
+const HAIR=['short','long','twin','curly','pony','buns','wave'],HAT=['none','clip','bow','cap','cat','daisy38','flower','star','beret'],C=['#ff8fb1','#2f7cf6','#ffd35a','#6fd08c','#9a7bf0','#f2a33a','#24305a','#ffe0c8'];
+const ch=new BroadcastChannel('bc:calitown:plaza:v1');let N=0,peers=[],t0=performance.now(),timer=null;
+function look(i){return{name:'친구'+i,hair:HAIR[i%7],hairC:C[i%8],skin:'#ffe0c8',top:C[(i+3)%8],bot:C[(i+5)%8],hat:HAT[i%9],fit:i%2?'dress':'shorts',iris:'#5c382b',pets:i%3?[{k:'cat',c:'#ffffff',n:'냥'+i}]:[]}}
+function join(i){const p={id:'peer'+String(i).padStart(6,'0'),i,a:Math.random()*6.28,r:6+Math.random()*14};peers.push(p);ch.postMessage({pres:{id:p.id,look:look(i),x:0,z:5,r:0,s:false},key:p.id})}
+function leave(p){ch.postMessage({unpres:p.id});peers=peers.filter(q=>q!==p)}
+window.start=(n,hz=9)=>{for(let i=0;i<n;i++)join(N++);clearInterval(timer);timer=setInterval(()=>{const t=(performance.now()-t0)/1000;for(const p of peers){const a=p.a+t*0.35*(p.i%2?1:-1);ch.postMessage({event:'mv',payload:{id:p.id,x:+(Math.cos(a)*p.r).toFixed(2),z:+(Math.sin(a)*p.r+3).toFixed(2),r:+(a+1.57).toFixed(2),s:0}})}},1000/hz)};
+window.churn=(k)=>{for(let j=0;j<k;j++){const p=peers[0];leave(p);join(N++)}};
+window.restyle=()=>{for(const p of peers){ch.postMessage({pres:{id:p.id,look:Object.assign(look(p.i),{top:C[Math.floor(Math.random()*8)]}),x:0,z:5,r:0,s:false},key:p.id})}};
+window.stop=()=>{clearInterval(timer)};
+ch.onmessage=e=>{if(e.data.hello)for(const p of peers)ch.postMessage({pres:{id:p.id,look:look(p.i),x:0,z:5,r:0,s:false},key:p.id})};
+</script>

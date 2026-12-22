@@ -1,0 +1,36 @@
+"""index.html 로 테스트용 페이지를 만든다.
+
+- 진짜 Supabase 스크립트(CDN) 대신 tests/mock-supabase.js 를 넣고
+- 게임 내부 값을 window.__t 로 꺼내는 한 줄을 HOOK 위치 앞에 넣는다.
+
+사용: python tests/build.py            -> tests/out/test.html
+게임 코드가 바뀌어 HOOK 문자열이 없어지면 에러를 내니, 그때는 HOOK 을 최신 코드의 한 줄로 바꿔.
+"""
+import re, pathlib, sys, shutil
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / 'tests' / 'out'
+HOOK = "snowPark30(S,-116,-3);"
+EXPOSE = ("window.wearUpdate=()=>wearUpdate();window.__t={person,okLook,"
+          "setCam:(a,d)=>{camA=a;camD=d;photo=false},"
+          "ride:(z)=>ride(z,null,false,undefined,true),"
+          "atlas30,network30,get zone(){return zone},me,people,busRide37,cam,R,S,"
+          "get level(){return level38}};")
+
+def main(src='index.html', name='test.html'):
+    s = (ROOT / src).read_text(encoding='utf-8')
+    mock = (ROOT / 'tests' / 'mock-supabase.js').read_text(encoding='utf-8')
+    s, n = re.subn(r'<script src="https://cdn\.jsdelivr\.net[^<]*</script>', lambda m: '<script>\n' + mock + '\n</script>', s)
+    if n != 1:
+        sys.exit(f'Supabase CDN 스크립트를 {n}개 찾았어 (1개여야 해)')
+    if HOOK not in s:
+        sys.exit('HOOK 문자열을 못 찾았어. tests/build.py 의 HOOK 을 index.html 의 다른 한 줄로 바꿔 줘')
+    s = s.replace(HOOK, EXPOSE + HOOK, 1)
+    # tests/out/ 에서 열어도 three.min.js, assets/, games/ 를 저장소 맨 위에서 찾게
+    s = re.sub(r'<head([^>]*)>', lambda m: m.group(0) + '<base href="../../">', s, count=1)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / name).write_text(s, encoding='utf-8')
+    shutil.copy(ROOT / 'tests' / 'driver.html', OUT / 'driver.html')
+    print('wrote', OUT / name)
+
+if __name__ == '__main__':
+    main(*sys.argv[1:])

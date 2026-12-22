@@ -1,0 +1,20 @@
+// 테스트용 가짜 Supabase. 실제 서버 대신 같은 브라우저의 BroadcastChannel로 탭끼리 실시간 메시지를 주고받아.
+// window.__tx: 내가 보낸 broadcast 수, window.__rx[event]: 받은 수, window.__pt/__ptl: presence(track) 호출 기록.
+window.supabase={createClient:()=>({rpc:async(fn,a)=>{
+  if(fn==='ct_mail31')return{data:{state:'ok',mail:[],blocks:[]},error:null};
+  if(fn==='ct_living51')return{data:{rev:0,wall:0,floor:0,coins:1000,deals:[],items:[]},error:null};if(fn==='ct_town'||fn==='ct_block'||fn==='ct_places')return{data:[],error:null};
+  if(['ct_join','ct_house','ct_shop','ct_me','ct_wear'].includes(fn))return{data:{coins:1000,bag:[],house:null,shop:null,pets:[]},error:null};
+  if(fn==='ct_earn')return{data:{coins:1000,bag:[],house:null,shop:null,pets:[]},error:null};
+  return{data:null,error:{message:'x'}}},
+ channel:(name,cfg)=>{const bc=new BroadcastChannel('bc:'+name);const hs=[];let mine=null;const st={};const key=cfg?.config?.presence?.key;
+  window.__rx=window.__rx||{};
+  const sync=()=>hs.filter(h=>h[0]==='presence').forEach(h=>h[2]());
+  const c={on:(type,f,cb)=>{hs.push([type,f,cb]);return c},subscribe:cb=>{bc.postMessage({hello:1});cb&&setTimeout(()=>cb('SUBSCRIBED'),30);return c},
+   track:async row=>{window.__pt=(window.__pt||0)+1;(window.__ptl=window.__ptl||[]).push(name.slice(-12)+'@'+Math.round(performance.now()/1000));mine=row;st[key]=[row];bc.postMessage({pres:row,key});sync();return 'ok'},untrack:async()=>'ok',
+   send:async m=>{window.__tx=(window.__tx||0)+1;bc.postMessage({event:m.event,payload:m.payload});return 'ok'},presenceState:()=>st};
+  bc.onmessage=e=>{const d=e.data;if(d.hello){if(mine)bc.postMessage({pres:mine,key});return}
+   if(d.pres){st[d.key]=[d.pres];sync();return}
+   if(d.unpres){delete st[d.unpres];sync();return}
+   window.__rx[d.event]=(window.__rx[d.event]||0)+1;
+   hs.filter(h=>h[0]==='broadcast'&&h[1].event===d.event).forEach(h=>h[2]({payload:d.payload}))};
+  c._close=()=>bc.close();return c},removeChannel:c=>{try{c._close()}catch{}}})}
