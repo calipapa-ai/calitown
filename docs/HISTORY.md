@@ -18,6 +18,7 @@
 | 5.0~5.1 | ChatGPT | 운동 게임(sport45), 코코 리빙 방 꾸미기·가구 교환(living51, SQL 5.1) |
 | 5.2 | Claude | 실시간 한도 지키기(presence52, moveGap52, 예측 이동), 60fps 상한과 쉬는 중 30fps, 터널 카메라, 캐시 재확인·정리 |
 | 5.3 | Claude | 크리스마스(선물 달력 xmas53, 눈사람 snow53, 산타·루돌프 모자), 저화질 회색 화면 버그 수정, 밝기·밤 색감·왕트리·먼 산 보완, 실시간 한도를 전체 접속자 기준으로 나눔(share53), 운동 게임·술래잡기 신호도 포함(load53) |
+| 5.3 추가 | Claude | 달리기에 허들, 별, 번개 질주(course53, run53), 학교 나무 새 모양(canopy53, fir53, 거리별 단순화), 캐릭터 머릿결과 매끈한 빛(Phong), 손가락과 속눈썹, 벤치 옆 앉기 버튼(sit53), 메뉴를 놀이/이동/설정으로 묶기, 배경음악 새 곡(tools/make-bgm.py, 음원 MuseScore General MIT) |
 
 운영 DB 변경 이력
 - 초기 calitown_setup → upgrade.sql(ct_block, ct_places, ct_stock, ct_receipts, ct_earn 상한) → 3.1 메시지(ct_mail31 스키마) → 5.1 리빙(living51 스키마)

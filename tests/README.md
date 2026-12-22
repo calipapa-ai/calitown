@@ -15,6 +15,7 @@ python smoke.py                       # 혼자 접속, 버스 왕복, 에러 0
 python multi.py                       # 3명: 위치 오차, presence 횟수, 어디서든 채팅
 python share.py                       # 다른 동네에 친구가 많을 때 전체 전송량이 한도 안인지
 python games.py ball 4               # 놀이 신호까지 합친 전송량 (ball volley race tail, 인원)
+python race.py                        # 친구 달리기: 참가한 친구의 점프와 번개를 방장이 인정하는지
 python stress.py                      # 가짜 친구 15명 + 들락날락, 메모리 누수 확인
 ```
 스크린샷과 결과는 tests/out/ 에 생겨 (git에는 안 올라가).
