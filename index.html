@@ -3453,7 +3453,7 @@ async function send(ev,payload){if(!online||!ch)return false;try{await ch.send({
 // ClientPresenceRateLimitReached and drops the friend list. On the Free plan the whole project gets about
 // 100 realtime messages per second, and every delivery to every friend counts. NET52.budget is the share
 // for walking; raise it to about 300 after moving to the Pro plan.
-const NET52={budget:60,presenceSlots:4,roster:10};
+const NET52={budget:60,presenceSlots:4,roster:10,total:90,game:70,walkMin:20};
 const presence52=(()=>{const log=[];let timer=null;
  const clean=()=>{const now=Date.now();while(log.length&&now-log[0]>30500)log.shift()};
  return{
@@ -3465,11 +3465,24 @@ const presence52=(()=>{const log=[];let timer=null;
 // 동네 k에 n명이 있으면 한 번 움직일 때 메시지 n개(보냄 1 + 전달 n-1). 간격을 sqrt(n)*Σ(n_k^1.5)/budget 초로 하면
 // 모두 동시에 움직여도 전체 합이 budget 이고, 동네가 하나뿐이면 5.2 와 같은 n*n/budget 이 된다.
 // 친구 목록이 끊긴 동안은 마지막으로 본 다른 동네 인원을 45초까지 쓴다.
-const share53=(()=>{let others=[],seen=-1e9;
+// 놀이 신호도 같은 한도를 쓴다. 방장이 친구 목록에 자기 놀이의 예상 전송량(g)을 알리면 모두가 걷기 몫을 줄인다.
+const load53={sport:()=>0,tag:()=>0};
+const share53=(()=>{let others=[],games=[],seen=-1e9;
+ const rivals=()=>performance.now()-seen<45000?games:[];
+ const mineLoad=()=>load53.sport()+load53.tag();
  const load=()=>performance.now()-seen<45000?others:[];
  return{
-  roster(rows){const m=new Map();for(const v of rows)if(v.id!==me.id&&v.zone!==zone)m.set(v.zone,(m.get(v.zone)||0)+1);others=[...m.values()];seen=performance.now()},
-  gap(n){const sum=load().reduce((a,k)=>a+k**1.5,n**1.5);return Math.min(3000,Math.max(110,1000*Math.sqrt(n)*sum/NET52.budget))},
+  roster(rows){const m=new Map();for(const v of rows)if(v.id!==me.id&&v.zone!==zone)m.set(v.zone,(m.get(v.zone)||0)+1);others=[...m.values()];games=rows.filter(v=>v.id!==me.id&&v.g>0).map(v=>v.g);seen=performance.now()},
+  gap(n){const sum=load().reduce((a,k)=>a+k**1.5,n**1.5);return Math.min(3000,Math.max(110,1000*Math.sqrt(n)*sum/this.walk()))},
+  walk(){const used=rivals().reduce((a,k)=>a+k,mineLoad());return Math.max(NET52.walkMin,Math.min(NET52.budget,NET52.total-used))},
+  mine:mineLoad,
+  // 운동 게임 간격(ms): h 방장 상태, g 친구 조작. n=동네 인원(전달 수), m=사람 선수. 놀이가 여러 판이면 몫을 나눈다.
+  plan(n,m,race){
+   const q=NET52.game/(1+rivals().filter(k=>k>15).length),guests=Math.max(0,m-1);
+   if(race){const taps=n*guests*1000/950,h=Math.max(190,Math.min(1200,1000*n/Math.max(5,q-taps)));return{h,g:91,cost:taps+1000*n/h}}
+   const k=Math.max(1,Math.sqrt(guests)),h=Math.max(94,Math.min(1200,1000*n*(1+guests/k)/q)),g=Math.max(91,Math.min(1500,h*k));
+   return{h,g,cost:1000*n/h+guests*1000*n/g}
+  },
   // 친구 목록(presence)은 따로 초당 20개 한도가 있다. 장소만 바뀐 소식은 전체 인원이 많을수록 천천히 알린다.
   areaGap(){const n=load().reduce((a,k)=>a+k,people.size);return Math.min(80000,1000*n*n/NET52.roster)}
  }})();
@@ -3504,7 +3517,7 @@ function connect(){
  }catch{online=false;status()}}
 let lastSent=0,lastPos='',lastXZ52=null,lastV52=false;
 function sendMove(force){const p=people.get(me.id);if(!p)return;const now=performance.now();
- const k=[p.x.toFixed(1),p.z.toFixed(1),p.ry.toFixed(1),p.sit].join('/'),gap=Math.max(sport45?.fast49()?600:0,moveGap52());
+ const k=[p.x.toFixed(1),p.z.toFixed(1),p.ry.toFixed(1),p.sit].join('/'),gap=Math.max(sport45?.shared53()?2000:sport45?.fast49()?600:0,moveGap52());
  let stop=false;
  if(!force){
   if(k===lastPos){if(!lastV52)return;stop=true}
@@ -5368,7 +5381,7 @@ const network30=(()=>{
   for(const entries of Object.values(c.presenceState())){
    for(const row of entries){
     if(!row||typeof row.id!=='string'||row.id.length>70||!atlas30.valid(row.zone)||typeof row.name!=='string'||typeof row.area!=='string')continue;
-    members.set(row.id,{id:row.id,name:clean(row.name,10),area:clean(row.area,10),zone:row.zone})
+    members.set(row.id,{id:row.id,name:clean(row.name,10),area:clean(row.area,10),zone:row.zone,g:Number.isFinite(row.g)?Math.max(0,Math.min(100,row.g)):0})
    }
   }
   if(ready&&known&&members.has(me.id)){share53.roster([...members.values()]);atlas30.receive([...members.values()])}
@@ -5395,9 +5408,9 @@ const network30=(()=>{
    return
   }
   if(!ready||delivery){if(Date.now()-stamp>17000)failed(channel);return}
-  const {id,name,zone,area}=atlas30.self(),row={id,name,zone,area},k=JSON.stringify(row);
+  const {id,name,zone,area}=atlas30.self(),g=Math.round(share53.mine()/5)*5,row=g?{id,name,zone,area,g}:{id,name,zone,area},k=JSON.stringify(row);
   if(k===key&&Date.now()-stamp<90000)return;
-  const who53=JSON.stringify([id,name,zone]);if(key&&who53===spot53&&Date.now()-stamp<share53.areaGap())return;
+  const who53=JSON.stringify([id,name,zone,g]);if(key&&who53===spot53&&Date.now()-stamp<share53.areaGap())return;
   if(!presence52.ok())return;presence52.use();
   const c=channel;stamp=Date.now();delivery=true;
   Promise.resolve().then(()=>c.track(row)).then(r=>{
@@ -6580,6 +6593,7 @@ play38=(()=>{
  }
  function player(id){return {id,name:clean(people.get(id)?.name,10)||'친구',tag:false,jail:false,frozen:0,cool:0,shape:0,angle:0,fixed:false,count:0,first:0}}
  function packet(type,x={}){if(room)send('tag38',{...x,v:38,type,roomId:room.roomId,host:room.host,from:me.id,zone,stamp:time(),seq:++serial38})}
+ load53.tag=()=>host()&&run()?12:0;
  function publish(type){
   if(!host())return;
   const {players,area,mode,duration,startAt,endAt}=room;
@@ -6782,7 +6796,7 @@ play38=(()=>{
      }
     }
    }
-   if(time()-lastState>=260&&(dirty||time()-announce>1150))publish('state')
+   const n53=people.size;if(time()-lastState>=Math.max(260,n53*60)&&(dirty||time()-announce>Math.max(1150,Math.min(3000,n53*170))))publish('state')
   }
   if(active())display()
  }
@@ -7080,9 +7094,15 @@ sport45=(()=>{
   if(!r||r.solo)return;
   send('sport45',{...data,type,v:45,zone,from:me.id,key:r.key,host:r.host,n:++seq})
  }
+ const humans53=()=>room.players.filter(p=>!p.bot&&!p.out).length,plan53=()=>share53.plan(people.size,humans53(),race());
+ load53.sport=()=>host()&&active()&&!room.solo?plan53().cost:0;
+ const wait53=k=>{const v=room?.q53?.[k];return Number.isFinite(v)?limit(v,91,1500):0};
+ const hold53=ms=>Math.max(ms,Math.min(1600,wait53('g')*2.6));
+ const lead53=ms=>Math.max(ms,Math.min(520,wait53('h')*1.15));
+ let tokens53=3,tokenAt53=0;
  function publish(type=active()?'state':'open'){
   if(!host()||room.solo)return;
-  lastPub=clock();msg(type,{state:room})
+  const p53=plan53();room.q53={h:Math.round(p53.h),g:Math.round(p53.g)};lastPub=clock();msg(type,{state:room})
  }
  function create(solo){
   if(joined()||!own()||!solo&&!online)return;
@@ -7264,7 +7284,7 @@ sport45=(()=>{
      p.try=b.since;
      if(Math.random()<.28){p.guard=t+470;p.cool=t+1550}
     }
-   }else if(a&&t-a.at<480){x=a.x;z=a.z}
+   }else if(a&&t-a.at<hold53(480)){x=a.x;z=a.z}
    p.ax49=x;p.az49=z;
    p.x=sign(p)*limit(sign(p)*(p.x+dt*x*6.1),1.95,10.85);
    p.z=limit(p.z+dt*z*6.1,-5.95,5.95)
@@ -7375,7 +7395,7 @@ sport45=(()=>{
   }
   if(active()&&(!fast49()||clock()-visual.lastPaint49>68))advance();
   if(room&&fast49())broadcast49();
-  else if(room&&!room.solo&&clock()-lastPub>(active()?190:1650)){issued=room.ev;publish()}
+  else if(room&&!room.solo&&clock()-lastPub>(active()?plan53().h:Math.max(1650,Math.min(2500,people.size*125)))){issued=room.ev;publish()}
  },33);
 
  // Render over the school's existing field. No new models or network requests.
@@ -7495,7 +7515,7 @@ sport45=(()=>{
  function broadcast49(){
   if(!host()||room.solo||!online)return;
   const changed=room.ev!==issued;
-  if(clock()-lastPub>=(changed?46:94)){issued=room.ev;publish()}
+  const h53=plan53().h;if(clock()-lastPub>=(changed?Math.max(46,h53/3):h53)){issued=room.ev;publish()}
  }
  function read49(){
   if(volley46())return {x:axis46(),z:0};
@@ -7511,7 +7531,12 @@ sport45=(()=>{
   const key=Math.round(x*12)+'/'+Math.round(z*12),edge=Math.sign(x)+'/'+Math.sign(z);
   if(!self.hp||room.final50)return;
   if(host())control(self,{type:'axis',x,z});
-  else if((edge!==visual.prevKey49&&(key==='0/0'||lastAxis==='0/0'||now-lastInput>48))||now-lastInput>(key!==lastAxis?91:238)){
+  // 5.3: 방향을 확 바꾸는 순간은 모아 둔 3번 안에서 바로 보내고, 평균은 방장이 정한 간격(g)을 지킨다.
+  const g53=wait53('g')||91;
+  tokens53=Math.min(3,tokens53+(now-tokenAt53)/g53);tokenAt53=now;
+  if(host()||tokens53<1)return;
+  if((edge!==visual.prevKey49&&(key==='0/0'||lastAxis==='0/0'||now-lastInput>48))||now-lastInput>(key!==lastAxis?g53:Math.max(238,g53*1.2))){
+   tokens53--;
    msg('axis',{x,z});lastInput=now;lastAxis=key;visual.prevKey49=edge
   }
  }
@@ -7547,7 +7572,7 @@ sport45=(()=>{
  // Predict local motion immediately. Other players coast briefly between snapshots.
  // Only the host changes the actual game state or awards points.
  function move49(q,dt){
-  const volley=volley46(),local=q.id===me.id,lag=limit((localTime-room.t)*.001,0,.15);
+  const volley=volley46(),local=q.id===me.id,lag=limit((localTime-room.t)*.001,0,lead53(150)*.001);
   const o=pose.get(q.id)||{x:q.x,z:q.z,vel:0};
   const side=sign(q),visibleTime=localTime>=0&&(!volley||localTime>=room.ball.launch-420);
   const stop=!visibleTime||!!room.final50||!q.hp||q.out;
@@ -7787,7 +7812,7 @@ sport45=(()=>{
    }
   }
   if(b){
-   const o=pose.get(b.hold),holder=member(b.hold),lead=b.pending49?0:limit(s-room.t,0,135)*.001;
+   const o=pose.get(b.hold),holder=member(b.hold),lead=b.pending49?0:limit(s-room.t,0,lead53(135))*.001;
    let x=o?o.x-sign(holder)*1.03:b.x+lead*b.vx,z=o?o.z+(portrait()?sign(holder)*.92:0):b.z+lead*b.vz;
    if(!o&&lead>0){
     const target=pose.get(b.target);
@@ -7880,7 +7905,7 @@ sport45=(()=>{
   const b=room.ball;
   for(const p of room.players){
    const input=axes.get(p.id);
-   const axis=p.bot?bot46(p,b,t):input&&t-input.at<520?input.x:0;
+   const axis=p.bot?bot46(p,b,t):input&&t-input.at<hold53(520)?input.x:0;
    const speed=p.bot?6.15:9.6;
    p.vx+=(axis*speed-p.vx)*Math.min(1,dt*23);
    p.x=sign(p)*limit(sign(p)*(p.x+p.vx*dt),.94,9.72);
@@ -8120,7 +8145,7 @@ sport45=(()=>{
   cam.lookAt(-.32,4.68,center());cam.updateMatrixWorld()
  }
  function draw46(dt){
-  const b=room.ball,t=localTime,dtp=limit((t-room.t)/1000,0,.158),mid=center();
+  const b=room.ball,t=localTime,dtp=limit((t-room.t)/1000,0,lead53(158)*.001),mid=center();
   for(const q of room.players){
    const o=pose.get(q.id),m=visual.marks.get(q.id),p=m.actor49||people.get(q.id);
    if(!p||!o)continue;
@@ -8161,7 +8186,7 @@ sport45=(()=>{
  }
 
 
- return {open,receive,leave,joined,remind,active,locked:()=>active()||modal.open,update,camera,draw,fast49,paint49,cap49}
+ return {open,receive,leave,joined,remind,active,locked:()=>active()||modal.open,update,camera,draw,fast49,shared53:()=>active()&&!room.solo,paint49,cap49}
 })();
 
 

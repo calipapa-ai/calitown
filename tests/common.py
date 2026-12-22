@@ -19,6 +19,6 @@ def init_script(players):
 async def open_game(ctx, key, errors, page='test.html'):
     pg = await ctx.new_page()
     pg.on('pageerror', lambda e: errors.append(f'{key}: {str(e)[:300]}'))
-    await pg.goto(BASE + page + '?u=' + key, wait_until='commit', timeout=200000)
-    await pg.wait_for_function('()=>window.__t', timeout=200000)
+    await pg.goto(BASE + page + '?u=' + key, wait_until='commit', timeout=60000)
+    await pg.wait_for_function('()=>window.__t', timeout=60000)
     return pg

@@ -26,6 +26,13 @@ async def main():
             known = sum(r['c']) > LIMIT
             ok &= good or known
             print('동네별 인원', r['c'], '간격(ms)', r['gaps'], '전체 메시지/초', r['total'], 'OK' if good else '넘침(알려진 한계)' if known else '넘침')
+        # 다른 곳에서 놀이가 열려 있을 때: 놀이 몫 + 줄어든 걷기 몫이 전체 한도 안인지
+        for games in ([], [45], [70], [12], [35, 35]):
+            r = await A.evaluate('''gs=>{__t.share53.roster(gs.map((g,i)=>({id:'g'+i,zone:'20-'+(i+1),g})));
+              const p=__t.share53.plan(2,2,false);return {walk:__t.share53.walk(),cost:Math.round(p.cost),h:Math.round(p.h)}}''', games)
+            total = sum(games) + r['walk']
+            ok &= total <= 100
+            print('다른 놀이', games, '걷기 몫', r['walk'], '합계', total, '| 이때 1대1을 새로 열면', r['cost'], '개, 간격', r['h'])
         print('동네 인원', await A.evaluate('()=>__t.people.size'))
         await A.evaluate(WALK)
         async def rate(k):

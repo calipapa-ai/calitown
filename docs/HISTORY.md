@@ -17,7 +17,7 @@
 | 4.4 | ChatGPT | 캐릭터 재설계, atelier44.glb, 버스 터널, 미디어 캐시(read44) |
 | 5.0~5.1 | ChatGPT | 운동 게임(sport45), 코코 리빙 방 꾸미기·가구 교환(living51, SQL 5.1) |
 | 5.2 | Claude | 실시간 한도 지키기(presence52, moveGap52, 예측 이동), 60fps 상한과 쉬는 중 30fps, 터널 카메라, 캐시 재확인·정리 |
-| 5.3 | Claude | 크리스마스(선물 달력 xmas53, 눈사람 snow53, 산타·루돌프 모자), 저화질 회색 화면 버그 수정, 밝기·밤 색감·왕트리·먼 산 보완, 실시간 한도를 전체 접속자 기준으로 나눔(share53) |
+| 5.3 | Claude | 크리스마스(선물 달력 xmas53, 눈사람 snow53, 산타·루돌프 모자), 저화질 회색 화면 버그 수정, 밝기·밤 색감·왕트리·먼 산 보완, 실시간 한도를 전체 접속자 기준으로 나눔(share53), 운동 게임·술래잡기 신호도 포함(load53) |
 
 운영 DB 변경 이력
 - 초기 calitown_setup → upgrade.sql(ct_block, ct_places, ct_stock, ct_receipts, ct_earn 상한) → 3.1 메시지(ct_mail31 스키마) → 5.1 리빙(living51 스키마)
