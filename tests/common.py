@@ -13,7 +13,8 @@ def player(pid, name, zone='0-1', **look):
 
 def init_script(players):
     """?u=A 처럼 주소에 붙인 이름으로 그 탭의 캐릭터를 정한다."""
-    return ("const P=%s;const k=new URLSearchParams(location.search).get('u');"
+    # 첫 화면의 소개 영상은 enter.py 에서만 본다. 다른 테스트에서는 이미 본 것으로 한다.
+    return ("sessionStorage.setItem('ct.enter54','1');const P=%s;const k=new URLSearchParams(location.search).get('u');"
             "if(k&&P[k])localStorage.setItem('calitown:me',JSON.stringify(P[k]))") % json.dumps(players, ensure_ascii=False)
 
 async def open_game(ctx, key, errors, page='test.html'):

@@ -29,6 +29,7 @@ video.on{opacity:1}
 #top button{width:44px;height:44px;border-radius:50%;background:#0f4a42d9;display:grid;place-items:center}
 svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #top svg{width:22px;height:22px}
+#top #leave{width:auto;padding:0 14px;border-radius:22px;background:var(--snow);color:var(--ink);font-size:16px;white-space:nowrap}#top #leave[hidden]{display:none}
 .scene{position:absolute;inset:0;padding:calc(70px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;z-index:2}
 .scene>*{animation:in .5s both}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
@@ -81,12 +82,15 @@ button.go,a.go{color:#5b3300}
  <div id="clips"></div><div id="shade"></div><canvas id="fx"></canvas>
  <svg id="wait" viewBox="0 0 24 24" hidden aria-label="불러오는 중"><path d="m12 1.5 3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.6l-6.5 3.6L7 14 1.6 9l7.3-.8z"/></svg>
  <div id="top"><div id="bar" aria-hidden="true"></div>
+  <button id="leave" hidden>건너뛰기</button>
   <button id="skip" aria-label="다음 장면으로"><svg viewBox="0 0 24 24"><path d="m5 5 9 7-9 7zM19 5v14"/></svg></button>
   <button id="mute" aria-label="소리 끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path id="cross" d="m17 9 5 6m0-6-5 6" hidden/></svg></button></div>
  <div id="ui"></div><div id="pop" role="status"></div>
 </main>
 <script>
 {
+// 게임 첫 화면 안에서 열렸으면 끝낼 때 게임에 알린다.
+const inside=parent!==window&&location.search.includes('in=1'),tell=t=>parent.postMessage('film54:'+t,location.origin);
 const $=s=>document.querySelector(s),ui=$('#ui'),clips=$('#clips'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1.5 3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.6l-6.5 3.6L7 14 1.6 9l7.3-.8z"/></svg>';
 // 허들 앞에서 멈출 때(초). 촬영한 영상의 점프 직전에 맞춘 값이다.
@@ -163,14 +167,16 @@ const scenes=[
   chime(784,988,1175,1568);burst(.5,.35,70);paint('<h2>해냈어!</h2><p>진짜 게임에서는 별도 모으고 번개 질주도 해</p><div class="gap"></div><button class="go" id="n">다음</button>');on('#n',next)},
  async()=>{
   paint('<h2>'+'캘리와 친구들이 기다리고 있어'+'</h2><div class="gap"></div><h1>캘리타운</h1><p>calitown.art</p><div style="height:18px"></div><a class="go" href="https://calitown.art/" target="_blank" rel="noopener">지금 놀러 가기</a><button class="soft" id="again">처음부터 다시 보기</button>');
-  if(location.hostname==='calitown.art'){const a=$('a.go');a.href='../';a.removeAttribute('target')}
+  if(inside)$('a.go').onclick=e=>{e.preventDefault();tell('done')};
+  else if(location.hostname==='calitown.art'){const a=$('a.go');a.href='../';a.removeAttribute('target');try{sessionStorage.setItem('ct.enter54','1')}catch{}}
   on('#again',()=>{met.clear();been.clear();go(0)});if(await show('end')){burst(.5,.25,60);chime(523,659,784,1047)}}];
 const warm=[['day','night'],['trio'],['hi0','hi1','hi2','home'],['school','pets','street','quiz','quizok'],['race'],['end'],[]];
 $('#bar').innerHTML=scenes.map(()=>'<i></i>').join('');
-function go(n){at=Math.max(0,Math.min(scenes.length-1,n));run++;document.querySelectorAll('#bar i').forEach((e,i)=>e.classList.toggle('on',i<=at));$('#skip').hidden=at===scenes.length-1;$('#wait').hidden=true;
+function go(n){at=Math.max(0,Math.min(scenes.length-1,n));run++;document.querySelectorAll('#bar i').forEach((e,i)=>e.classList.toggle('on',i<=at));$('#skip').hidden=at===scenes.length-1;$('#leave').hidden=!inside||at===scenes.length-1;$('#wait').hidden=true;
  const night=V.night;if(night){night.style.transition='';night.style.opacity=''}scenes[at]();setTimeout(()=>warm[at].forEach(clip),900)}
 $('#skip').onclick=()=>{wake();next()};
-go(0);
+$('#leave').onclick=()=>tell('done');
+go(0);if(inside)tell('ready');
 }
 </script>
 </body>

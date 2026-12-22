@@ -134,7 +134,26 @@ body.chase38 #toast{top:calc(103px + env(safe-area-inset-top));z-index:16}
 /* 놀이 중에는 움직이는 화면 위의 흐림 효과를 꺼서 큰 화면의 부담을 줄인다 */body.field45 :is(#joy,#toast,#bar .big){backdrop-filter:none;-webkit-backdrop-filter:none}
 #back53{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-height:40px;border:0;border-radius:13px;background:#ffffff1c;color:#fff;font-size:15px;padding:0 10px}</style>
 </head>
-<body><style>
+<body><!-- 5.4: 들어오면 소개 영상이 먼저 나온다. 건너뛰기를 누르거나 끝까지 보면 마을이 열린다. 같은 탭에서는 한 번만 저절로 나온다. -->
+<style>
+#enter54{position:fixed;inset:0;z-index:2147483000;background:#123b36}#enter54[hidden]{display:none}
+#enter54 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#enter54 button{position:absolute;z-index:1;right:16px;top:calc(12px + env(safe-area-inset-top));min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#fffaf0;color:#17473f;font:16px Jua,system-ui,sans-serif;cursor:pointer}
+#enter54.ready button{display:none}
+</style>
+<div id="enter54" role="dialog" aria-modal="true" aria-label="캘리타운 소개 영상" hidden><button type="button">건너뛰기</button></div>
+<script>
+const enter54=(()=>{
+ const box=document.getElementById('enter54'),key='ct.enter54';let film=null;
+ const seen=()=>{try{return sessionStorage.getItem(key)}catch{return null}};
+ function close(){if(!film)return;film.remove();film=null;box.hidden=true;box.classList.remove('ready');try{sessionStorage.setItem(key,'1')}catch{}window.focus()}
+ function open(){if(film)return;document.activeElement?.blur?.();film=document.createElement('iframe');film.title='캘리타운 소개 영상';film.allow='autoplay';film.src='intro/?in=1';box.append(film);box.hidden=false}
+ box.querySelector('button').onclick=close;
+ addEventListener('message',e=>{if(!film||e.source!==film.contentWindow)return;if(e.data==='film54:ready'){box.classList.add('ready');film.focus()}if(e.data==='film54:done')close()});
+ if(!seen()&&!location.hash)open();
+ return {open,close,get on(){return !!film}}
+})();
+</script><style>
 #phone31,#alert31{box-sizing:border-box;margin:auto;font:600 14px/1.45 system-ui,-apple-system,sans-serif;letter-spacing:-.025em;color:#24384b;word-break:keep-all;overscroll-behavior:contain;touch-action:manipulation}
 #phone31{position:fixed;inset:0;padding:0;border:none;border-radius:30px;background:#eef5f7;width:min(399px,94vw);height:min(620px,87dvh,var(--phoneH,99dvh));max-height:94vh;box-shadow:0 25px 90px #061c3260;overflow:hidden}
 #phone31[open]{display:flex;flex-direction:column}
@@ -3151,7 +3170,7 @@ $('bMenu').onclick=()=>menu.classList.toggle('on');
  level=i;if(i&&failed){failed=false;row.querySelector("strong").textContent="음악"}try{localStorage.setItem(key,String(i))}catch{}sync();unlock()
  }));
  row.addEventListener('click',e=>e.stopPropagation());
- function allowed(){return level>0&&!document.hidden&&$('arc').hidden}
+ function allowed(){return level>0&&!document.hidden&&!enter54.on&&$('arc').hidden}
  function sync(){
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(level===i)));
  if(!ctx)return;
@@ -3176,7 +3195,7 @@ $('bMenu').onclick=()=>menu.classList.toggle('on');
  }catch{failed=true;row.querySelector('strong').textContent='재생 불가'}finally{loading=false}
  }
  for(const event of ['pointerup','click','keydown'])addEventListener(event,unlock,{capture:true,passive:true});
- new MutationObserver(sync).observe($('arc'),{attributes:true,attributeFilter:['hidden']});
+ for(const id of ['arc','enter54'])new MutationObserver(()=>{sync();if(id==='enter54')unlock()}).observe($(id),{attributes:true,attributeFilter:['hidden']});
  document.addEventListener('visibilitychange',sync);addEventListener('pageshow',sync);addEventListener('pagehide',()=>ctx?.suspend().catch(()=>{}));
  sync()
 })();
@@ -3196,6 +3215,7 @@ const trail=new THREE.Group();S.add(trail);trail.position.set(2.8,0,13.9);
 }
 const labButton=document.createElement('a');labButton.href=labURL;labButton.id='labShortcut';labButton.innerHTML='캘리랩 광장으로 <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" style="vertical-align:middle"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>';menu.append(labButton);
 menu.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#quality38'))menu.classList.remove('on')});
+$('film53').onclick=e=>{e.preventDefault();enter54.open()};
 $('bWave').onclick=wave;$('bSit').onclick=sit;
 $('bHome').onclick=()=>{const p=people.get(me.id);if(!p)return;if(!my.house){toast('아직 집이 없어. 할아버지한테 가 보자!');dest={x:GRAMPS.x-1.5,z:GRAMPS.z-2.5};return}if(my.house.zone!==zone){goStop();station()}else ride(my.house.zone,my.house.lot)};
 
@@ -4679,7 +4699,7 @@ const names38=(()=>{
 let input52=performance.now();
 for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(ev,()=>{input52=performance.now()},{capture:true,passive:true});
  function frame(now){requestAnimationFrame(frame);
- if(document.hidden||$('break37').open||R.getContext().isContextLost()){last=now;window31=frames31=0;return}
+ if(document.hidden||enter54.on||$('break37').open||R.getContext().isContextLost()){last=now;window31=frames31=0;return}
  const idle31=$('living51').open||$('phone31').open||$('map30').open||$('photo37').open||$('timer37').open||$('album37').open;
  if(idle31&&now-stamp31<95)return;
  if(school37.active&&now-stamp31<42)return;
@@ -8970,7 +8990,7 @@ const snow53=(()=>{
  groups=[['play','놀이','M7 8h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 3H9a4 4 0 0 1-7-3v-1a5 5 0 0 1 5-5zM7 11v4M5 13h4M16 12v.1M18 14v.1',['athMenu45','tagMenu38','hideMenu38','learnMenu37','bSnow53','bGift53','giftMenu37','filmMenu53']],
   ['go','이동','M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',['bBus','bSquare','bClass','bTree','store51','labShortcut']],
   ['set','설정','M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',['quality38','clock37','musicBar','vibe47','type48']]];
- item38('filmMenu53','소개 영상','M3 5h18v14H3zM10 9l5 3-5 3z',()=>{location.href='intro/'});
+ item38('filmMenu53','소개 영상','M3 5h18v14H3zM10 9l5 3-5 3z',()=>enter54.open());
  for(const o of menu.children)o.dataset.tab53=home.includes(o.id)?'home':groups.find(g=>g[3].includes(o.id))?.[0]||'none';
  const set=t=>{menu.dataset.at53=t;menu.scrollTop=0},title=document.createElement('button');
  title.id='back53';title.type='button';title.onclick=e=>{e.stopPropagation();set('home')};menu.prepend(title);
