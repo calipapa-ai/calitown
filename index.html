@@ -131,6 +131,7 @@ body.chase38 #toast{top:calc(103px + env(safe-area-inset-top));z-index:16}
 #sit53{position:absolute;left:50%;transform:translateX(-50%);display:none;height:42px;font-size:15px;padding:0 20px;border-radius:22px;white-space:nowrap;background:#bff3df;color:#12473b;border:0;box-shadow:var(--drop);pointer-events:auto}#sit53.on{display:block}
 #menu[data-at53=home]>:not([data-tab53=home]),#menu[data-at53=play]>:not([data-tab53=play],#back53),#menu[data-at53=go]>:not([data-tab53=go],#back53),#menu[data-at53=set]>:not([data-tab53=set],#back53),#menu [data-tab53=none]{display:none!important}
 #menu #labShortcut{display:flex;align-items:center;justify-content:center;gap:6px}
+/* 놀이 중에는 움직이는 화면 위의 흐림 효과를 꺼서 큰 화면의 부담을 줄인다 */body.field45 :is(#joy,#toast,#bar .big){backdrop-filter:none;-webkit-backdrop-filter:none}
 #back53{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-height:40px;border:0;border-radius:13px;background:#ffffff1c;color:#fff;font-size:15px;padding:0 10px}</style>
 </head>
 <body><style>
@@ -8279,7 +8280,7 @@ sport45=(()=>{
   cam.lookAt(-.32,4.68,center());cam.updateMatrixWorld()
  }
  function draw46(dt){
-  const b=room.ball,t=localTime,dtp=limit((t-room.t)/1000,0,lead53(158)*.001),mid=center();
+  const b=room.ball,t=localTime,dtp=limit((t-room.t)/1000,0,lead53(240)*.001),mid=center();
   for(const q of room.players){
    const o=pose.get(q.id),m=visual.marks.get(q.id),p=m.actor49||people.get(q.id);
    if(!p||!o)continue;
@@ -8305,6 +8306,16 @@ sport45=(()=>{
   let x=b.x+b.vx*lag,y=Math.max(r46,b.y+b.vy*lag-10*lag*lag)+.16;
   if(Math.abs(x)>10.25)x=Math.sign(x)*(10.25-(Math.abs(x)-10.25)*.72);
   if(lag&&b.x*x<0&&y<net46+r46+.16)x=Math.sign(b.x)*.7;
+  // 5.3: 참가한 기기는 새 신호가 와도 공을 바로 옮기지 않고, 어긋난 만큼을 짧게 나눠서 따라잡는다.
+  if(!host()){
+   const f=visual.flow53??={x,y,vx:0,vy:0,ex:0,ey:0,at:room.t,serve:b.serve};
+   if(f.at!==room.t){
+    f.ex=f.x+f.vx*dt-x;f.ey=f.y+f.vy*dt-y;f.at=room.t;
+    if(f.serve!==b.serve||Math.hypot(f.ex,f.ey)>3.2)f.ex=f.ey=0;f.serve=b.serve
+   }
+   const k=Math.exp(-dt*12);f.ex*=k;f.ey*=k;x+=f.ex;y=Math.max(r46+.16,y+f.ey);
+   f.x=x;f.y=y;f.vx=b.serve===null?b.vx:0;f.vy=b.serve===null?b.vy-20*lag:0
+  }
   visual.orb46.position.set(x,y,0);visual.orb46.rotation.set(t*.001,t*.004,-x*.31);
   visual.outline46.position.copy(visual.orb46.position);visual.outline46.quaternion.copy(cam.quaternion);
   visual.outline46.material.color.setHex(b.smash===2?0x17f2ff:0x433254);
