@@ -1014,6 +1014,12 @@ const SEA={
 
 /* ---------------- 3D 장면 ---------------- */
 let sport45;
+// 5.3 • 밝은 곳이 하얗게 날아가지 않게 조명받는 재질의 하이라이트만 부드럽게 눌러 준다. 추가 렌더 패스는 없다.
+for(const k of ['lambert','phong','standard']){
+ const lib=THREE.ShaderLib[k];
+ lib.fragmentShader=lib.fragmentShader.replace('#include <encodings_fragment>',`{vec3 hi53=max(gl_FragColor.rgb-.62,0.);gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(.62))+.36*(1.-exp(-hi53/.36));}
+#include <encodings_fragment>`)
+}
 const view=$('view');
 const R=new THREE.WebGLRenderer({antialias:true});
 const levels38=['eco','normal','high'],reg38=[],props38={},use38=(g,key)=>{reg38.push({g,key});props38[key]??=g;return g};
@@ -1455,7 +1461,7 @@ for(const x of [-1,1])for(const z of [-1,1]){
  fuse(island)
  }
 for(let i=0;i<12;i++){const a=(i+.5)*Math.PI/6;const x=27*Math.cos(a),z=27*Math.sin(a);if(Math.abs(z-22.5)>5.5&&Math.hypot(x+34,z-13)>12)tree(x,z,1.08+i%3*.096,i%3)}
-for(let i=0;i<28;i++){const a=i*.2244;const m=oval(S,M(i%2?0x5999ac:0x89bcb3),Math.cos(a)*164,-4,Math.sin(a)*164,22,17+Math.cos(5*a)*8,21,14);m.castShadow=false;hills38.push(m)}
+for(let i=0;i<28;i++){const a=i*.2244;const m=oval(S,M(i%2?0x5999ac:0x89bcb3),Math.cos(a)*164,-4,Math.sin(a)*164,22,17+Math.cos(5*a)*8,21,30);m.castShadow=false;hills38.push(m)}
  for(const [x,z] of[[28,16],[-21,30],[21,30]])tree(x,z,1,1)}
 const festive=NOW.mo===12;
 let holidayTree,topStar,twinkle;
@@ -1529,17 +1535,20 @@ function applyWeather(){const k=WX.kind;falling.visible=k==='rain'||k==='snow'||
  for(const c of clouds)c.children.forEach(b=>b.material.color.set(k==='clear'?0xffffff:k==='cloudy'||k==='fog'?0xd6dce6:0xa9b2c2));
  sky();clockLine()}
 const lerp=(a,b,t)=>a+(b-a)*t;
-const SKY=[[0,'#0b1433','#22305e',.3,.12],[5,'#0b1433','#22305e',.3,.12],[6.5,'#6a8fd8','#ffc9a8',.55,.5],[8,'#4fa8ff','#fff3dc',.75,.95],[16.5,'#4fa8ff','#fff3dc',.75,.95],[18,'#3b5fb8','#ff9a6a',.55,.55],[19.5,'#0b1433','#22305e',.3,.12],[24,'#0b1433','#22305e',.3,.12]];
+const DAWN53=winter?'#d3e8fb':'#fff3dc';
+const SKY=[[0,'#0b1433','#22305e',.3,.12],[5,'#0b1433','#22305e',.3,.12],[6.5,'#6a8fd8','#ffc9a8',.55,.5],[8,'#4fa8ff',DAWN53,.75,.95],[16.5,'#4fa8ff',DAWN53,.75,.95],[18,'#3b5fb8','#ff9a6a',.55,.55],[19.5,'#0b1433','#22305e',.3,.12],[24,'#0b1433','#22305e',.3,.12]];
 let ultra38=false,plus38=false;const skyC=document.createElement('canvas');skyC.width=2;skyC.height=256;const skyT=new THREE.CanvasTexture(skyC);skyT.encoding=THREE.sRGBEncoding;S.background=skyT;
 let nightF=0;
+// 먼 산: 안개색 한 덩어리로 묻히지 않게 계절 색을 섞는다.
+function paintHills53(haze){hills38.forEach((m,i)=>{const c=new THREE.Color(winter?(i%2?0xbdd3ec:0xe3eef9):(i%2?0x7fb5a4:0x9dcbb4)).convertSRGBToLinear();m.material.fog=false;m.material.color.copy(c).multiplyScalar(1-.4*nightF);m.material.emissive.copy(haze).multiplyScalar(.13)})}
 function sky(){const h=kst().h;let i=0;while(i<SKY.length-2&&SKY[i+1][0]<=h)i++;const A=SKY[i],B=SKY[i+1],t=(h-A[0])/Math.max(.01,B[0]-A[0]);
  const ca=new THREE.Color(A[1]).lerp(new THREE.Color(B[1]),t),cb=new THREE.Color(A[2]).lerp(new THREE.Color(B[2]),t);
  const gray=WX.kind==='clear'?0:WX.kind==='cloudy'?.45:WX.kind==='fog'?.6:.6;const gc=new THREE.Color(0x9aa4b4);ca.lerp(gc,gray*.7);cb.lerp(gc,gray*.5);
  const g=skyC.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+ca.getHexString());gr.addColorStop(.65,'#'+cb.clone().lerp(ca,.3).getHexString());gr.addColorStop(1,'#'+cb.getHexString());g.fillStyle=gr;g.fillRect(0,0,2,256);skyT.needsUpdate=true;
  const dim=1-gray*.3,raw=lerp(A[4],B[4],t);
  nightF=Math.max(0,Math.min(1,(.62-raw)/.46));
- hemi.intensity=lerp(max43?.61:ultra38?.65:.86,max43?.334:.27,nightF)*dim;sun.intensity=lerp(max43?.864:ultra38?.79:.63,max43?.17:.12,nightF)*dim;
- hemi.color.set(0xe1edff).lerp(new THREE.Color(0xb3ceff),nightF);
+ hemi.intensity=lerp(max43?.61:ultra38?.65:.7,max43?.36:.4,nightF)*dim;sun.intensity=lerp(max43?.864:ultra38?.79:.74,max43?.2:.22,nightF)*dim;
+ hemi.color.set(0xe1edff).lerp(new THREE.Color(0x9fbcff),nightF);
  hemi.groundColor.set(0xffd7c1).lerp(new THREE.Color(0xafa2ed),nightF);
  sun.color.set(h>16&&h<19.5?0xffc79a:h<5||h>19.5?0xb5d8ff:0xfff1d6);
  if(max43){
@@ -1551,7 +1560,8 @@ function sky(){const h=kst().h;let i=0;while(i<SKY.length-2&&SKY[i+1][0]<=h)i++;
  stars.material.opacity=WX.kind==='clear'?nightF:nightF*.15;
  for(const s of glows){s.visible=nightF>.025;s.material.opacity=nightF*.8}
  stars.visible=nightF>.025;
- if(typeof lampPools37!=='undefined')for(const x of lampPools37){x.visible=nightF>.05;x.material.opacity=nightF*.30}winGlow();roomLight.intensity=inRoom?.65+nightF*.33:0}
+ if(typeof lampPools37!=='undefined')for(const x of lampPools37){x.visible=nightF>.05;x.material.opacity=nightF*.30}winGlow();roomLight.intensity=inRoom?.3+nightF*.6:0;
+ paintHills53(cb)}
 function clockLine(){const n=kst();const ap=n.hh<12?'오전':'오후';const h12=n.hh%12||12;const part=n.hh<5?'새벽':n.hh<11?'아침':n.hh<14?'점심':n.hh<18?'오후':n.hh<21?'저녁':'밤';
  $('clock').textContent=`${n.mo}월 ${n.day}일 ${SEA.name} · ${part} ${h12}:${String(n.mm).padStart(2,'0')}`+(WX.unknown?'':' · '+WX_NAME[WX.kind]+(WX.temp!=null?' '+WX.temp+'도':''))}
 setInterval(()=>{sky();clockLine()},20000);setInterval(loadWeather,15*60e3);
@@ -1563,7 +1573,7 @@ for(let i=0;i<(SEASON==='winter'?0:6);i++){const g=new THREE.Group();const m=new
 const clothCache=new Map();
 function clothTex(px){if(clothCache.has(px))return clothCache.get(px);const t=tex(16,16,(g)=>{for(let i=0;i<256;i++){g.fillStyle=PAL[parseInt(px[i],16)];g.fillRect(i%16,i/16|0,1,1)}});t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.wrapS=THREE.RepeatWrapping;t.repeat.set(2,1);t.offset.x=.5;clothCache.set(px,t);return t}
 function label(text,bg='rgba(36,48,90,.85)'){
- const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=1024;c.height=128;const g=c.getContext('2d');g.scale(2,2);
  g.font='34px Jua, sans-serif';const w=Math.min(500,g.measureText(text).width+30);
  g.fillStyle=bg;rrect(g,256-w/2,8,w,46,23);g.fill();
  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,32);
@@ -1929,9 +1939,9 @@ function person(look,opt={}){
  if(look.hat==='santa'){
   // 뒤로 살짝 처지는 고깔, 하얀 털 테두리와 방울
   oval(head,acc,0,.55,-.03,.69,.36,.67,24);
-  oval(head,acc,.13,.83,-.07,.44,.27,.42,18);oval(head,acc,.34,.97,-.1,.27,.19,.26,14);oval(head,acc,.53,.93,-.1,.17,.15,.17,12);
+  for(let i=0;i<17;i++){const t=i/16,w=.6-.44*t;oval(head,acc,.03+.56*t*t,.68+.46*Math.sin(t*2.1),-.05-.07*t,w,w*.72,w*.96,18)}
   for(let i=0;i<18;i++){const a=i*Math.PI/9;oval(head,white,.69*Math.sin(a),.45+.05*Math.cos(a),.67*Math.cos(a)-.03,.15,.12,.13,9)}
-  oval(head,white,.66,.79,-.1,.15,.15,.15,14)}
+  oval(head,white,.68,1.0,-.12,.16,.16,.16,14)}
  if(look.hat==='rudolph'){
   const horn=tone('#8a5a3b');
   const band=add(new THREE.TorusGeometry(.7,.045,8,30,Math.PI),acc,0,.02,.02,head);band.scale.y=1.04;
@@ -2632,7 +2642,7 @@ facade(g,8,5,6,roof,false,true);
    add(new THREE.CylinderGeometry(.7,.8,.4,16),M(0xffffff),sx,.2,4.6,g)})}
  if(sh.type==='coupon'){const ct=tex(256,128,(c,w,h)=>{c.fillStyle='#ffd35a';rrect(c,6,6,w-12,h-12,18);c.fill();c.strokeStyle='#24305a';c.lineWidth=6;c.stroke();c.setLineDash([10,8]);c.beginPath();c.moveTo(80,14);c.lineTo(80,h-14);c.stroke();c.setLineDash([]);c.fillStyle='#24305a';c.font='40px Jua, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('쿠폰',165,h/2);c.beginPath();c.arc(44,h/2,18,0,7);c.fill()});
   add(new THREE.PlaneGeometry(2.6,1.3),new THREE.MeshBasicMaterial({map:ct,transparent:true}),-4.4,2.2,1,g,false).rotation.y=-Math.PI/2}
- if(sh.type==='game'){[0,1,2].forEach(k=>{const it=GAME_ITEMS[k*2];add(new THREE.BoxGeometry(.9,.9,.9),M(it.c),-2.4+k*2.4,.45,4.4,g)})}
+ if(sh.type==='game'){[0,1,2].forEach(k=>{const it=GAME_ITEMS[k*2];const x=-2.4+k*2.4,rb=M(0xfff4dc);box3(g,M(it.c),x,.42,4.4,.86,.84,.86);box3(g,M(it.c),x,.86,4.4,.96,.16,.96);box3(g,rb,x,.48,4.4,.17,.97,.98);box3(g,rb,x,.48,4.4,.98,.97,.17);for(const q of [-1,1])oval(g,rb,x+q*.17,1.05,4.4,.2,.11,.11,10).rotation.z=q*.45})}
  return g}
 function lotCircles(L,built){const c=Math.cos(L.ry),s=Math.sin(L.ry);const out=[];if(!built)return out;
  const pts=L.kind==='shop'?[-2.7,0,2.7]:[-2,0,2];for(const k of pts)out.push({x:L.x+c*k,z:L.z-s*k,r:3.4});return out}
@@ -2778,7 +2788,7 @@ const people=new Map();
 function spawn(id,look,name,x=0,z=10,full=id===me.id){const light31=!full;
  const pp=(light31?[]:(look.pets||[]).slice(0,id===me.id?10:2)).map((q,i)=>{const r=makePet(q,x-1.2,z+1+i*1.2);if(q.k!=='parrot')blob(r.g,1.1);return r});
  const g=light31?crowd31.small(look):person(look);S.add(g);g.userData.shade=contact(g,0,.052,0,1.9,1.39);
- const nl=label(name||'친구');nl.name='label38';nl.position.y=3.57;g.add(nl);
+ const nl=label(name||'친구');nl.name='label38';nl.position.y=['santa','rudolph'].includes(look.hat)?3.98:3.57;g.add(nl);
  const p={id,look,name,g,x,z,light31,ry:0,tx:x,tz:z,tr:0,y:0,vy:0,wave:0,sit:false,bubble:null,bt:0,ph:0,pet:pp};
  g.position.set(x,groundY38(x,z),z);people.set(id,p);return p}
 function drop(id){const p=people.get(id);if(!p)return;crowd31.remove(p);people.delete(id)}
@@ -4007,7 +4017,7 @@ function sideView(p,r,blend){
 }
 function enterRoom(id){if(play38.block())return;const p=people.get(me.id);const r=buildRoom(id);if(!p||!r)return;inRoom=r;if(r.kind==='house')living51.visit();$('learn37').hidden=id!=='class36';S.background=id==='class36'?roomSky:skyT;photo=false;p.y=p.vy=0;p.x=r.ox;p.z=r.oz+r.H/2-1.6;
  if(id==='class36'){for(const row of [0,1,2,3]){const z=p.z-row*1.67;if(![...people.values()].some(q=>q!==p&&Math.hypot(q.x-p.x,q.z-z)<1.35)){p.z=z;break}}}
- p.ry=Math.PI;p.sit=false;dest=null;camA=0;camD=17;snapPets(p);roomLight.intensity=.86;roomLight.position.set(r.ox,7,r.oz+1);
+ p.ry=Math.PI;p.sit=false;dest=null;camA=0;camD=17;snapPets(p);roomLight.intensity=.3+nightF*.6;roomLight.position.set(r.ox,7,r.oz+1);
  if(id==='class36'){camA=classAngle;camD=cam.aspect<.8?15:17;sideView(p,r,1)}else cam.position.set(p.x,12,p.z+16);sendMove(true);track();menu.classList.remove('on')}
 function snapPets(p){p.dx32=p.dz32=0;p.pet.forEach((q,i)=>{q.x=p.x+(i%2?1:-1)*(.9+(i>>1)*.5);q.z=p.z+((i>>1)%2?.6:-.6)})}
 function exitRoom(){if(school37.active)school37.close();$('learn37').hidden=true;const p=people.get(me.id);if(!p||!inRoom)return;if(inRoom.exit){p.x=inRoom.exit.x;p.z=inRoom.exit.z;p.ry=inRoom.exit.ry}else{const L=LOTS[inRoom.id];const d=inRoom.kind==='shop'?5.4:4.6;p.x=L.x+Math.sin(L.ry)*d;p.z=L.z+Math.cos(L.ry)*d;p.ry=L.ry}p.sit=false;p.y=p.vy=0;camA=p.ry;camD=10.8;roomLight.intensity=0;inRoom=null;S.background=skyT;snapPets(p);dest=null;cam.position.set(p.x+Math.sin(camA)*20,13,p.z+Math.cos(camA)*20);sendMove(true);track()}
@@ -6307,7 +6317,6 @@ const gfx38=(()=>{
  function embellish38(){
   if(plus38){
    tiles38??=makeInlay38();
-   if(active&&bulbs38&&holidayTree)trimTree38??=baubles38();
    if(active){brass38??=makeBrass38();lace38??=makeLace38();petals38??=makeFlowers38();gleams38??=glints38()}
   }
   for(const e of [brass38,lace38,trimTree38,gleams38,...(petals38||[])])if(e)e.visible=!!active&&plus38
@@ -6356,11 +6365,12 @@ const gfx38=(()=>{
  }
 
  function swap(set){
-  garland38(!!set);
+  garland38(false);
   active=set;R.shadowMap.needsUpdate=true;
   for(const r of reg38){
    const k=r.key;if(r.added){r.g.remove(r.added);r.added.traverse(m=>{if(m.isMesh&&!m.userData.shared38){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}})};r.added=null;
-   const obj=(!winter&&['School','Shelter'].includes(k))?null:clone(k);
+   // 왕트리는 손으로 만든 쪽이 더 촘촘해서 모든 화질에서 그대로 쓴다.
+   const obj=(!winter&&['School','Shelter'].includes(k))||r.g===holidayTree?null:clone(k);
    for(const o of r.original)o.visible=!obj;
    if(!obj)continue;
    if(k==='Fir'){obj.scale.set(2.42,2.55,2.42);obj.position.y=-.13}
@@ -6421,7 +6431,7 @@ const gfx38=(()=>{
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias=ultra38?-.00029:-.0006;sun.shadow.normalBias=ultra38?.022:.028;
   applyArt38();sky();
-  const dim=max43&&R.capabilities.maxTextureSize>=4096?3072:plus38&&R.capabilities.maxTextureSize>=3072?2560:[512,1024,2048][i];R.shadowMap.enabled=i>0;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;sun.shadow.mapSize.set(dim,dim);
+  const dim=max43&&R.capabilities.maxTextureSize>=4096?3072:plus38&&R.capabilities.maxTextureSize>=3072?2560:[512,1024,2048][i];R.shadowMap.enabled=i>0;sun.castShadow=i>0;/* 5.3: 재질이 옛 그림자를 계속 쓰지 않게 조명도 같이 바꾼다 */R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;sun.shadow.mapSize.set(dim,dim);
   if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
   R.shadowMap.type=i===2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
   size();if(started)request(i)
