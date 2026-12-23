@@ -969,7 +969,9 @@ async function ride(z,id,first=false,owner,free=false){
  if(first||!my.house){me.homeZone=z;save()}
  $('shX').click();if(inRoom)exitRoom();
  if(z!==old)await busRide37.arrive();else visitPlaza(festive);
- if(id&&lotObj[id]?.owner===(owner||me.id)){arrive(id);enterRoom(id)}
+ const live54=id&&lotObj[id]?.flat?flatOf(id).find(t=>t.id===(owner||me.id)):null;
+ if(live54){arrive(id);enterRoom(id,live54.house.apt54.f)}
+ else if(id&&lotObj[id]?.owner===(owner||me.id)){arrive(id);enterRoom(id)}
  else toast(titleZone(z)+'에 도착했어!')
  }catch(e){busRide37.cancel();zone=old;plan38();paintZone();refreshTown();$('shX').click();toast('버스 연결이 끊겼어. 다시 시도해 줘')}finally{moving=false}
 }
@@ -2262,7 +2264,7 @@ function riverX38(z){
 function half38(z){const slope=riverX38(z+.5)-riverX38(z-.5);return 5.1*Math.sqrt(1+slope*slope)}
 function deckY38(b,x){const u=(x-b.x)/8;return Math.abs(u)>1?0:b.h*(1-u*u)**2+.042}
 function groundY38(x,z){
- if(x>200&&z>340)return stairY54(x,z);
+ if(x>200)return stairY54(x,z);
  if(!layout38)return 0;
  for(const b of crossings38)if(Math.abs(z-b.z)<=b.w+.02&&Math.abs(x-b.x)<=8)return deckY38(b,x);
  for(const [a,b,w,d,h] of rises38){
@@ -2699,7 +2701,7 @@ function emptyLot(L){const g=new THREE.Group();const isShop=L.kind==='shop';
  add(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:signTex(L.n+(isShop?'번 가게 터':'번 땅'),'#fff8ec'),transparent:true,side:THREE.DoubleSide}),0,1.3,3.85,g,false);
 fuse(g);
  return g}
-function houseObj(h,name){h={...h,style:houseStyle(h.style)};const g=new THREE.Group();const wall=M(h.wall||WALLS[0]),roof=M(h.roof||ROOFS[0]);
+function houseObj(h,name,flat=null){h={...h,style:houseStyle(h.style)};const g=new THREE.Group();const wall=M(h.wall||WALLS[0]),roof=M(h.roof||ROOFS[0]);
  const yard=add(new THREE.PlaneGeometry(12,11),M(winter?0xc4daef:0x77bd63),0,.025,0,g,false);yard.rotation.x=-Math.PI/2;lightSurface43(yard.material);
  const post=M(0x3b6c75),brass=M(0xe79e37);
  for(let k=-1;k<=1;k+=2){
@@ -2725,18 +2727,21 @@ function houseObj(h,name){h={...h,style:houseStyle(h.style)};const g=new THREE.G
  const win=W(M(0xbfe4ff));for(const sx of[-2.15,2.15]){add(new THREE.BoxGeometry(1.3,1.2,.12),win,sx,2,2.78,g,false);add(new THREE.BoxGeometry(1.5,.15,.3),M(0xffffff),sx,1.35,2.85,g,false)}
 
  add(new THREE.CylinderGeometry(.06,.06,1.1,6),M(0x8a5a3b),3.6,.55,4.2,g);const mb=add(new THREE.BoxGeometry(.5,.42,.7),roof,3.6,1.25,4.2,g);
- add(new THREE.PlaneGeometry(3,.75),new THREE.MeshBasicMaterial({map:signTex(name+'네 집','#fff8ec'),transparent:true,side:THREE.DoubleSide}),-3.2,1.2,4.6,g,false);
+ add(new THREE.PlaneGeometry(3,.75),new THREE.MeshBasicMaterial({map:signTex(flat?flat[0].house.apt54.n:name+'네 집','#fff8ec'),transparent:true,side:THREE.DoubleSide}),-3.2,1.2,4.6,g,false);
  add(new THREE.CylinderGeometry(.06,.06,1.2,6),M(0x8a5a3b),-3.2,.6,4.55,g);
 if(h.style==='apt'){
- const ivory=M(0xfff4de),glass=W(M(0x344d69)),light=W(M(0xffd279)),green=M(0x36a983);
+ const ivory=M(0xfff4de),glass=W(M(0x344d69)),light=W(M(0xffd279)),green=M(0x36a983),dark54=M(0x2b3f58);
+ const lives=i=>flat?.find(t=>t.house.apt54.f===i+1);
+ if(flat){const top=new THREE.Mesh(new THREE.PlaneGeometry(5.6,1.4),new THREE.MeshBasicMaterial({map:signTex(flat[0].house.apt54.n,'#24305a','#ffe9ad'),transparent:true,side:THREE.DoubleSide}));top.position.set(0,13.35,2.75);g.add(top);for(const x of [-1.9,1.9])box3(g,roof,x,12.75,2.68,.14,1.1,.14);
+  for(let i=0;i<4;i++){const t=lives(i);if(t)add(new THREE.PlaneGeometry(1.62,.42),new THREE.MeshBasicMaterial({map:signTex(t.name,'#fff8ec'),transparent:true,side:THREE.DoubleSide}),0,i?1.62+i*2.94:3.34,3.02,g,false)}}
  for(let i=0;i<4;i++){
- const y=1.56+i*2.94;box3(g,ivory,0,y+1.38,0,6.88,.22,5.83);
+ const on=lives(i),y=1.56+i*2.94;box3(g,ivory,0,y+1.38,0,6.88,.22,5.83);
  for(const a of [-1,1]){
  box3(g,roof,3.21*a,y,2.8,.21,2.92,.24);
  for(const j of [-1,1]){
- box3(g,glass,a*1.84,y,2.8,1.95,1.78,.19);
- box3(g,(i+j*a)%3?light:win,a*1.84+j*.433,y,2.91,.78,1.5,.068);
- box3(g,i%2?win:light,a*3.26,y,j*1.22,.1,1.45,1.22);
+ box3(g,flat&&!on?dark54:glass,a*1.84,y,2.8,1.95,1.78,.19);
+ box3(g,flat?on?light:dark54:(i+j*a)%3?light:win,a*1.84+j*.433,y,2.91,.78,1.5,.068);
+ box3(g,flat?on?light:dark54:i%2?win:light,a*3.26,y,j*1.22,.1,1.45,1.22);
  box3(g,win,a*1.84,y,-2.76,1.58,1.5,.1)}
  box3(g,ivory,a*1.84,y-.9,3,2.4,.18,.85);
  box3(g,roof,a*1.84,y-.49,3.38,2.4,.095,.09);
@@ -2782,10 +2787,14 @@ facade(g,8,5,6,roof,false,true);
 function lotCircles(L,built){const c=Math.cos(L.ry),s=Math.sin(L.ry);const out=[];if(!built)return out;
  const pts=L.kind==='shop'?[-2.7,0,2.7]:[-2,0,2];for(const k of pts)out.push({x:L.x+c*k,z:L.z-s*k,r:3.4});return out}
 let town=[];
+// 5.4 • 아파트. 한 땅에 네 명까지, 층마다 한 집. 사는 사람의 집 정보에 apt54={n:아파트 이름,f:층,by:처음 지은 사람}이 들어 있다. 규칙은 서버의 ct_flat54 가 지킨다.
+const flatOf=lot=>town.filter(t=>t.house?.lot===lot&&t.house.apt54).sort((a,b)=>a.house.apt54.f-b.house.apt54.f);
+// 1층은 원래 방 자리를 쓰고, 2층부터는 빈 곳에 따로 둔다. 자리 신호가 720 까지만 가서 그 안에 넣었다.
+function flatAt54(id,f){if(f<2)return ROOM_AT[id];const n=(+id.slice(1)-1)*3+f-2;return{x:230+n%16*32,z:-150+Math.floor(n/16)*44}}
 function renderTown(){
  plan38();mapRev38++;
- cached31=null;const byLot={};for(const t of town){if(t.house&&LOTS[t.house.lot])byLot[t.house.lot]={kind:'house',t};if(t.shop&&LOTS[t.shop.lot])byLot[t.shop.lot]={kind:'shop',t}}
- for(const id of new Set([...Object.keys(LOTS),...Object.keys(lotObj)])){const L=LOTS[id];const b=byLot[id];const key=b?JSON.stringify([zone,b.t.id,b.kind,b.t.name,b.kind==='house'?b.t.house:b.t.shop]):'empty';
+ cached31=null;const byLot={};for(const t of town){if(t.house&&LOTS[t.house.lot]){const flat=t.house.apt54?flatOf(t.house.lot):null;byLot[t.house.lot]={kind:'house',t:flat?flat[0]:t,flat}}if(t.shop&&LOTS[t.shop.lot])byLot[t.shop.lot]={kind:'shop',t}}
+ for(const id of new Set([...Object.keys(LOTS),...Object.keys(lotObj)])){const L=LOTS[id];const b=byLot[id];const key=b?JSON.stringify([zone,b.t.id,b.kind,b.t.name,b.kind==='house'?b.t.house:b.t.shop,b.flat?.map(t=>[t.id,t.name,t.house.apt54.f])]):'empty';
   if(L&&lotObj[id]?.key===key)continue;
   if(lotObj[id]){
    land38.remove(lotObj[id]);const old=lotObj[id].g;S.remove(old);
@@ -2798,12 +2807,12 @@ function renderTown(){
    })
   }
   if(!L){delete lotObj[id];delete lotSolids[id];continue}
-  const g=b?(b.kind==='house'?houseObj(b.t.house,b.t.name):shopObj(b.t.shop,b.t.name)):emptyLot(L);
+  const g=b?(b.kind==='house'?houseObj(b.t.house,b.t.name,b.flat):shopObj(b.t.shop,b.t.name)):emptyLot(L);
   if(b)for(const m of g.children){
    if(m.isMesh&&m.material.vertexColors&&m.material.isMeshLambertMaterial)m.material.onBeforeCompile=front43;
    if(m.isMesh&&m.material.side===THREE.DoubleSide&&m.material.isMeshBasicMaterial&&m.material.map)m.material.onBeforeCompile=sign43
   }
-  g.position.set(L.x,0,L.z);g.rotation.y=L.ry;g.traverse(o=>{if(o.isMesh){if(o.material.userData.e0)winMats.add(o.material);o.receiveShadow=true}});S.add(g);lotObj[id]={key,g,owner:b?.t.id,kind:b?.kind};gfx38.decorate(lotObj[id]);land38.lot(lotObj[id],L,b);
+  g.position.set(L.x,0,L.z);g.rotation.y=L.ry;g.traverse(o=>{if(o.isMesh){if(o.material.userData.e0)winMats.add(o.material);o.receiveShadow=true}});S.add(g);lotObj[id]={key,g,owner:b?.t.id,kind:b?.kind,flat:!!b?.flat};gfx38.decorate(lotObj[id]);land38.lot(lotObj[id],L,b);
   lotSolids[id]=lotCircles(L,!!b)}winGlow()}
 let cached31=null,ns31=-1;
  function allSolids(){if(cached31&&ns31===solids.length)return cached31;
@@ -2953,7 +2962,11 @@ const local={
  async ct_join({p_id,p_secret,p_name,p_look}){const d=lget();let r=d.p[p_id];if(!r)r=d.p[p_id]={secret:p_secret,coins:1000,bag:[],house:null,shop:null};if(r.secret!==p_secret)throw'bad_secret';r.name=p_name;r.look=p_look;lput(d);return st(r)},
  async ct_me({p_id,p_secret}){return st(this.row(lget(),p_id,p_secret))},
  async ct_town(){const d=lget();return Object.entries(d.p).filter(([,r])=>r.house||r.shop).map(([id,r])=>({id,name:r.name,house:r.house,shop:r.shop,pets:(r.pets||[]).map(q=>({k:q.k,c:q.c,n:q.n,out:!!q.out}))}))},
- async ct_house({p_id,p_secret,p_house}){const d=lget();const r=this.row(d,p_id,p_secret);if(p_house&&!this.free(d,p_id,p_house.lot))throw'lot_taken';r.house=p_house;lput(d);return st(r)},
+ async ct_house({p_id,p_secret,p_house}){const d=lget();const r=this.row(d,p_id,p_secret);if(p_house&&!this.free(d,p_id,p_house.lot))throw'lot_taken';if(p_house)delete p_house.apt54;r.house=p_house;lput(d);return st(r)},
+ async ct_flat54({p_id,p_secret,p_op,p_lot,p_zone,p_floor,p_name,p_wall,p_roof}){const d=lget(),r=this.row(d,p_id,p_secret),all=Object.entries(d.p).filter(([k,v])=>k!==p_id&&(v.house?.lot===p_lot||v.shop?.lot===p_lot)).map(v=>v[1]);let h;
+  if(p_op==='build'){if(all.length)throw'lot_taken';h={wall:p_wall,roof:p_roof,apt54:{n:p_name,f:1,by:p_id}}}
+  else{const o=all.find(v=>v.house?.apt54)?.house;if(!o)throw'no_flat54';if(all.length>3)throw'full54';if(all.some(v=>v.house.apt54.f===p_floor))throw'taken54';h={wall:o.wall,roof:o.roof,apt54:{...o.apt54,f:p_floor}}}
+  r.house={lot:p_lot,zone:p_zone,style:'apt',...h,...(r.house?.up54?{up54:true}:{})};lput(d);return st(r)},
  async ct_shop({p_id,p_secret,p_shop}){const d=lget();const r=this.row(d,p_id,p_secret);if(p_shop&&!this.free(d,p_id,p_shop.lot))throw'lot_taken';r.shop=p_shop;lput(d);return st(r)},
  async ct_closet54({p_id,p_secret,p_k,p_price}){const d=lget(),r=this.row(d,p_id,p_secret),own=r.closet54||=[];if(p_k){const v=DRESS54.find(v=>v[1]===p_k);if(!v||v[2]!==p_price)throw'changed51';if(own.includes(p_k))throw'have54';if(r.coins<v[2])throw'no_coins';r.coins-=v[2];own.push(p_k);localStorage.setItem(LK,JSON.stringify(d))}return{coins:r.coins,items:own}},
  async ct_wear({p_id,p_secret,p_look}){const d=lget();const r=this.row(d,p_id,p_secret);r.look=p_look;lput(d);return st(r)},
@@ -2981,7 +2994,7 @@ async function api(fn,args={}){
   if(Object.keys(ERR).some(k=>bad.includes(k)))throw bad;
   throw bad}
  return local[fn](a)}
-const ERR={too_many_pets:'애완동물은 10마리까지 키울 수 있어.',no_pet:'그 애완동물이 없어.',too_fast:'잠깐만.',bad_amount:'코인 수가 이상해.',lot_taken:'그 땅은 벌써 다른 친구가 쓰고 있어.',no_coins:'코인이 모자라.',sold_out:'앗, 벌써 다 팔렸어.',bag_full:'가방이 꽉 찼어.',own_shop:'내 가게 물건은 살 수 없어.',no_shop:'가게가 닫혔어.',bad_secret:'내 정보가 맞지 않아.'};
+const ERR={too_many_pets:'애완동물은 10마리까지 키울 수 있어.',no_pet:'그 애완동물이 없어.',too_fast:'잠깐만.',bad_amount:'코인 수가 이상해.',lot_taken:'그 땅은 벌써 다른 친구가 쓰고 있어.',no_coins:'코인이 모자라.',sold_out:'앗, 벌써 다 팔렸어.',bag_full:'가방이 꽉 찼어.',own_shop:'내 가게 물건은 살 수 없어.',no_shop:'가게가 닫혔어.',bad_secret:'내 정보가 맞지 않아.',taken54:'그 층에는 벌써 다른 친구가 살고 있어.',full54:'이 아파트는 네 집이 모두 찼어.',lived54:'벌써 이 아파트에 살고 있어.',no_flat54:'그 아파트가 없어졌어.',bad_name54:'아파트 이름을 1글자에서 10글자로 지어 줘.'};
 const errMsg=e=>{const s=String(e);for(const k in ERR)if(s.includes(k))return ERR[k];return'잠깐 문제가 생겼어. 다시 해 줘.'};
 
 let my={coins:0,bag:[],house:null,shop:null,pets:[]};
@@ -2994,7 +3007,7 @@ function setMy(s){if(!s)return;const was=JSON.stringify(outPets());my={coins:s.c
 async function refreshTown(){const seq=++serial;try{
  const t=await getBlock();if(seq!==serial)return;
  town=nearbyLots(t);renderTown();if(watching&&!$('sheet').hidden&&$('shT').textContent===watching.title&&watching.owner!==me.id)resheet();
- if(inRoom&&!['pet','class36'].includes(inRoom.id)){const k=roomKey(inRoom.id);if(!k){exitRoom();toast('이 건물이 없어졌어.');return}if(k.key!==inRoom.key)inRoom=buildRoom(inRoom.id,inRoom.up)}}catch{if(seq===serial)toast('마을 연결을 확인해 줘')}}
+ if(inRoom&&!['pet','class36'].includes(inRoom.id)){const k=roomKey(inRoom.id,inRoom.flat);if(!k){exitRoom();toast('이 건물이 없어졌어.');return}if(k.key!==inRoom.key)inRoom=buildRoom(inRoom.id,inRoom.up,inRoom.flat)}}catch{if(seq===serial)toast('마을 연결을 확인해 줘')}}
 async function changed(){haptic47('grab');send('town',{id:me.id});world?.send({type:'broadcast',event:'build',payload:{}}).catch(()=>{});await refreshTown()}
 
 /* ---------------- 꾸미기 화면 ---------------- */
@@ -3355,7 +3368,7 @@ const closeTalk=()=>{$('talk').hidden=true;clearInterval(typing)};
 function talkMain(first){
  $('tWho').textContent='슈투름바그너 할아버지';$('talk').hidden=false;grampsSay('좋은 날이구나.');
  tSay(first?'좋은 날이구나. 무슨 일로 왔니?':'또 도와줄 일이 있니?');
- tButtons([['집 공사 문의',houseBuild],...(my.house&&!my.house.up54?[['이층집 증축',houseUp54,'gd']]:[]),['집 이주 문의',houseMove],['가게 차리기 문의',shopOpen],['그냥 왔어요',()=>{closeTalk();grampsSay('허허, 언제든 오렴.')}]])}
+ tButtons([['집 공사 문의',houseBuild],...(my.house&&!my.house.up54?[[my.house.apt54?'우리 층 이층 공사':'이층집 증축',houseUp54,'gd']]:[]),['아파트 짓기 · 입주하기',()=>flats54.talk(),'gd'],['집 이주 문의',houseMove],['가게 차리기 문의',shopOpen],['그냥 왔어요',()=>{closeTalk();grampsSay('허허, 언제든 오렴.')}]])}
 // 땅 고르는 지도
 function lotMap(kind,cur,onPick){
  const root=document.createElement('div');root.className='lots38';
@@ -3392,9 +3405,9 @@ function lotMap(kind,cur,onPick){
 function houseDesigner(h,onDone,btn){h.style=houseStyle(h.style);
  const box=document.createElement('div');
  box.innerHTML=`<canvas id="houseView" width="820" height="400" style="width:100%;max-height:31dvh;object-fit:contain;display:block;background:linear-gradient(#b7dff6,#fff6d9);border-radius:18px"></canvas><div class="row"><span>집 모양</span><div class="sw" id="hS"></div></div><div class="row"><span>벽 색</span><div class="sw" id="hW"></div></div><div class="row"><span>지붕 색</span><div class="sw" id="hR"></div></div><button class="btn wide" type="button" id="hGo"></button>`;
- tBody(box);swatches($('hS'),h.up54?STYLES.filter(v=>v[1]==='two'||v[1]==='apt'):STYLES,'style',1,h,showHome);swatches($('hW'),WALLS,'wall',0,h,showHome);swatches($('hR'),ROOFS,'roof',0,h,showHome);
+ tBody(box);if(h.apt54)$('hS').parentElement.hidden=true;swatches($('hS'),h.up54?STYLES.filter(v=>v[1]==='two'||v[1]==='apt'):STYLES,'style',1,h,showHome);swatches($('hW'),WALLS,'wall',0,h,showHome);swatches($('hR'),ROOFS,'roof',0,h,showHome);
 function showHome(){
- const c=$('houseView'),scene=new THREE.Scene(),home=houseObj(h,me.name),camera=new THREE.PerspectiveCamera(32,2.05,.1,90);
+ const c=$('houseView'),scene=new THREE.Scene(),home=houseObj(h,me.name,h.apt54?[{id:me.id,name:me.name,house:h}]:null),camera=new THREE.PerspectiveCamera(32,2.05,.1,90);
  const light=new THREE.DirectionalLight(0xfff1cc,.79);light.position.set(-6,10,6);scene.add(new THREE.HemisphereLight(0xf3faff,0xffdabe,.57),light,home);
  camera.position.set(6,9,h.style==='apt'?29:23.5);camera.lookAt(0,h.style==='apt'?6.4:h.style==='two'?4.1:3.05,0);
  const size=PR.getSize(new THREE.Vector2());PR.setSize(615,300,false);PR.render(scene,camera);const ctx=c.getContext('2d');ctx.clearRect(0,0,820,400);ctx.drawImage(pv,0,0,820,400);PR.setSize(size.x,size.y,false);
@@ -3402,9 +3415,9 @@ function showHome(){
 }showHome();
  $('hGo').textContent=btn;$('hGo').onclick=()=>onDone(h)}
 function houseBuild(){
- if(my.house){tSay('집을 새로 꾸며 주마. 어떻게 바꿔 볼까?');
+ if(my.house&&!my.house.apt54){tSay('집을 새로 꾸며 주마. 어떻게 바꿔 볼까?');
   houseDesigner(Object.assign({},my.house),async h=>{try{setMy(await api('ct_house',{p_house:h}));await changed();closeTalk();grampsSay('뚝딱뚝딱! 다 고쳤단다.');toast('집을 새로 꾸몄어!')}catch(e){toast(errMsg(e))}},'이렇게 고쳐 주세요');return}
- tSay('집을 짓고 싶구나! 먼저 어떤 집으로 지을지 골라 보렴.');
+ tSay(my.house?'아파트에서 나와 새 집을 짓고 싶구나! 가구는 모두 가져갈 수 있단다. 어떤 집으로 지을까?':'집을 짓고 싶구나! 먼저 어떤 집으로 지을지 골라 보렴.');
  houseDesigner({style:'tri',wall:WALLS[0],roof:ROOFS[0]},h=>{
   tSay('좋아! 이제 집을 지을 땅을 골라 보렴. 하얀 칸이 빈 땅이란다.');
   tBody(lotMap('house',null,async lot=>{try{setMy(await api('ct_house',{p_house:Object.assign({},h,{lot,zone})}));await changed();closeTalk();grampsSay('공사 끝! 새 집이 생겼단다.');toast('집을 지었어! 아래 "우리 집" 버튼을 누르면 갈 수 있어.')}catch(e){toast(errMsg(e))}}))},'이 집으로 할래요')}
@@ -3418,8 +3431,47 @@ function houseUp54(){
  tButtons([[price.toLocaleString()+'코인으로 증축하기',async()=>{if(going)return;going=true;tSay('뚝딱뚝딱! 공사하는 중이란다…');
   try{setMy(await api('ct_stairs54',{p_price:price}));await living51.renew();await changed();closeTalk();grampsSay('공사 끝! 이제 이층집이란다.');toast('이층집이 됐어! 집에 들어가서 계단을 올라가 봐.')}
   catch(e){tSay(String(e).includes('up54')?'이 집은 벌써 이층집이구나!':errMsg(e));tButtons([back])}},'gd'],['나중에 할게요',()=>talkMain()]])}
+const flats54=(()=>{
+ const home=['처음으로',()=>talkMain()];let going=false;
+ const old=()=>my.house?'지금 '+(my.house.apt54?'집은 비워지고':'살던 집은 없어지고')+', 가구와 동물은 모두 같이 가져가.':'';
+ async function call(op,lot,where,x={}){
+  if(going)return false;going=true;
+  try{setMy(await api('ct_flat54',{p_op:op,p_lot:address(where,lot),p_zone:where,p_floor:x.f??null,p_name:x.n??null,p_wall:x.wall??null,p_roof:x.roof??null}));await changed();return true}
+  catch(e){const t=String(e);const m=t.includes('PGRST202')?'아파트 공사는 아직 준비 중이야. 조금 뒤에 다시 해 줘.':errMsg(e);if($('talk').hidden)toast(m);else tSay(m);return false}finally{going=false}
+ }
+ function talk(){
+  const open=[...new Set(town.filter(t=>t.house?.apt54).map(t=>t.house.lot))].filter(l=>flatOf(l).length<4&&l!==(my.house?.zone===zone&&my.house.lot));
+  tSay('아파트는 네 집이 한 층씩 나눠 사는 집이란다. 처음 짓는 사람이 이름을 정하지!');
+  tButtons([['새 아파트 짓기',build,'gd'],...open.slice(0,5).map(l=>{const f=flatOf(l);return ['"'+f[0].house.apt54.n+'" 가 보기 · 빈 집 '+(4-f.length)+'개',()=>{closeTalk();$('sheet').hidden=true;if(inRoom)exitRoom();arrive(l);lobby(l)}]}),home])
+ }
+ function build(){
+  tSay('새 아파트 이름은 뭐로 할까? 이름은 나중에 바꿀 수 없으니 잘 생각해 보렴.');
+  const box=document.createElement('div');box.innerHTML='<input class="in" id="ftN" maxlength="10" placeholder="아파트 이름"><button class="btn wide" type="button" id="ftGo">이 이름으로 할래요</button>';tBody(box);
+  $('ftGo').onclick=()=>{const n=clean($('ftN').value,10);if(!n){$('ftN').focus();return}
+   tSay('"'+n+'"! 멋진 이름이구나. 색을 골라 보렴.');
+   houseDesigner({style:'apt',wall:WALLS[0],roof:ROOFS[0],apt54:{n,f:1}},h=>{
+    const go=async(lot,where)=>{if(await call('build',lot,where,{n,wall:h.wall,roof:h.roof})){closeTalk();grampsSay('공사 끝! "'+n+'"이 문을 열었단다.');toast('"'+n+'"을 지었어! 나는 1층이야. 친구 세 명이 더 들어올 수 있어.')}};
+    const pick=()=>{tSay('어느 땅에 지을까? '+old());tBody(lotMap('house',null,l=>go(l,zone)))};
+    if(my.house&&!my.house.apt54){tSay('지금 우리 집 자리에 지을까, 새 땅에 지을까? '+old());tButtons([['우리 집 자리에 짓기',()=>go(my.house.lot,my.house.zone),'gd'],['새 땅에 짓기',pick,'gd'],home])}else pick()
+   },'이 색으로 할래요')}
+ }
+ function lobby(lot,ask=0){
+  const all=flatOf(lot);if(!all.length)return;const name=all[0].house.apt54.n,mine=all.find(t=>t.id===me.id),by=all.find(t=>t.id===all[0].house.apt54.by);
+  sheet(name,el=>{el.replaceChildren();
+   const p=document.createElement('p');p.className='say53';p.textContent=ask?ask+'층으로 이사할까? '+old():'빈 집이 '+(4-all.length)+'개 있어.'+(by?' 처음 지은 사람: '+by.name:'');el.append(p);
+   for(let f=4;f;f--){const t=all.find(t=>t.house.apt54.f===f),row=document.createElement('div');row.className='item flat54'+(t?'':' empty54');
+    const b=document.createElement('b');b.textContent=f+'층';const w=document.createElement('span');w.textContent=t?t.id===me.id?'우리 집':t.name+'네 집':'빈 집';row.append(b,w);
+    if(t)row.append(mk('들어가기',()=>{$('sheet').hidden=true;enterRoom(lot,f)},t.id===me.id?'btn gd':'btn'));
+    else if(!mine)row.append(mk(ask===f?'응, 이사할래!':'여기 살래!',async()=>{if(my.house&&ask!==f){lobby(lot,f);return}
+     if(await call('join',lot,zone,{f})){$('sheet').hidden=true;toast('"'+name+'" '+f+'층에 이사 왔어!');enterRoom(lot,f)}else lobby(lot)},'btn gd'));
+    el.append(row)}})
+ }
+ const css=document.createElement('style');css.textContent='.flat54{display:flex;align-items:center;gap:10px}.flat54 b{min-width:34px}.flat54 span{flex:1}.flat54 .btn{margin:0;width:auto}.empty54{opacity:.92;border-style:dashed!important}';document.head.append(css);
+ return{talk,lobby}
+})();
 function houseMove(){
  if(!my.house){tSay('아직 집이 없구나. 이사를 하려면 먼저 집을 지어야 한단다.');tButtons([['집 지으러 가기',houseBuild,'gd'],['처음으로',()=>talkMain()]]);return}
+ if(my.house.apt54){tSay('지금은 "'+my.house.apt54.n+'" '+my.house.apt54.f+'층에 살고 있구나. 어디로 이사할까?');tButtons([['새 집을 지어서 이사',houseBuild,'gd'],['다른 아파트로 이사',()=>flats54.talk(),'gd'],['처음으로',()=>talkMain()]]);return}
  tSay('이사를 가고 싶구나. 어느 땅으로 옮겨 줄까?');
  tBody(lotMap('house',my.house.lot,async lot=>{try{setMy(await api('ct_house',{p_house:Object.assign({},my.house,{lot,zone})}));await changed();closeTalk();grampsSay('이사 끝! 새 동네가 마음에 들 거야.');toast('집을 '+LOTS[lot].n+'번 땅으로 옮겼어!')}catch(e){toast(errMsg(e))}}))}
 function shopOpen(){
@@ -3764,7 +3816,7 @@ function stairWalk54(p,r,ox,oz){
 }
 let fade54=null;
 function floor54(p,up){
- const old=inRoom,x=p.x-old.ox,r=buildRoom(old.id,up);if(!r||r===old||!r.stair)return;
+ const old=inRoom,x=p.x-old.ox,r=buildRoom(old.id,up,old.flat);if(!r||r===old||!r.stair)return;
  inRoom=r;p.x=r.ox+Math.min(6.3,Math.max(STAIR54.x0+.5,x));p.z=r.oz+(up?STAIR54.z0-.6:STAIR54.z1+.7);p.ry=up?-Math.PI/2:0;dest=null;p.dx32=p.dz32=0;
  snapPets(p);roomLight.position.set(r.ox,7+lift54(),r.oz+1);const wide=cam.aspect<.9;cam.position.set(r.ox+(p.x-r.ox)*(wide?.75:.4),(wide?17:14)+lift54(),r.oz+(p.z-r.oz)*.3+(wide?13:12));
  if(!fade54){fade54=document.createElement('div');fade54.style.cssText='position:absolute;inset:0;background:#2b1c18;pointer-events:none;opacity:0;z-index:1';view.append(fade54)}
@@ -4284,15 +4336,15 @@ function toggleClassSeat(p){
  const b=closestDesk(p);if(!b){toast('빈 의자 가까이 가 봐!');return}
  p.x=b.x;p.z=b.z;p.ry=Math.PI;p.sit=true;p.y=p.vy=0;dest=null;sendMove(true)
 }
-function roomKey(id){const t=town.find(x=>(x.house&&x.house.lot===id)||(x.shop&&x.shop.lot===id));if(!t)return null;const kind=t.house&&t.house.lot===id?'house':'shop';const home=kind==='house'?(t.pets||[]).filter(q=>!q.out).map(q=>[q.k,q.c,q.n]):0;return{t,kind,key:JSON.stringify([zone,t.id,kind,t.name,kind==='house'?t.house:t.shop,home,kind==='house'?visits51.get(t.id)?.key:null])}}
-function buildRoom(id,up=false){
+function roomKey(id,flat=0){const t=town.find(x=>(x.house&&x.house.lot===id&&(!flat||x.house.apt54?.f===flat))||(x.shop&&x.shop.lot===id));if(!t)return null;const kind=t.house&&t.house.lot===id?'house':'shop';const home=kind==='house'?(t.pets||[]).filter(q=>!q.out).map(q=>[q.k,q.c,q.n]):0;return{t,kind,key:JSON.stringify([zone,t.id,kind,t.name,kind==='house'?t.house:t.shop,home,kind==='house'?visits51.get(t.id)?.key:null])}}
+function buildRoom(id,up=false,flat=0){
  if(id==='class36'){
  if(!rooms.class36){const r=classRoom(),ox=560,oz=560;school37.teach(r);
  r.g.position.set(ox,0,oz);S.add(r.g);
  rooms.class36=Object.assign(r,{id,key:id,kind:id,ox,oz,exit:{x:0,z:gate38+30.4,ry:Math.PI},solids:r.sol.map(([x,z,r])=>({x:x+ox,z:z+oz,r}))})}
  return rooms.class36}
  if(id==='pet'){if(!rooms.pet){const r=petShopRoom();const o=ROOM_AT.pet;r.g.position.set(o.x,0,o.z);S.add(r.g);Object.assign(r,{id,key:'pet',kind:'pet',owner:null,ox:o.x,oz:o.z,exit:{x:PETSHOP.x+Math.sin(PETSHOP.ry)*5.6,z:PETSHOP.z+Math.cos(PETSHOP.ry)*5.6,ry:PETSHOP.ry},solids:r.sol.map(([x,z,rr])=>({x:o.x+x,z:o.z+z,r:rr}))});rooms.pet=r}return rooms.pet}
- const k=roomKey(id),slot=id+(up?'^':'');if(!k)return null;if(rooms[slot]&&rooms[slot].key===k.key)return rooms[slot];if(rooms[slot]){const old=rooms[slot].g;S.remove(old);
+ const k=roomKey(id,flat),tag54=id+(flat?'@'+flat:''),slot=tag54+(up?'^':'');if(!k)return null;if(rooms[slot]&&rooms[slot].key===k.key)return rooms[slot];if(rooms[slot]){const old=rooms[slot].g;S.remove(old);
   old.traverse(x=>{
     if(x.userData.piece51||!x.isMesh&&!x.isSprite)return;
     if(x.isMesh)x.geometry.dispose();
@@ -4300,9 +4352,9 @@ function buildRoom(id,up=false){
     const tex=x.material.map;
     if(tex&&tex!==woodT&&tex!==shadeT&&tex!==glowT&&tex!==roomSky&&![...clothCache.values()].includes(tex))tex.dispose();
     x.material.dispose()
-  });if(!up)for(let i=shopPets.length-1;i>=0;i--)if(shopPets[i].roomId===id)shopPets.splice(i,1)}
- const r=k.kind==='house'?houseRoom(k.t.house,k.t.name,k.t.pets,id,k.t.id,up):shopRoom(k.t.shop,k.t.name);const o={x:ROOM_AT[id].x,z:ROOM_AT[id].z+(up?STAIR54.gap:0)};r.g.position.set(o.x,up?STAIR54.lift:0,o.z);S.add(r.g);
- Object.assign(r,{id,key:k.key,kind:k.kind,owner:k.t.id,ox:o.x,oz:o.z,solids:r.sol.map(([x,z,rr])=>({x:o.x+x,z:o.z+z,r:rr}))});rooms[slot]=r;return r}
+  });if(!up)for(let i=shopPets.length-1;i>=0;i--)if(shopPets[i].roomId===tag54)shopPets.splice(i,1)}
+ const r=k.kind==='house'?houseRoom(k.t.house,k.t.name,k.t.pets,tag54,k.t.id,up):shopRoom(k.t.shop,k.t.name);const base54=flat?flatAt54(id,flat):ROOM_AT[id],o={x:base54.x,z:base54.z+(up?STAIR54.gap:0)};r.g.position.set(o.x,up?STAIR54.lift:0,o.z);S.add(r.g);
+ Object.assign(r,{id,flat,tag54,key:k.key,kind:k.kind,owner:k.t.id,ox:o.x,oz:o.z,solids:r.sol.map(([x,z,rr])=>({x:o.x+x,z:o.z+z,r:rr}))});rooms[slot]=r;return r}
 const roomSky=tex(8,512,(c,w,h)=>{const grad=c.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#6584ab');grad.addColorStop(.34,'#bad8db');grad.addColorStop(1,'#5f7796');c.fillStyle=grad;c.fillRect(0,0,w,h)});
  const classAngle=1.59;
 function sideView(p,r,blend){
@@ -4312,7 +4364,7 @@ function sideView(p,r,blend){
  cam.position.lerp(new THREE.Vector3(x+dx,y+zoom*.435,z+dz),blend);
  cam.lookAt(x,y,z)
 }
-function enterRoom(id){if(play38.block())return;const p=people.get(me.id);const r=buildRoom(id);if(!p||!r)return;inRoom=r;if(r.kind==='house')living51.visit();$('learn37').hidden=id!=='class36';S.background=id==='class36'?roomSky:skyT;photo=false;p.y=p.vy=0;p.x=r.ox;p.z=r.oz+r.H/2-1.6;
+function enterRoom(id,flat=0){if(play38.block())return;if(!flat&&lotObj[id]?.flat){const all=flatOf(id);flat=(all.find(t=>t.id===me.id)||all[0]).house.apt54.f}const p=people.get(me.id);const r=buildRoom(id,false,flat);if(!p||!r)return;inRoom=r;if(r.kind==='house')living51.visit();$('learn37').hidden=id!=='class36';S.background=id==='class36'?roomSky:skyT;photo=false;p.y=p.vy=0;p.x=r.ox;p.z=r.oz+r.H/2-1.6;
  if(id==='class36'){for(const row of [0,1,2,3]){const z=p.z-row*1.67;if(![...people.values()].some(q=>q!==p&&Math.hypot(q.x-p.x,q.z-z)<1.35)){p.z=z;break}}}
  p.ry=Math.PI;p.sit=false;dest=null;camA=0;camD=17;snapPets(p);roomLight.intensity=.3+nightF*.6;roomLight.position.set(r.ox,7,r.oz+1);
  if(id==='class36'){camA=classAngle;camD=cam.aspect<.8?15:17;sideView(p,r,1)}else cam.position.set(p.x,12,p.z+16);sendMove(true);track();menu.classList.remove('on');if(r.stair&&!read37('stair54',0)){write37('stair54',1);toast('오른쪽 벽에 계단이 있어! 2층에 올라가 봐.')}}
@@ -4512,7 +4564,7 @@ facade(g,9,5,7,M(0x2872d4),false,true);
 /* 가게 안에 돌아다니는 동물들 */
 const shopPets=[];
 function wanderPet(kind,c,par,x0,z0,w,h,roomId='pet'){const g=petModel(kind,c);par.add(g);const a={g,x:x0,z:z0,tx:x0,tz:z0,ry:0,ph:Math.random()*6,wait:Math.random()*2,k:kind,roomId,
- tick(dt,t){if(!inRoom||inRoom.id!==this.roomId)return;const u=g.userData;this.wait-=dt;if(this.wait<=0){this.tx=x0+(Math.random()-.5)*w;this.tz=z0+(Math.random()-.5)*h;this.wait=2+Math.random()*3}
+ tick(dt,t){if(!inRoom||(inRoom.tag54||inRoom.id)!==this.roomId)return;const u=g.userData;this.wait-=dt;if(this.wait<=0){this.tx=x0+(Math.random()-.5)*w;this.tz=z0+(Math.random()-.5)*h;this.wait=2+Math.random()*3}
   const dx=this.tx-this.x,dz=this.tz-this.z,d=Math.hypot(dx,dz);let mv=0;if(d>.1){const sp=Math.min(1.4,d);this.x+=dx/d*sp*dt;this.z+=dz/d*sp*dt;mv=1;this.ry=angLerp(this.ry,Math.atan2(dx,dz),dt*6)}
   this.ph+=dt*(3+mv*8);g.position.set(this.x,u.fly?1.8+Math.sin(this.ph*.4)*.2:u.hop&&mv?Math.abs(Math.sin(this.ph))*.25:0,this.z);g.rotation.y=this.ry;
   u.legs.forEach((l,i)=>l.rotation.x=mv?Math.sin(this.ph+(i%2)*Math.PI)*.6:0);if(u.tail)u.tail.rotation.y=Math.sin(t*5)*.5;if(u.wings)u.wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*Math.sin(this.ph*3)*.6)}};
@@ -4703,13 +4755,14 @@ function checkNear(p){let n=null;sitNear53(p);
  else if(Math.abs(p.x-(ARC_X-2))<1.8&&p.z>ARC_Z[0]-1.4&&p.z<ARC_Z[3]+1.4){let bi=0,bd=99;ARC_Z.forEach((z,i)=>{const d=Math.abs(p.z-z);if(d<bd){bd=d;bi=i}});n={k:'arc',i:bi,t:GAMES[bi].name+' 하기'}}
  else for(const id in lotObj){const o=lotObj[id];if(!o.kind)continue;const L=LOTS[id];const d=o.kind==='shop'?5:4;const dx=L.x+Math.sin(L.ry)*d,dz=L.z+Math.cos(L.ry)*d;
   if(Math.hypot(p.x-dx,p.z-dz)<3.2){const t=town.find(x=>x.id===o.owner);if(!t)continue;
+   if(o.flat){n={k:'flat54',lot:id,t:'"'+t.house.apt54.n+'" 둘러보기'};break}
    const nm=o.kind==='shop'?'"'+t.shop.name+'"':o.owner===me.id?'우리 집':t.name+'네 집';n={k:'enter',lot:id,t:(o.owner===me.id&&o.kind==='shop'?'내 가게':nm)+' 들어가기'};break}}
  if(!n&&!inRoom&&!busy()&&Math.abs(p.x)<23&&p.z>gate38+2&&p.z<gate38+29)n={k:'sport45',t:'운동장 게임'};
  if(!n&&!inRoom&&!busy()){const r=avenue37.near();if(r)n={k:'hello37',r,t:r.name+'에게 말 걸기'}}
  const key=n?n.k+(n.id||'')+(n.lot||'')+n.t:'';if(key===(near?.key||''))return;near=n?Object.assign(n,{key}):null;
  const b=$('ctx');if(near){b.textContent=near.t;b.classList.add('on');b.classList.toggle('bus37',near.k==='bus')}else b.classList.remove('on','bus37')}
 let talked=false;
-$('ctx').onclick=()=>{if(!near)return;if(busy()||play38.block())return;if(near.k==='market51')living51.open(0);if(near.k==='dress54')closet54.open();if(near.k==='deco51')living51.open(1);if(near.k==='sport45')sport45.open();if(near.k==='hello37')avenue37.chat(near.r);if(near.k==='lab')location.href=labURL;if(near.k==='bus')station();if(near.k==='seat')sit();if(near.k==='photo')visitPlaza(true);if(near.k==='gift53')xmas53.open();if(near.k==='chest54')treasure54.unlock();if(near.k==='stair54')stairGo54();if(near.k==='gramps'){talkMain(!talked);talked=true}if(near.k==='shop')openShop(near.id);if(near.k==='enter')enterRoom(near.lot);if(near.k==='exit')exitRoom();if(near.k==='arc')playGame(near.i);if(near.k==='mia')miaMain()};
+$('ctx').onclick=()=>{if(!near)return;if(busy()||play38.block())return;if(near.k==='market51')living51.open(0);if(near.k==='dress54')closet54.open();if(near.k==='deco51')living51.open(1);if(near.k==='sport45')sport45.open();if(near.k==='hello37')avenue37.chat(near.r);if(near.k==='lab')location.href=labURL;if(near.k==='bus')station();if(near.k==='seat')sit();if(near.k==='photo')visitPlaza(true);if(near.k==='gift53')xmas53.open();if(near.k==='chest54')treasure54.unlock();if(near.k==='stair54')stairGo54();if(near.k==='gramps'){talkMain(!talked);talked=true}if(near.k==='shop')openShop(near.id);if(near.k==='enter')enterRoom(near.lot);if(near.k==='flat54')flats54.lobby(near.lot);if(near.k==='exit')exitRoom();if(near.k==='arc')playGame(near.i);if(near.k==='mia')miaMain()};
 $('talk').addEventListener('click',e=>{if(e.target.id==='talk')closeTalk()});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').hidden=true;sheetFn=null}});
 
@@ -4993,7 +5046,7 @@ for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(
    physics(p,dt);if(!p.light31)animate(p,dt,sp>.3?Math.min(6.5,sp):0);p.g.position.set(p.x,groundY38(p.x,p.z)+p.y+(p.light31?(p.sit?-.32:sp>.3?.065*Math.sin(t*12):0):0),p.z);p.g.rotation.y=p.ry}
   if(p.bubble){p.bt-=dt;if(p.bt<=0){crowd31.clear(p.bubble);p.bubble=null}}
   p.pet.forEach((q,i)=>{if(q.g.visible)petFollow(p,q,i?p.pet[i-1]:null,dt,t)})}
- if(inRoom)for(const a of shopPets)if(!a.roomId||a.roomId===inRoom.id)a.tick(dt,t);
+ if(inRoom)for(const a of shopPets)if(!a.roomId||a.roomId===(inRoom.tag54||inRoom.id))a.tick(dt,t);
  if(!inRoom&&mine&&Math.hypot(mine.x,mine.z)<53){
  water.mapTex.offset.set(.019*t,.013*t);const o=water.temp;
  for(let i=0;i<water.length;i++){
@@ -5466,6 +5519,7 @@ const atlas30=(()=>{
    if(!p)return null;
    if(Math.abs(p.x-560)<12&&Math.abs(p.z-560)<10)return [200,Y(gate38+36)];
    if(p.x>200){
+    if(p.x>214&&p.z<340){const c=Math.round((p.x-230)/32),n=Math.floor((p.z+164)/44)*16+c,l=LOTS['h'+(Math.floor(n/3)+1)];return l?[X(l.x),Y(l.z)]:null}
     for(const [id,o] of Object.entries(ROOM_AT)){
      if(Math.abs(p.x-o.x)>13||p.z-o.z<-14||p.z-o.z>25)continue;
      const l=id==='pet'?PETSHOP:LOTS[id];return l?[X(l.x),Y(l.z)]:null
@@ -8920,8 +8974,8 @@ function refresh51(id,data){
  if(old&&old.rev>=data.rev)return;
  const plan={wall:data.wall,floor:data.floor,stairs:!!data.stairs,items:data.items.filter(o=>o.x!=null).sort((a,b)=>a.id.localeCompare(b.id))};
  const key=JSON.stringify(plan);visits51.set(id,{...plan,rev:data.rev,key});
- if(inRoom?.kind==='house'&&inRoom.owner===id&&old?.key!==key&&roomKey(inRoom.id)?.t.id===id){
-  inRoom=buildRoom(inRoom.id,inRoom.up);
+ if(inRoom?.kind==='house'&&inRoom.owner===id&&old?.key!==key&&roomKey(inRoom.id,inRoom.flat)?.t.id===id){
+  inRoom=buildRoom(inRoom.id,inRoom.up,inRoom.flat);
   const p=people.get(me.id);
   if(p&&inRoom.solids.some(t=>Math.hypot(p.x-t.x,p.z-t.z)<t.r+.46)){
    p.x=inRoom.ox;p.z=inRoom.oz+3.92;dest=null;snapPets(p);sendMove(true)

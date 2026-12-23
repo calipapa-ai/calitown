@@ -4,6 +4,10 @@ window.supabase={createClient:()=>({rpc:async(fn,a)=>{
   // window.__home54={coins,house,rev,stairs,items}: 집이 있는 사람으로 시험할 때 쓴다 (tests/stairs.py).
   const H=window.__home54;if(H){const st=()=>({data:{coins:H.coins,bag:[],house:H.house,shop:null,pets:[]},error:null}),copy=v=>JSON.parse(JSON.stringify(v));
    if(['ct_join','ct_me','ct_house','ct_wear'].includes(fn))return st();
+   // window.__town54: 다른 사람들의 집 목록 (tests/flat.py)
+   if(fn==='ct_flat54'){const all=(window.__town54||[]).filter(t=>t.house.lot===a.p_lot);if(a.p_op==='join'&&all.some(t=>t.house.apt54.f===a.p_floor))return{data:null,error:{message:'taken54'}};
+    H.house={lot:a.p_lot,zone:a.p_zone,style:'apt',...(a.p_op==='build'?{wall:a.p_wall,roof:a.p_roof,apt54:{n:a.p_name,f:1,by:H.id}}:{wall:all[0].house.wall,roof:all[0].house.roof,apt54:{...all[0].house.apt54,f:a.p_floor}})};return st()}
+   if(fn==='ct_block'&&window.__town54)return{data:copy([...(H.house?[{id:H.id,name:'테스트',house:H.house,shop:null,pets:[]}]:[]),...window.__town54]),error:null};
    if(fn==='ct_block')return{data:copy([{id:a.p_id||H.id,name:'테스트',house:H.house,shop:null,pets:[]}].map(v=>({...v,id:H.id}))),error:null};
    if(fn==='ct_stairs54'){if(H.stairs)return{data:null,error:{message:'up54'}};H.coins-=a.p_price;H.stairs=true;H.rev++;H.house={...H.house,up54:true,style:'two'};return st()}
    if(fn==='ct_living51'){if(a.p_op==='save'){H.rev++;H.items=H.items.map(o=>({...o,x:null,z:null,t:0,up:0,...a.p_data.p.find(q=>q.id===o.id)}))}return{data:copy({rev:H.rev,wall:0,floor:0,stairs:H.stairs,coins:H.coins,deals:[],items:H.items}),error:null}}}

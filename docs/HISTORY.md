@@ -29,8 +29,10 @@
 | 이층집 | Claude | 할아버지에게 1,500코인으로 증축(houseUp54), 방 안 계단을 걸어서 2층으로(stairs54, stairWalk54, floor54), 꾸미기에 1층/2층 단추(층마다 36개), 계단 자리에 있던 가구는 보관함으로. 서버에는 calitown-stairs54.sql 을 먼저 실행해야 증축할 수 있음. 시험: tests/stairs.py |
 | 구름 강아지 | Claude | 캘리타운 캐릭터 구름 강아지(뭉게구름 귀, 이마의 별). 동물 cloudpup(1,500코인), 옷장에 모자, 배낭, 옷, 코디(pup), 가구 7가지(pupdoll, pupsofa, puppost, pupflag, puplamp, pupjuice, puprug)는 상점에 매일 나옴. 얼굴은 pupFace54 하나로 그림. 서버에는 calitown-pup54.sql 을 먼저 실행 |
 | 의상샵 | Claude | 광장 트리 옆 반짝 의상샵(closet54, 메뉴 이동 칸에도 있음). 특별한 옷과 장신구 12가지(DRESS54, 120~300코인), 내 캐릭터에게 입혀 보고 사기, 등에 다는 칸(back54) 추가. 산 것은 서버에 남고 옷장에도 나옴. 서버에는 calitown-dress54.sql 을 먼저 실행. 시험: tests/dress.py |
+| 아파트 | Claude | 한 땅에 네 명까지 한 층씩 사는 아파트(flats54). 처음 짓는 사람이 이름을 정하고 1층에 삶, 할아버지 메뉴나 아파트 앞에서 층을 골라 입주. 2층부터의 방은 flatAt54 자리(신호 범위 720 안). 집 정보의 apt54, up54 는 서버만 정함. 서버에는 calitown-flat54.sql 을 먼저 실행. 시험: tests/flat.py |
 
 운영 DB 변경 이력
 - 초기 calitown_setup → upgrade.sql(ct_block, ct_places, ct_stock, ct_receipts, ct_earn 상한) → 3.1 메시지(ct_mail31 스키마) → 5.1 리빙(living51 스키마)
 - 이층집(calitown-stairs54.sql), 구름 강아지(calitown-pup54.sql) 실행함
+- 의상샵(calitown-dress54.sql) 실행함
 - 데이터 정리: 집 1개 삭제, 가게 1개 자리 옮김
