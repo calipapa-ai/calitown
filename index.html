@@ -769,10 +769,10 @@ const HAIRC=['#2b1d16','#6b3e22','#c98a4b','#f2d27a','#3a6fe0','#ff8fb1'];
 const SKINS=['#ffe0c8','#f6c9a4','#d9a27a','#9c6a48'];
 const TOPS=['#2f7cf6','#7fc4ff','#ff8fb1','#ffd35a','#6fd08c','#ffffff','#9a7bf0'];
 const BOTS=["#54c9b1",'#7097c4','#1d3f8f','#4a5a7a','#e9e2d0','#ff8fb1','#2f7cf6'];
-const HATS=[['없음','none'],['핀','clip'],['리본','bow'],['캡','cap'],['고양이 귀','cat'],['데이지 핀','daisy38'],['꽃','flower'],['별','star'],['베레모','beret'],['산타 모자','santa'],['루돌프 뿔','rudolph']];
+const HATS=[['없음','none'],['핀','clip'],['리본','bow'],['캡','cap'],['고양이 귀','cat'],['데이지 핀','daisy38'],['꽃','flower'],['별','star'],['베레모','beret'],['산타 모자','santa'],['루돌프 뿔','rudolph'],['구름 강아지 모자','pup']];
 const SPECS50=[['없음','none'],['동글','round'],['사각','square'],['고양이','cat'],['하트','heart'],['선글라스','sun']];
-const ACC50=[['없음','none'],['목도리','scarf'],['나비넥타이','bowtie'],['별 가방','bag'],['보석 목걸이','gem'],['곰돌이 배낭','pack']];
-const FITS=[['반바지','shorts'],['멜빵원피스','dress'],['스커트','skirt'],['줄무늬 티','stripe'],['눈꽃 코트','coat'],['세일러 원피스','sailor'],['하트 니트','heart']];
+const ACC50=[['없음','none'],['목도리','scarf'],['나비넥타이','bowtie'],['별 가방','bag'],['보석 목걸이','gem'],['곰돌이 배낭','pack'],['구름 강아지 배낭','pup']];
+const FITS=[['반바지','shorts'],['멜빵원피스','dress'],['스커트','skirt'],['줄무늬 티','stripe'],['눈꽃 코트','coat'],['세일러 원피스','sailor'],['하트 니트','heart'],['구름 강아지 옷','pup']];
 function validDye(c){return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)}
 function extras(l){
  const v=l||{},fallback=v.hat==='cat'&&validDye(v.hairC)?v.hairC:v.hat==='cap'?'#3357a3':v.hat==='bow'?'#ff2869':'#77bbef';
@@ -1725,6 +1725,10 @@ function wear50(h,b,v,plain,court){
   oval(b,brass,0,1.309,.357,.092,.106,.034);
   add(new THREE.OctahedronGeometry(.082),trim,0,1.316,.389,b).scale.y=1.16;
   oval(b,ivory,-.018,1.351,.432,.014,.015,.011,9)
+ }else if(a==='pup'){
+  for(const s of [-1,1])tube(b,trim,.039,[.234*s,1.571,-.275],[.259*s,1.68,.053],[.257*s,1.531,.194],[.336*s,1.339,.105],[.311*s,1.261,-.249]);
+  oval(b,new THREE.MeshLambertMaterial({color:new THREE.Color('#a9d4f7').convertSRGBToLinear()}),0,1.16,-.41,.27,.25,.19,18);oval(b,trim,0,1.33,-.42,.25,.07,.2,16);
+  const back=new THREE.Group();back.position.set(0,1.53,-.45);back.rotation.y=Math.PI;b.add(back);pupFace54((m,x,y,z,w,h,d,n)=>oval(back,m,x,y,z,w,h,d,n),c=>M(new THREE.Color(c).convertSRGBToLinear()),0,0,0,.33,1.1)
  }else if(a==='pack'){
   for(const s of [-1,1]){
    tube(b,trim,.039,[.234*s,1.571,-.275],[.259*s,1.68,.053],[.257*s,1.531,.194],[.336*s,1.339,.105],[.311*s,1.261,-.249]);
@@ -1739,6 +1743,15 @@ function wear50(h,b,v,plain,court){
  }
 }
 
+// 5.4 • 캘리타운 캐릭터 구름 강아지 얼굴. 뭉게구름 귀와 이마의 별이 특징이다. put(재료,x,y,z,가로,세로,두께,칸)로 그린다.
+function pupFace54(put,tone,x,y,z,s,flat=1){
+ const fur=tone('#a9d4f7'),puff=tone('#ffffff'),ink=tone('#4a2f3a'),rose=tone('#ffb0bd'),star=tone('#ffcf4a'),p=(m,a,b,c,w,h,d,n=12)=>put(m,x+a*s,y+b*s,z+c*s*flat,w*s,h*s,d*s*flat,n);
+ for(const q of [-1,1]){p(puff,q*.86,.3,-.1,.32,.3,.2,14);p(puff,q*1.08,.02,-.1,.34,.33,.2,14);p(puff,q*.93,-.28,-.1,.28,.27,.18,14)}
+ p(fur,0,0,0,.86,.74,.3,22);p(puff,0,-.3,.17,.4,.27,.2,16);
+ for(const q of [-1,1]){p(ink,q*.36,.03,.29,.085,.125,.05,12);p(puff,q*.36+.03,.08,.335,.032,.04,.015,8);p(rose,q*.56,-.2,.21,.13,.08,.05,10);p(ink,q*.06,-.33,.36,.055,.022,.02,8).rotation.z=q*.5}
+ p(rose,0,-.2,.38,.075,.055,.04,10);
+ for(let i=0;i<5;i++){const a=i*1.257;p(star,.075*Math.sin(a),.44+.075*Math.cos(a),.24,.045,.09,.05,8).rotation.z=-a}
+}
 const sat32=v=>Math.max(0,Math.min(1,v));
 function person(look,opt={}){
  const oval=opt.court49?((p,m,x,y,z,a,b,c,n=14)=>townOval49(p,m,x,y,z,a,b,c,Math.min(n,Math.max(a,b,c)>.38?17:10))):((p,m,x,y,z,a,b,c,n=14)=>townOval49(p,m,x,y,z,a,b,c,Math.max(a,b,c)>.09?Math.round(n*1.45):n));
@@ -1878,6 +1891,7 @@ function person(look,opt={}){
  if(look.hair==='wave'){
  const tail=tail32(side,.19,-.08);for(let j=0;j<5;j++)oval(tail,hair,side*(.53+.058*Math.sin(j*2)),.09-j*.21,-.08,.174,.256,.28)}
  if(!custom&&style.fit==='sailor'){box3(body,white,side*.124,1.54,.26,.126,.37,.055).rotation.z=side*-.73;oval(body,acc,side*.081,1.39,.295,.105,.058,.041)}
+ if(!custom&&style.fit==='pup'){pupFace54((m,x,y,z,w,h,d,n)=>oval(body,m,x,y,z,w,h,d,n),tone,0,1.35,.3,.235,.36)}
  if(!custom&&style.fit==='heart'){
  oval(body,acc,side*.054,1.4,.276,.079,.124,.035).rotation.z=-side*.66;
  oval(body,white,side*.115,1.656,.194,.126,.076,.048).rotation.z=side*.32
@@ -1969,6 +1983,11 @@ function person(look,opt={}){
  oval(head,acc,.065,.588,-.033,.738,.285,.693,26).rotation.z=-.154;
  oval(head,acc,.091,.865,-.016,.063,.076,.064);oval(head,gold,.385,.606,.53,.072,.072,.047)}
  
+ if(look.hat==='pup'){
+  oval(head,acc,0,.5,-.04,.74,.38,.7,24);const puff=tone('#ffffff');
+  for(const s of [-1,1]){oval(head,puff,s*.68,.66,-.02,.25,.23,.19,16);oval(head,puff,s*.9,.42,-.02,.27,.26,.2,16);oval(head,puff,s*.86,.13,-.02,.22,.22,.17,16)}
+  for(let i=0;i<5;i++){const a=i*1.257;oval(head,gold,.07*Math.sin(a),.6+.075*Math.cos(a),.635-.035*Math.cos(a),.048,.09,.05,8).rotation.z=-a}
+  for(let i=-3;i<=3;i++)oval(head,puff,i*.17,.36+.02*Math.abs(i),.68-.045*i*i,.115,.085,.08,12)}
  if(look.hat==='santa'){
   // 뒤로 살짝 처지는 고깔, 하얀 털 테두리와 방울
   oval(head,acc,0,.55,-.03,.69,.36,.67,24);
@@ -2922,6 +2941,7 @@ const fits=[
  ['숲속 요정','curly','skirt','flower','553427','fff8e8','198674','ffda54'],
  ['별빛 밤','long','stripe','star','242660','394dcc','171b26','ffda54'],
  ['민트 초코','twin','shorts','cat','553427','94e6c5','553427','198674'],
+ ['구름 강아지','twin','pup','pup','6b3e22','ffed98','77bbef','99bfff'],
  ['꼬마 산타','long','dress','santa','553427','fff8e8','c33855','c33855'],
  ['루돌프','short','shorts','rudolph','553427','b97952','553427','ee4267']
 ];
@@ -2970,7 +2990,7 @@ function drawStyle(reset=true){
  }
  const options=part==='frame50'?SPECS50:part==='trim50'?ACC50:part==='hairC'?HAIRS:part==='hatC'?HATS:part==='bot'||part==='top'?FITS:[];
  for(const [label,v] of options){
- const b=styleButton(choices,label,()=>{draft[key]=v;if(key==='hat'&&(v==='santa'||v==='rudolph'))draft.hatC='#c33855';if(key==='fit')draft.cloth=null;drawStyle(false)});
+ const b=styleButton(choices,label,()=>{draft[key]=v;if(key==='hat'&&(v==='santa'||v==='rudolph'))draft.hatC='#c33855';if(key==='hat'&&v==='pup')draft.hatC='#99bfff';if(key==='fit')draft.cloth=null;drawStyle(false)});
  b.setAttribute('aria-pressed',draft[key]===v&&!(key==='fit'&&okPx(draft.cloth)));
  b.className='t'+(draft[key]===v&&!(key==='fit'&&okPx(draft.cloth))?' on':'')}
  if(key==='fit'&&okPx(me.cloth)){const b=styleButton(choices,'가방 속 옷',()=>{draft.cloth=me.cloth;drawStyle(false)});b.className='t'+(okPx(draft.cloth)?' on':'')}
@@ -4273,6 +4293,7 @@ const PETS=[
  {k:'rabbit',name:'토끼',price:2000,cs:['#ffffff','#e9d8c4','#a0a8bd'],d:'깡충깡충 뛰어다녀'},
  {k:'parrot',name:'앵무새',price:3000,cs:['#6fd08c','#2f7cf6','#ff5f5f'],d:'머리 위를 날아다녀'},
  {k:'cat',name:'고양이',price:4000,cs:['#4f97ee','#f2a33a','#2b2b36','#ffffff'],d:'야옹! 꼬리를 살랑살랑'},
+ {k:'cloudpup',name:'구름 강아지',price:4500,cs:['#a9d4f7','#fff0d2','#ffc9d8','#cfc0f5'],d:'뭉게구름 귀가 폭신폭신해'},
  {k:'dog',name:'강아지',price:5000,cs:['#c8894a','#ffffff','#2b1d16','#f2d27a'],d:'멍멍! 신나게 따라와'},
  {k:'fox',name:'여우',price:7000,cs:['#f27a2f','#ffffff','#c9603a'],d:'복슬복슬 큰 꼬리'},
  {k:'penguin',name:'아기 펭귄',price:10000,cs:['#24305a','#4a5a7a','#2f7cf6'],d:'뒤뚱뒤뚱 귀염둥이'}];
@@ -4319,6 +4340,16 @@ function petModel(k,c){
    o(col,0,.1,-.15,.13,.14,.2,16,tail);o(col,0,.22,-.33,.19,.19,.24,18,tail);o(wh,0,.36,-.5,.13,.14,.17,16,tail)
   }
   face(C,.155,.03,1);fuse(tail);g.userData.tail=tail}
+ if(k==='cloudpup'){sc=.88;const C=[.74,.12,.4,.35,.34],lemon=tone('#ffd95c');
+  o(col,0,.36,-.05,.27,.27,.32,20);o(wh,0,.36,.13,.17,.19,.185,22);o(col,0,C[0],C[1],C[2],C[3],C[4],24);
+  for(const x of [-.14,.14])for(const z of [-.2,.16])leg(x,z,.22,col,wh,.95);
+  for(const q of [-1,1])for(const [x,y,w] of [[.36,.93,.135],[.5,.8,.155],[.47,.62,.13],[.36,.75,.12]])o(wh,q*x,y,.05,w,w*.96,w*.72,16);
+  for(const [x,y,w] of [[0,1.09,.12],[-.12,1.06,.09],[.12,1.06,.09]])o(wh,x,y,.06,w,w*.8,w,14);
+  o(wh,0,.63,.4,.15,.1,.09,16);o(pk,0,.685,.482,.032,.023,.018,10);smile(.65,.483,.027);
+  for(let i=0;i<5;i++){const a=i*1.257;o(gold,.034*Math.sin(a),.93+.036*Math.cos(a),at(C,0,.19+.036*Math.cos(a))+.004,.022,.042,.024,8).rotation.z=-a}
+  const t=add(new THREE.TorusGeometry(.2,.055,8,22),lemon,0,.47,.05,b);t.rotation.x=Math.PI/2-.2;o(lemon,.13,.4,.27,.055,.11,.035,12).rotation.z=.25;
+  const tail=new THREE.Group();tail.position.set(0,.42,-.36);b.add(tail);o(wh,0,.03,-.05,.12,.12,.12,14,tail);o(wh,.07,.11,-.1,.09,.09,.09,12,tail);o(wh,-.07,.1,-.1,.085,.085,.085,12,tail);
+  face(C,.17,.0,.95);fuse(tail);g.userData.tail=tail;hop=true}
  if(k==='hamster'){sc=.8;const C=[.47,.08,.38,.34,.36];
   o(col,0,.36,-.04,.38,.35,.4,22);o(col,0,C[0],C[1],C[2],C[3],C[4],22);o(wh,0,.27,.2,.27,.23,.2,18);
   for(const q of [-1,1]){o(wh,q*.2,.38,.31,.17,.13,.12,16);o(deep,q*.26,.77,.03,.1,.1,.055,14);o(pk,q*.26,.77,.07,.062,.062,.035,12);o(soft,q*.12,.24,.39,.05,.045,.06,10);o(pk,q*.15,.035,.24,.075,.035,.11,10)}
@@ -8509,8 +8540,8 @@ sport45=(()=>{
 })();
 
 
-const catalog51=[["bed","포근한 침대",3,4,0,1,1],["sofa","구름 소파",4,2,0,1,7],["books","참나무 책장",3,1,0,10,0],["table","꽃 테이블",2,2,0,7,5],["chair","식탁 의자",1,1,0,6,5,3],["chair","식탁 의자",1,1,0,9,5,1],["rug","바닐라 러그",5,4,0,6,4],["pot","고무나무",1,1,0,12,8],["tulip","튤립 화병",1,1,15],["lamp","꿀빛 스탠드",1,1,25],["teddy","곰돌이 인형",1,1,35],["pine","별빛 트리",2,2,45],["fish","바다 수족관",2,1,65],["cloud","꽃잎 러그",4,3,30],["bean","딸기 빈백",2,2,35],["desk","작가의 책상",3,2,50],["couch","민트 소파",4,2,65],["drawer","살구 서랍장",2,1,45],["piano","작은 피아노",3,2,90],["sky","별밤 침대",3,4,85],["tea","다과 테이블",2,2,40],["stool","버섯 의자",1,1,20],["mat","바다 러그",3,3,25],["clock","뻐꾸기 시계",1,1,55],["canopy","공주님 침대",3,4,380],["bath","거품 욕조",3,2,250],["fire","따뜻한 벽난로",3,1,260],["tv","커다란 텔레비전",3,1,220],["kitchen","꼬마 주방",3,1,240],["fridge","민트 냉장고",2,1,180],["vanity","리본 화장대",2,1,160],["swing","라탄 그네",2,2,210],["tent","별빛 놀이 텐트",3,3,230],["bigbear","대왕 곰인형",2,2,300],["cake","생일 케이크 상",2,2,110],["horse","흔들 목마",2,1,140],["castle","인형의 집",2,1,170],["shelf","장식 선반",2,1,95],["globe","지구본",1,1,70],["easel","그림 이젤",1,1,80],["guitar","통기타",1,1,95],["record","나팔 축음기",1,1,120],["cactus","꽃 선인장",1,1,45],["monstera","몬스테라 화분",1,1,55],["moon","달님 조명",1,1,90],["rocket","장난감 로켓",1,1,100],["snowball","눈사람 스노볼",1,1,75],["starrug","별 러그",4,4,60],["bunnyrug","토끼 러그",3,3,50],["checkrug","체크 러그",5,4,80]]
-,def51=Object.fromEntries(catalog51.map(v=>[v[0],v])),rugs51=['mat','cloud','rug','starrug','bunnyrug','checkrug'];
+const catalog51=[["bed","포근한 침대",3,4,0,1,1],["sofa","구름 소파",4,2,0,1,7],["books","참나무 책장",3,1,0,10,0],["table","꽃 테이블",2,2,0,7,5],["chair","식탁 의자",1,1,0,6,5,3],["chair","식탁 의자",1,1,0,9,5,1],["rug","바닐라 러그",5,4,0,6,4],["pot","고무나무",1,1,0,12,8],["tulip","튤립 화병",1,1,15],["lamp","꿀빛 스탠드",1,1,25],["teddy","곰돌이 인형",1,1,35],["pine","별빛 트리",2,2,45],["fish","바다 수족관",2,1,65],["cloud","꽃잎 러그",4,3,30],["bean","딸기 빈백",2,2,35],["desk","작가의 책상",3,2,50],["couch","민트 소파",4,2,65],["drawer","살구 서랍장",2,1,45],["piano","작은 피아노",3,2,90],["sky","별밤 침대",3,4,85],["tea","다과 테이블",2,2,40],["stool","버섯 의자",1,1,20],["mat","바다 러그",3,3,25],["clock","뻐꾸기 시계",1,1,55],["canopy","공주님 침대",3,4,380],["bath","거품 욕조",3,2,250],["fire","따뜻한 벽난로",3,1,260],["tv","커다란 텔레비전",3,1,220],["kitchen","꼬마 주방",3,1,240],["fridge","민트 냉장고",2,1,180],["vanity","리본 화장대",2,1,160],["swing","라탄 그네",2,2,210],["tent","별빛 놀이 텐트",3,3,230],["bigbear","대왕 곰인형",2,2,300],["cake","생일 케이크 상",2,2,110],["horse","흔들 목마",2,1,140],["castle","인형의 집",2,1,170],["shelf","장식 선반",2,1,95],["globe","지구본",1,1,70],["easel","그림 이젤",1,1,80],["guitar","통기타",1,1,95],["record","나팔 축음기",1,1,120],["cactus","꽃 선인장",1,1,45],["monstera","몬스테라 화분",1,1,55],["moon","달님 조명",1,1,90],["rocket","장난감 로켓",1,1,100],["snowball","눈사람 스노볼",1,1,75],["starrug","별 러그",4,4,60],["bunnyrug","토끼 러그",3,3,50],["checkrug","체크 러그",5,4,80],["pupdoll","구름 강아지 인형",1,1,60],["pupsofa","구름 강아지 소파",3,2,190],["puppost","구름 강아지 포스터",2,1,50],["pupflag","구름 강아지 깃발",1,1,45],["puplamp","구름 강아지 무드등",1,1,85],["pupjuice","레몬 주스 기계",1,1,70],["puprug","구름 강아지 러그",4,3,65]]
+,def51=Object.fromEntries(catalog51.map(v=>[v[0],v])),rugs51=['mat','cloud','rug','starrug','bunnyrug','checkrug','puprug'];
 const walls51=['#fff1dc','#cee9de','#ffdae0','#c9e1f5','#e5dbff'],floors51=['#e0ac71','#ecd7bb','#c98662','#98b9b3','#907061'];
 const base51=()=>({rev:0,wall:0,floor:0,deals:[],items:catalog51.slice(0,8).map(([k,n,w,d,p,x,z,t=0],i)=>({id:'base'+i,k,x,z,t}))});
 const dims51=o=>{const [,n,w,d]=def51[o.k];return o.t%2?[d,w]:[w,d]};
@@ -8629,6 +8660,31 @@ function model51(k){
 
 // 5.4 • 새 가구 26가지. 크기는 catalog51 과 서버 living51.catalog 이 같아야 한다.
 const more54={
+ pupdoll({o,m}){const fur=m('#a9d4f7'),puff=m('#ffffff'),lemon=m('#ffd95c');
+  o(fur,0,.38,0,.31,.36,.27,20);o(puff,0,.36,.17,.2,.24,.13,16);for(const s of [-1,1]){o(fur,s*.2,.13,.27,.13,.12,.2,14);o(puff,s*.2,.14,.44,.085,.08,.04,12);o(fur,s*.31,.47,.1,.1,.2,.11,12).rotation.z=s*.7}
+  o(lemon,0,.66,.03,.25,.075,.23,18);o(lemon,.13,.54,.24,.06,.13,.04,12).rotation.z=.25;pupFace54(o,m,0,.98,.06,.38,1)},
+ pupsofa({o,b,m,legs}){const fur=m('#a9d4f7'),puff=m('#ffffff'),lemon=m('#ffd95c');
+  legs(1.1,.6,.3);b(fur,0,.5,0,2.7,.5,1.6);for(const s of [-1,1]){o(puff,s*.6,.8,.14,.64,.2,.7,20);o(fur,s*1.26,.78,.05,.24,.42,.8,18)}
+  for(let i=-3;i<=3;i++)o(puff,i*.38,1.24+.16*Math.cos(i*.5),-.6,.34,.42,.2,16);o(fur,0,1.05,-.6,1.3,.6,.22,22);
+  pupFace54(o,m,0,1.55,-.42,.5,.7);o(lemon,.95,1.02,.02,.28,.26,.13,16).rotation.z=-.3},
+ puppost({o,b,c,m,oak,honey}){const sky=m('#ffe9a8'),puff=m('#ffffff'),sea=m('#7cc3ee'),gold=m('#ffcf4a');
+  for(const x of [-.82,.82]){c(oak,x,1.45,-.36,.045,2.9);b(oak,x,.05,-.2,.12,.1,.56)}
+  b(oak,0,1.92,-.36,1.8,2.1,.09);b(sky,0,1.92,-.31,1.62,1.92,.04);for(const [x,y,w] of [[-.55,1.15,.24],[-.28,1.2,.28],[.05,1.14,.3],[.37,1.2,.27],[.6,1.13,.2]])o(puff,x,y,-.285,w,w*.7,.02,16);
+  pupFace54(o,m,0,1.93,-.28,.52,.2);for(const [x,y] of [[-.6,2.62],[.58,2.58],[.62,1.55],[-.63,1.6]])for(let i=0;i<5;i++){const a=i*1.257;o(gold,x+.05*Math.sin(a),y+.05*Math.cos(a),-.28,.03,.06,.015,8).rotation.z=-a}
+  for(let i=-2;i<=2;i++)o(i%2?sea:m('#ff9fb3'),i*.2,2.66-.02*i*i,-.28,.07,.07,.015,10)},
+ pupflag({o,b,c,m,oak,gold}){const sky=m('#ffd95c'),puff=m('#ffffff');
+  c(oak,-.36,1.5,0,.045,3);c(oak,-.36,.06,0,.3,.12);o(gold,-.36,3.05,0,.1,.1,.1,12);
+  for(let i=0;i<5;i++)b(sky,-.22+i*.2,2.35,.03*Math.sin(i*1.3),.21,1.05,.05);for(let i=0;i<5;i++)o(puff,-.22+i*.2,1.83,.03*Math.sin(i*1.3),.11,.1,.05,12);
+  pupFace54(o,m,.18,2.38,.07,.35,.3)},
+ puplamp({o,c,m,honey}){const warm=new THREE.MeshBasicMaterial({color:0xfff3c4}),puff=m('#ffffff');
+  c(honey,0,.09,0,.32,.18);c(honey,0,.34,0,.06,.4);for(const [x,y,z,w] of [[0,.86,-.06,.36],[-.24,.72,-.02,.22],[.24,.72,-.02,.22],[0,1.12,-.08,.2]])o(warm,x,y,z,w,w*.9,w*.7,18);pupFace54(o,m,0,.88,.16,.31,.8)},
+ pupjuice({b,o,c,m,milk}){const body=m('#8ecbd6'),lemon=m('#ffd84f'),rind=m('#fff6c8'),glass=m('#fff2a6');
+  b(body,0,.24,0,.78,.46,.7);b(milk,0,.04,0,.84,.08,.76);c(body,0,.54,0,.24,.16);c(glass,0,.98,0,.33,.76,.25);c(lemon,0,.84,0,.335,.46,.27);c(milk,0,1.4,0,.35,.08);o(lemon,0,1.52,0,.16,.12,.12,16);
+  o(milk,.0,.26,.37,.12,.12,.035,14);o(lemon,0,.26,.4,.07,.07,.02,12);for(const x of [-.25,.25])o(m('#ff9fb3'),x,.26,.36,.045,.045,.025,10);
+  for(const [a,y] of [[-.5,1.0],[.45,.82],[0,1.18]]){o(rind,.3*Math.sin(a),y,.31*Math.cos(a),.1,.1,.03,14);o(lemon,.31*Math.sin(a),y,.325*Math.cos(a),.07,.07,.025,12)}},
+ puprug({g,m}){const puff=m('#ffffff'),sky=m('#d5ecff'),flat=new THREE.Group();flat.rotation.x=-Math.PI/2;g.add(flat);const o=(...a)=>oval(flat,...a);
+  for(const [x,y,w] of [[-1.35,-.35,.6],[-.75,-.85,.6],[0,-.95,.53],[.75,-.85,.6],[1.35,-.35,.6],[1.2,.45,.62],[.55,.85,.62],[-.2,.9,.56],[-1.05,.6,.7]])o(puff,x,y,.022,w,w,.018,22);
+  o(puff,0,0,.024,1.5,1.05,.018,28);pupFace54(o,m,0,-.02,.05,1.02,.06);for(const [x,y] of [[-1.5,-.4],[1.5,-.4],[0,1.12]])o(sky,x,y,.04,.16,.16,.012,16)},
  canopy({b,o,c,star,m,milk,pink,gold,honey}){const lace=m('#ffd9e2');
   b(milk,0,.42,0,2.86,.5,3.86);b(milk,0,1.2,-1.84,2.86,1.5,.2);o(pink,0,1.95,-1.84,1.05,.42,.13,22);b(m('#fff9ee'),0,.86,.02,2.7,.46,3.6);b(pink,0,1.08,.62,2.8,.32,2.5);b(lace,0,1.2,-.5,2.8,.17,.42);
   for(const x of [-1,1]){o(milk,x*.65,1.24,-1.3,.56,.2,.36,20);for(const z of [-1,1]){c(gold,x*1.34,1.75,z*1.82,.055,3.1);o(gold,x*1.34,3.36,z*1.82,.12,.14,.12)}
@@ -8810,7 +8866,7 @@ const living51=(()=>{
  const pane=$('pane51'),nav=dialog.querySelector('nav'),tip=$('tip51');
  const name=k=>def51[k]?.[1]||'소품',cost=k=>def51[k]?.[4]||0;
   // 5.4 • 한국 날짜로 매일 FRESH54 개씩 밀려난다. 모두가 같은 물건을 본다.
- const STOCK54=15,FRESH54=5,goods54=catalog51.slice(8),kind54=k=>under51({k})?3:def51[k][2]*def51[k][3]===1||['pine','fish','cake','castle'].includes(k)?2:1;
+ const STOCK54=15,FRESH54=5,pups54=catalog51.filter(v=>/^pup/.test(v[0])),goods54=catalog51.slice(8).filter(v=>!pups54.includes(v)),kind54=k=>under51({k})?3:def51[k][2]*def51[k][3]===1||['pine','fish','cake','castle'].includes(k)?2:1;
  const ring54=goods54.map((v,i)=>[v,(i*7919+v[0].length*389)%1009]).sort((a,b)=>a[1]-b[1]).map(v=>v[0]);
  function stock54(shift=0){const d=Math.floor((Date.now()+9*3600e3)/864e5)+shift,n=ring54.length;return Array.from({length:STOCK54},(_,i)=>ring54[(d*FRESH54+STOCK54-1-i)%n])}
  const themes=['크림','민트','복숭아','하늘','라일락'],woods=['꿀빛','자작나무','체리','세이지','호두'];
@@ -8919,14 +8975,14 @@ const living51=(()=>{
   const img=el(b,'img');img.alt='';img.src=thumb(k);el(b,'strong',name(k));el(b,'small',sub);return b
  }
  function shop(){
-  say(useLocal?'이 기기에서 연습 중이야. 온라인 계정과는 따로 저장돼.':'오늘의 물건 '+STOCK54+'가지야. 밤 12시가 지나면 '+FRESH54+'가지가 새 물건으로 바뀌어!','hint51');
+  say(useLocal?'이 기기에서 연습 중이야. 온라인 계정과는 따로 저장돼.':'오늘의 물건 '+STOCK54+'가지야. 밤 12시가 지나면 '+FRESH54+'가지가 새 물건으로 바뀌어! 구름 강아지 물건은 매일 있어.','hint51');
   const r=row(pane);
-  ['전체','가구','소품','러그'].forEach((n,i)=>mark(btn(r,n,()=>{filter=i;show(0)}),filter===i));
+  ['전체','구름이','가구','소품','러그'].forEach((n,i)=>mark(btn(r,n,()=>{filter=i;show(0)}),filter===i));
   const grid=div(pane,'grid51');
-  const day=stock54(),old=new Set(stock54(-1).map(v=>v[0]));
-  if(filter&&!day.some(v=>filter===kind54(v[0])))say('오늘은 이 칸이 비었어. 내일 다시 와 봐!');
+  const day=[...pups54,...stock54()],old=new Set([...pups54,...stock54(-1)].map(v=>v[0])),fits=k=>!filter||(filter===1?/^pup/.test(k):filter-1===kind54(k));
+  if(!day.some(v=>fits(v[0])))say('오늘은 이 칸이 비었어. 내일 다시 와 봐!');
   for(const [k,n,w,d,price] of day){
-   if(filter&&filter!==kind54(k))continue;
+   if(!fits(k))continue;
    tile(grid,k,(old.has(k)?'':'새로 왔어 · ')+price+' 코인',()=>{
     reset();const card=div(pane,'card51');
     tile(card,k,w+' × '+d+'칸 · '+price+' 코인');
