@@ -698,6 +698,8 @@ body.run45 #zone45{grid-template-columns:auto auto auto;align-items:center}body.
 #sports45 #rest45{position:absolute;top:calc(116px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:20px;z-index:4;background:#ffe59f;color:#573f21;font-size:13px;padding:9px 16px}body.field45:has(#rest45:not([hidden])) #tip45{visibility:hidden}body.field45 #sports45 #rest45{top:calc(71px + env(safe-area-inset-top))}
 
 #tabs45{gap:6px}#tabs45 button{padding:13px 1px}#tabs45 b{font-size:clamp(13px,4vw,16px);white-space:nowrap}#tabs45 span{font-size:11px}#tabs45 svg{width:34px;height:34px}
+#tabs45{display:grid;grid-template-columns:1fr 1fr}#tabs45 button#paint45[aria-pressed=true]{color:#8a2c57;background:#ffe0ee;border-color:#e06a9f}@media(max-height:480px){#tabs45{grid-template-columns:repeat(4,1fr)}}
+#bar54{position:absolute;left:14px;right:14px;bottom:-5px;height:9px;display:flex;border-radius:6px;overflow:hidden;background:#fff8e4;border:2px solid #fff}#bar54 i{flex:0 0 0}
 #tabs45 button#volley45[aria-pressed=true]{color:#49376e;background:#eae3ff;border-color:#9870dd}
 body.volley46 #joy{width:clamp(82px,min(28vw,23vh),114px);height:clamp(82px,min(28vw,23vh),114px)}
 @media (max-height:480px){body.volley46 #bar{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
@@ -7391,7 +7393,7 @@ play38=(()=>{
 
 // 4.5 School sports. The host runs the clock and physics. Only inputs flow back.
 sport45=(()=>{
- const names={race:'트랙 달리기',ball:'피구',volley:'번개 배구'},blue='#206ee7',pink='#db4352',lap=40+22*Math.PI,beat=950;
+ const names={race:'트랙 달리기',ball:'피구',volley:'번개 배구',paint:'땅 색칠하기'},blue='#206ee7',pink='#db4352',lap=40+22*Math.PI,beat=950;
  // 5.3 • 허들과 별은 한 바퀴의 정해진 자리에 있어서 모든 레인이 같은 조건으로 달린다.
  const track53=[[22,'bar'],[35,'star'],[47,'bar'],[60,'star'],[72,'bar'],[85,'star'],[97,'bar']];
  const course53=[0,1].flatMap(k=>track53.map(([d,kind])=>({d:d+k*(40+22*Math.PI),kind}))),AIR53=700,FULL53=4;
@@ -7403,6 +7405,7 @@ sport45=(()=>{
  const modal=make('dialog','ath45'),invite=make('button','ask45'),hud=make('section','sports45');
  modal.setAttribute('aria-label','코코초 운동장');invite.hidden=hud.hidden=true;
  const paths={volley:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M13 2 7 13h5l-1 8 7-11h-5l2-6',race:'M4 7h6M2 11h5M3 15h3M8 20l4-6 4 1 2 6M12 14l2-6-4 1-2 3M14 8l4 4 4-2M19 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0',ball:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M5 5q10 0 14 14M7 20q9-6 9-17M2 12q5 0 9 5',cup:'M6 3h12v5c0 10-12 10-12 0zM6 5H2q0 7 6 7M18 5h4q0 7-6 7M12 16v5M7 21h10'};
+ paths.paint='M4 4h13v6H4zM17 6h3v7h-9v3M9 16h4v6H9z';
  const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
  hud.innerHTML='<div id="head45"><b></b><strong></strong><button>나가기</button><div id="meter45"></div></div><div id="tip45"></div><div id="count45"></div><div id="zone45"><div id="beat45"><i></i><em></em></div><button id="go45"></button></div>';
  const restButton=make('button','rest45',hud);restButton.hidden=true;restButton.onclick=()=>leave();
@@ -7412,7 +7415,7 @@ sport45=(()=>{
  let visual=null,notice='',noticeUntil=0,localTime=0,issued=0,catchFX=0;
  const history=new Set(),axes=new Map(),inputs=new Map(),pose=new Map();
  const host=()=>room?.host===me.id,race=()=>room?.mode==='race',active=()=>!!room?.live,joined=()=>!!room||!!pending;
- const member=id=>room?.players.find(p=>p.id===id),mine=()=>member(me.id),elapsed=()=>clock()-baseTime,slot=()=>volley46()?2:race()?3:8;
+ const member=id=>room?.players.find(p=>p.id===id),mine=()=>member(me.id),elapsed=()=>clock()-baseTime,slot=()=>volley46()?2:race()?3:paint54()?4:8;
  const sign=p=>p.i%2?1:-1,team=p=>sign(p)<0?'파랑':'빨강',person45=(id,name,i,bot=false)=>({id,name:clean(name,10)||'친구',i,bot,score:0});
  const say45=(text,d=800)=>{notice=text;noticeUntil=clock()+d};
  const text=(el,s)=>{if(el.textContent!==s)el.textContent=s};
@@ -7437,11 +7440,11 @@ sport45=(()=>{
   if(room)return lobby();
   show('운동장 게임',titleZone(zone)+'  /  코코초등학교');
   const tabs=make('div','tabs45',modal);
-  for(const k of ['race','ball','volley']){
-   const b=make('button',k+'45',tabs);b.innerHTML=icon(k)+'<b>'+names[k]+'</b><span>'+(k==='race'?'2~3명 · 두 바퀴':k==='volley'?'1대1 · 5점':'2~8명 · 75초')+'</span>';
+  for(const k of ['race','ball','volley','paint']){
+   const b=make('button',k+'45',tabs);b.innerHTML=icon(k)+'<b>'+names[k]+'</b><span>'+(k==='race'?'2~3명 · 두 바퀴':k==='volley'?'1대1 · 5점':k==='paint'?'2~4명 · 60초':'2~8명 · 75초')+'</span>';
    b.setAttribute('aria-pressed',k===choice);b.onclick=()=>{choice=k;open()}
   }
-  line(choice==='volley'?'조이스틱을 놓지 않고 좌우로 움직여 봐. 위로 밀면 네트 쪽, 아래로 당기면 뒤로 가. 공이 오면 스파이크! 세 번 받으면 번개 슛이 충전돼.':choice==='race'?'흰 점이 초록 칸에 올 때 달려!를 누르면 빨라져. 허들은 점프로 넘고, 점프해서 별을 잡아 봐. 번개가 다 차면 한 번에 쌩 달릴 수 있어!':'조이스틱으로 피하고, 공이 닿기 직전에 받기! 공을 가지면 던지기를 눌러. 두 번 맞으면 아웃이야.');
+  line(choice==='paint'?'걸어간 칸이 내 색으로 바뀌어. 친구가 칠한 칸도 다시 밟으면 내 땅! 물감 통을 먹으면 둘레가 한꺼번에 칠해져. 60초 뒤에 땅이 제일 넓은 사람이 이겨!':choice==='volley'?'조이스틱을 놓지 않고 좌우로 움직여 봐. 위로 밀면 네트 쪽, 아래로 당기면 뒤로 가. 공이 오면 스파이크! 세 번 받으면 번개 슛이 충전돼.':choice==='race'?'흰 점이 초록 칸에 올 때 달려!를 누르면 빨라져. 허들은 점프로 넘고, 점프해서 별을 잡아 봐. 번개가 다 차면 한 번에 쌩 달릴 수 있어!':'조이스틱으로 피하고, 공이 닿기 직전에 받기! 공을 가지면 던지기를 눌러. 두 번 맞으면 아웃이야.');
   if(offer&&offTime>clock())btn('accept45',offer.hostName+'의 '+names[offer.mode]+' 참가',join,'prime45');
   if(!offer)btn('create45',online?'친구 대결 열기':'친구 대결 · 연결 대기 중',()=>create(false),'prime45').disabled=!online;
   btn('solo45','혼자 연습하기',()=>create(true));
@@ -7454,16 +7457,16 @@ sport45=(()=>{
  head.querySelector('button').onclick=()=>leave();
  function lobby(){
   show(names[room.mode],titleZone(zone)+'  /  참가 '+room.players.length+'명 · 최대 '+slot()+'명');
-  line(volley46()?'5점을 먼저 따면 승리! 90초가 지나면 점수가 높은 쪽이 이겨. 동점이면 다음 득점으로 결정해.':race()?'세 레인의 거리와 허들 자리는 똑같아. 허들을 넘고 별을 모아 번개로 역전해 봐!':'파랑과 빨강으로 번갈아 배정해. 홀수일 땐 연습 친구 한 명이 도와줘.');
-  rows(room.players,p=>race()?(p.i+1)+'레인':team(p)+'팀');
+  line(paint54()?'네 명까지 할 수 있어. 색은 들어온 순서대로 정해져. 60초 뒤에 땅이 제일 넓은 사람이 이겨!':volley46()?'5점을 먼저 따면 승리! 90초가 지나면 점수가 높은 쪽이 이겨. 동점이면 다음 득점으로 결정해.':race()?'세 레인의 거리와 허들 자리는 똑같아. 허들을 넘고 별을 모아 번개로 역전해 봐!':'파랑과 빨강으로 번갈아 배정해. 홀수일 땐 연습 친구 한 명이 도와줘.');
+  rows(room.players,p=>paint54()?COLOR54[p.i][1]:race()?(p.i+1)+'레인':team(p)+'팀');
   if(host())btn('start45',room.players.length>1?'대결 시작':'친구를 기다리는 중',start,'prime45').disabled=room.players.length<2;
   else line('방장이 시작하면 운동장으로 함께 이동해.');
   btn('exit45',host()?'방 닫기':'참가 취소',leave,'plain45')
  }
- function rows(players,value){
+ function rows(players,value,mode=room?.mode){
   const list=make('div','rank45',modal);
   for(const p of players){
-   const row=make('div','',list);row.style.setProperty('--club',race()?['#3089ef','#ed6356','#e4a32a'][p.i]:sign(p)<0?blue:pink);
+   const row=make('div','',list);row.style.setProperty('--club',mode==='paint'?COLOR54[p.i][2]:mode==='race'?['#3089ef','#ed6356','#e4a32a'][p.i]:sign(p)<0?blue:pink);
    make('b','',row,p.name+(p.id===me.id?' (나)':p.bot?' (연습)':''));make('span','',row,value(p))
   }
  }
@@ -7485,7 +7488,7 @@ sport45=(()=>{
   if(joined()||!own()||!solo&&!online)return;
   room={key:me.id+'-'+rid(10),host:me.id,mode:choice,solo,players:[person45(me.id,me.name,0)],live:false,t:0};
   offer=null;axes.clear();inputs.clear();
-  if(solo){const bots=race()?['유리','보리']:['보리'];bots.forEach((n,i)=>room.players.push(person45('bot45'+i,n,i+1,true)));start()}
+  if(solo){const bots=race()||paint54()?['유리','보리']:['보리'];bots.forEach((n,i)=>room.players.push(person45('bot45'+i,n,i+1,true)));start()}
   else{lobby();publish()}
  }
  function join(){
@@ -7495,7 +7498,7 @@ sport45=(()=>{
  }
  function start(){
   if(!host()||active()||room.players.length<2)return;
-  if(!race()&&room.players.length%2)room.players.push(person45('bot45fill','도담',room.players.length,true));
+  if(!race()&&!paint54()&&room.players.length%2)room.players.push(person45('bot45fill','도담',room.players.length,true));
   room.live=true;room.t=-3000;room.ev=0;
   const half=room.players.length/2;
   for(const p of room.players){
@@ -7505,13 +7508,14 @@ sport45=(()=>{
    room.longest=0;
    for(const p of room.players)Object.assign(p,{charge:0,returns:0,spikes:0,think:0,error:0,goal:6.15,brave:false});
    serve46(room.solo?1:Math.floor(Math.random()*2),0)
-  }else if(!race())give(room.players[Math.floor(Math.random()*room.players.length)],0);
+  }else if(paint54())begin54();else if(!race())give(room.players[Math.floor(Math.random()*room.players.length)],0);
   baseTime=clock()+3000;enter();publish()
  }
  function enter(){
   modal.close();offer=null;invite.hidden=true;hud.hidden=false;
   document.body.classList.add('field45');document.body.classList.toggle('run45',race());
   resetStick47();seen47=0;pressed46=0;document.body.classList.toggle('volley46',volley46());
+  $('zone45').hidden=bar54.hidden=false;if(paint54())$('zone45').hidden=true;else bar54.hidden=true;
   dial.hidden=!race();meter.hidden=!race();jump53.hidden=turbo53.hidden=!race();hop53=-1e6;seenTrip53=seenGood53=0;lastTap=-1;lastAxis='';lastInput=lastEvent=catchFX=noticeUntil=0;lastTone='';localTime=room.t;issued=0;
   dest=null;photo=false;pose.clear();const m=own();m.sit=false;m.vy=m.y=m.buffer=0;
   initVisual();if(race())gfx38.resize38();
@@ -7538,10 +7542,10 @@ sport45=(()=>{
   }
   const p=member(id);p.out=true;p.hp=0;axes.delete(id);
   if(room.players.filter(v=>!v.bot&&!v.out).length<2){msg('close');clear();toast('친구가 나가서 경기를 마쳤어.');return}
-  if(!race()&&room.ball.hold===id)give(nextPlayer(p),room.t)
+  if(!race()&&!paint54()&&room.ball.hold===id)give(nextPlayer(p),room.t)
  }
  function validState(s,m){
-  return s&&s.key===m.key&&s.host===m.host&&s.solo===false&&['race','ball','volley'].includes(s.mode)&&Array.isArray(s.players)&&s.players.length>=1&&s.players.length<=(s.mode==='race'?3:s.mode==='volley'?2:8)&&s.players[0]?.id===s.host&&new Set(s.players.map(p=>p?.id)).size===s.players.length&&s.players.every((p,i)=>p&&p.i===i&&typeof p.id==='string'&&typeof p.name==='string'&&(!s.live||[p.x,p.z,p.hp,p.d,p.done,p.cool,p.guard,p.score].every(Number.isFinite)))&&Number.isFinite(s.t)&&(s.mode==='volley'?valid46(s):!s.live||s.mode==='race'||s.ball&&(s.ball.hold?s.players.some(p=>p.id===s.ball.hold):[s.ball.x,s.ball.z,s.ball.vx,s.ball.vz].every(Number.isFinite)))
+  return s&&s.key===m.key&&s.host===m.host&&s.solo===false&&['race','ball','volley','paint'].includes(s.mode)&&Array.isArray(s.players)&&s.players.length>=1&&s.players.length<=(s.mode==='race'?3:s.mode==='volley'?2:s.mode==='paint'?4:8)&&s.players[0]?.id===s.host&&new Set(s.players.map(p=>p?.id)).size===s.players.length&&s.players.every((p,i)=>p&&p.i===i&&typeof p.id==='string'&&typeof p.name==='string'&&(!s.live||[p.x,p.z,p.hp,p.d,p.done,p.cool,p.guard,p.score].every(Number.isFinite)))&&Number.isFinite(s.t)&&(s.mode==='volley'?valid46(s):s.mode==='paint'?valid54(s):!s.live||s.mode==='race'||s.ball&&(s.ball.hold?s.players.some(p=>p.id===s.ball.hold):[s.ball.x,s.ball.z,s.ball.vx,s.ball.vz].every(Number.isFinite)))
  }
  function receive(m){
   if(!me.name||!own()||!m||m.v!==45||m.zone!==zone||m.from===me.id||typeof m.key!=='string'||!Number.isSafeInteger(m.n)||history.has(m.key)||room?.solo)return;
@@ -7608,7 +7612,7 @@ sport45=(()=>{
   if(m.type==='axis'&&!race()&&Number.isFinite(m.x)&&Number.isFinite(m.z)){
    const k=Math.max(1,Math.hypot(m.x,m.z));axes.set(p.id,{x:m.x/k,z:m.z/k,at:t});p.ax49=m.x/k;p.az49=m.z/k;return
   }
-  if(m.type!=='act'||t<0||!Number.isFinite(m.at))return;
+  if(paint54()||m.type!=='act'||t<0||!Number.isFinite(m.at))return;
   if(race()){
    const at=limit(m.at,Math.max(0,t-340),t+70);
    if(m.k53==='hop'){if(at>=(p.hop??-1e6)+AIR53+90)p.hop=at;return}
@@ -7637,7 +7641,7 @@ sport45=(()=>{
  for(const [b,k] of [[jump53,'hop'],[turbo53,'turbo']]){b.onpointerdown=e=>{e.preventDefault();trick53(k)};b.onclick=e=>{if(e.detail===0)trick53(k)}}
  addEventListener('keydown',e=>{if(!active()||!race()||e.repeat)return;const k={ArrowUp:'hop',KeyW:'hop',ShiftLeft:'turbo',ShiftRight:'turbo',KeyE:'turbo'}[e.code];if(k){e.preventDefault();trick53(k)}},true);
  function act(){
-  if(volley46()||!active()||room.final50||localTime<0||!mine().hp||mine().done||$('break37').open)return;
+  if(volley46()||paint54()||!active()||room.final50||localTime<0||!mine().hp||mine().done||$('break37').open)return;
   const t=Math.max(0,Math.min(room.t+280,elapsed()));
   if(race()){
    const k=Math.floor(t/beat);if(lastTap===k)return;lastTap=k;
@@ -7729,7 +7733,7 @@ sport45=(()=>{
    if(room.t>=room.final50)finish();
    return
   }
-  const end=race()?56000:75000;
+  const end=race()?56000:paint54()?TIME54:75000;
   while(room.t<Math.min(t,end)){
    const step=Math.min(1000/60,Math.min(t,end)-room.t);room.t+=step;
    if(race()){
@@ -7743,7 +7747,8 @@ sport45=(()=>{
      if(p.d>=lap*2){p.done=room.t-(p.d-2*lap)*1000/speed;p.d=lap*2}
     }
     if(room.players.every(p=>p.done||p.out))return finish()
-   }else{
+   }else if(paint54())step54(room.t,step*.001);
+   else{
     dodge(room.t,step*.001);
     if(scores().includes(0)){
      if(!room.players.some(q=>!q.out&&q.hit>0&&room.t-q.hit<20))return finish();
@@ -7753,15 +7758,20 @@ sport45=(()=>{
     }
    }
   }
-  if(room.t>=end)finish()
+  if(room.t>=end){if(paint54()){room.pot=null;room.final50=room.t+1500;event45('그만! 땅을 세어 보자')}else finish()}
  }
- function sorted(){return room.players.filter(p=>!p.out).sort((a,b)=>race()?((a.done||1e8)-(b.done||1e8)||b.d-a.d):b.score-a.score)}
+ function sorted(){return room.players.filter(p=>!p.out).sort((a,b)=>race()?((a.done||1e8)-(b.done||1e8)||b.d-a.d):paint54()?land54(b.i)-land54(a.i):b.score-a.score)}
  function finish(){
   const p=mine(),list=sorted(),solo=room.solo;
   if(host())publish('end');
   let title,sub,win=false,record='';
   const mode46=room.mode;
-  if(volley46()){
+  const lands=paint54()?room.players.map(q=>land54(q.i)):null;
+  if(lands){
+   const best=lands[list[0].i],top=list.filter(q=>lands[q.i]===best);win=lands[p.i]===best;
+   title=top.length>1?win?'공동 1등!':'공동 우승이야!':win?'내가 1등!':list[0].name+' 승리!';
+   sub='내 땅 '+lands[p.i]+'칸  ·  '+(1+list.filter(q=>lands[q.i]>lands[p.i]).length)+'등'
+  }else if(volley46()){
    const [a,c]=room.players;win=p.score>room.players[1-p.i].score;
    title=a.score===c.score?'무승부':(a.score>c.score?'파랑':'빨강')+' 승리!';
    sub='파랑 '+a.score+'  :  '+c.score+' 빨강  ·  최장 랠리 '+room.longest+'회'
@@ -7778,7 +7788,7 @@ sport45=(()=>{
   }
   const wasRace=race();clear();haptic47(win?'win':'jump');ping(win?988:554,.4);
   show(title,(solo?'연습':'친구 대결')+'  /  '+names[mode46]);
-  line(sub);rows(list,q=>mode46==='volley'?q.score+'점 · 스파이크 '+q.spikes+'회':wasRace?(q.done/1000).toFixed(2)+'초':team(q)+' · 명중과 받기 '+q.score+'회');
+  line(sub);rows(list,q=>lands?lands[q.i]+'칸':mode46==='volley'?q.score+'점 · 스파이크 '+q.spikes+'회':wasRace?(q.done/1000).toFixed(2)+'초':team(q)+' · 명중과 받기 '+q.score+'회',mode46);
   const info=line(record||(solo?'연습 경기에는 코인이 없어.':'경기 끝!'));info.id='results45';
   if(!solo){const n=win?13:3;info.textContent='코인 확인 중…';
    api('ct_earn',{p_n:n}).then(r=>{if(r)setMy(r);info.textContent=(win?'참가 3 + 승리 10':'참가 3')+'코인 받았어!'+(record?' · '+record:'')}).catch(()=>{info.textContent='코인을 받지 못했어. 잠시 후 잔액을 확인해 줘.'})
@@ -7815,7 +7825,7 @@ sport45=(()=>{
   const ring=(parent,r,c)=>{const a=add(new THREE.RingGeometry(r-.13,r,40),basic(c),0,.093,0,parent,false);a.rotation.x=-Math.PI/2;return a};
   const mat=M(0xfdf7d8),dark=M(0x183754),gold=M(0xffb823);
   const g=new THREE.Group();root.add(g);
-  if(volley46())court46(root,g,basic,ring);else if(race()){
+  if(volley46())court46(root,g,basic,ring);else if(paint54())court54(root,g);else if(race()){
    for(let i=0;i<3;i++)for(let j=0;j<12;j++)box3(g,(i+j)%2?dark:mat,(i-1)*.27,.058,9.26+(j+.5)*.295,.27,.018,.295);
    fuse(g);const arch=visual.arch=new THREE.Group();root.add(arch);{const g=arch;
    for(const z of [8.97,13.03]){
@@ -7867,17 +7877,17 @@ sport45=(()=>{
   }
   fuse(g);
   for(const p of room.players){
-   const color=race()?[0x36baff,0xff6053,0xffbe27][p.i]:sign(p)<0?0x289eff:0xff4c57;
+   const color=paint54()?p.id===me.id?0xffffff:COLOR54[p.i][3]:race()?[0x36baff,0xff6053,0xffbe27][p.i]:sign(p)<0?0x289eff:0xff4c57;
    if(race()){
     const dot=make('i','',meter);dot.style.background='#'+color.toString(16).padStart(6,'0');dot.className=p.id===me.id?'dot45':'';
     visual.progress.push(dot)
    }
    const halo=ring(root,p.id===me.id?1.01:.86,color);
    const shield=add(new THREE.SphereGeometry(1.37,16,10),basic(0x74ffff,{transparent:true,opacity:.36,wireframe:true}),0,1,0,root,false);
-   const tag=make('span','',hud);tag.className='tag45'+(p.id===me.id?' my45':'');tag.style.setProperty('--club',race()?['#2162bb','#bc4137','#a86104'][p.i]:sign(p)<0?'#125abe':'#bd3446');
+   const tag=make('span','',hud);tag.className='tag45'+(p.id===me.id?' my45':'');tag.style.setProperty('--club',paint54()?COLOR54[p.i][2]:race()?['#2162bb','#bc4137','#a86104'][p.i]:sign(p)<0?'#125abe':'#bd3446');
    let actor49;
    if(p.bot||!race()){
-    const look=p.bot?{...myLook(),glasses50:'none',access50:'none',back54:'none',hair:p.i===1?'short':'twin',hairC:p.i===1?'#77422c':'#30223a',hat:'none',fit:'stripe',top:sign(p)<0?'#2785d9':'#f26355',bot:'#374c75',cloth:undefined}:(people.get(p.id)?.look||myLook());
+    const look=p.bot?{...myLook(),glasses50:'none',access50:'none',back54:'none',hair:p.i===1?'short':'twin',hairC:p.i===1?'#77422c':'#30223a',hat:'none',fit:'stripe',top:paint54()?COLOR54[p.i][2]:sign(p)<0?'#2785d9':'#f26355',bot:'#374c75',cloth:undefined}:(people.get(p.id)?.look||myLook());
     const avatar=person(look,{court49:!race()});root.add(avatar);
     if(!race())contact(halo,0,0,.006,1.88,1.32,.54).rotation.x=0;
     actor49={id:p.id,look,g:avatar,y:0,vy:0,ry:0,sit:false,wave:0,ph:0}
@@ -7886,7 +7896,7 @@ sport45=(()=>{
   }
  }
  function disposeVisual(){
-  if(!visual)return;meter.replaceChildren();
+  if(!visual)return;meter.replaceChildren();if(visual.tile54){visual.tile54.geometry.dispose();visual.tile54.material.dispose();visual.tile54.dispose()}
   for(const m of visual.marks.values())m.tag.remove();
   for(const p of roomPlayers45()){const tag=p.g.getObjectByName('label38');if(tag)tag.visible=true;if(p.g.userData.shade)p.g.userData.shade.visible=true;p.g.visible=!p.far;p.g.position.y=groundY38(p.x,p.z)+p.y}
   if(visual.scene49){
@@ -8010,12 +8020,12 @@ sport45=(()=>{
   return true
  }
  function move49(q,dt){
-  const volley=volley46(),local=q.id===me.id,lag=limit((localTime-room.t)*.001,0,lead53(150)*.001);
+  const volley=volley46(),paint=paint54(),local=q.id===me.id,lag=limit((localTime-room.t)*.001,0,lead53(150)*.001);
   const o=pose.get(q.id)||{x:q.x,z:q.z,vel:0};
   const side=sign(q),visibleTime=localTime>=0&&(!volley||localTime>=room.ball.launch-420);
   const stop=!visibleTime||!!room.final50||!q.hp||q.out;
-  const boundX=x=>side*limit(x*side,volley?.94:1.95,volley?9.72:10.85);
-  const boundZ=z=>volley?0:limit(z,-5.95,5.95);
+  const boundX=x=>paint?limit(x,-EDGE54[0],EDGE54[0]):side*limit(x*side,volley?.94:1.95,volley?9.72:10.85);
+  const boundZ=z=>volley?0:paint?limit(z,-EDGE54[1],EDGE54[1]):limit(z,-5.95,5.95);
   const vx=volley?q.vx:(q.ax49||0)*6.1,vz=volley?0:(q.az49||0)*6.1;
   const ox=o.x,oz=o.z;
   if(host()||stop||Math.abs(q.x-o.x)>3.75){
@@ -8035,7 +8045,7 @@ sport45=(()=>{
    if(f.at!==room.t){f.at=room.t;f.ex=o.x+f.vx*dt-gx;f.ez=o.z+f.vz*dt-gz}
    const k=Math.exp(-dt*7);f.ex*=k;f.ez*=k;f.vx=vx;f.vz=vz;o.x=boundX(gx+f.ex);o.z=boundZ(gz+f.ez)
   }
-  o.angle=-side*(volley?1.32:Math.PI*.5);o.speed=Math.min(6.5,Math.hypot(o.x-ox,o.z-oz)/Math.max(.001,dt));
+  if(paint){const mx=o.x-ox,mz=o.z-oz;o.angle??=-side*Math.PI*.5;if(Math.hypot(mx,mz)>dt*1.2)o.angle=angLerp(o.angle,Math.atan2(mx,mz),1-Math.exp(-dt*13))}else o.angle=-side*(volley?1.32:Math.PI*.5);o.speed=Math.min(6.5,Math.hypot(o.x-ox,o.z-oz)/Math.max(.001,dt));
   pose.set(q.id,o)
  }
 
@@ -8117,10 +8127,10 @@ sport45=(()=>{
    cam.lookAt(p.x+2.6*x,1.28,p.z+2.6*z)
   }else if(portrait()){
    const d=Math.max(37,18.8/cam.aspect);
-   cam.position.set(sign(mine())*d*.51,d*.86,mid);cam.lookAt(sign(mine())*1.15,.3,mid)
+   cam.position.set(sign(mine())*d*.51,d*.86,mid);cam.lookAt(sign(mine())*(paint54()?.1:1.15),.3,mid)
   }else{
    const d=Math.max(26,35/cam.aspect);
-   cam.position.set(0,d*.83,mid+d*.56);cam.lookAt(0,.5,mid)
+   cam.position.set(0,d*.83,mid+d*.56);cam.lookAt(0,.5,mid-(paint54()?1.7:0))
   }
   cam.updateMatrixWorld()
  }
@@ -8232,6 +8242,7 @@ sport45=(()=>{
 
  function draw(dt){
   if(volley46())return draw46(dt);
+  if(paint54())return draw54(dt);
   const mid=center(),b=room.ball,s=localTime,labels=[];
   if(race())for(const o of visual.stars53){const q=room.players.find(v=>v.i===o.userData.i&&!v.out),past=q?((q.d-o.userData.d)%lap+lap)%lap:99;o.visible=past>9||q.last53!=='star'||q.pend;o.rotation.y=o.userData.a+s*.003;o.position.y=4.35+.12*Math.sin(s*.004+o.userData.d)}
   for(const q of room.players){
@@ -8294,6 +8305,7 @@ sport45=(()=>{
   if(lastTone!==wait&&t<500){ping(before?440:880,.18);lastTone=wait}
   if(room.ev!==lastEvent){lastEvent=room.ev;say45(room.note,800);if(!room.burst49||room.t-room.burst49.t>270)ping(room.note.includes('슛')?360:730)}
   if(volley46())return hud46(t,p,b);
+  if(paint54())return hud54(t,p);
   let hint='';
   if(race()){
    for(const q of room.players){const dot=visual.progress[q.i];dot.hidden=!!q.out;dot.style.left=100*q.d/(2*lap)+'%'}
@@ -8317,6 +8329,109 @@ sport45=(()=>{
    hint=room.final50?'마지막 아웃!':team(p)+'팀 · '+(!p.hp?'아웃! 친구를 응원해 줘':before?'생명 2개 · 노란 원은 공이 향할 곳이야':ownBall?'던져 봐! '+Math.ceil((5000-held)*.001)+'초 후 자동으로 던져':b.target===me.id?'공이 온다! 받거나 피해!':'움직여서 피하거나 공이 닿기 전에 받기!')
   }
   text(tip,clock()<noticeUntil&&!before&&(!b||b.target!==p.id)?notice:hint)
+ }
+ // 5.4 • 땅 색칠하기. 칸 180개를 글자 하나씩으로 적은 room.g 를 방장이 정하고, 신호마다 통째로 보낸다. 신호가 빠져도 다음 신호로 저절로 맞는다.
+ const paint54=()=>room?.mode==='paint',TIME54=60000,GRID54=[18,10,1.2],EDGE54=[10.7,5.9];
+ const COLOR54=[[0x1f7fe0,'파랑','#1c64b8',0x12458a],[0xe63c48,'빨강','#bf3540',0x8c1f2c],[0xf5ae00,'노랑','#8f6100',0x8a5a00],[0x22a05a,'초록','#1f7a48',0x155c34]];
+ const land54=(i,g=room.g)=>{let n=0;for(const c of g||'')if(c===String(i))n++;return n};
+ const cell54=(x,z)=>{const [w,h,s]=GRID54;return limit(Math.floor((z+h*s/2)/s),0,h-1)*w+limit(Math.floor((x+w*s/2)/s),0,w-1)};
+ const spot54=k=>{const [w,h,s]=GRID54;return{x:(k%w+.5)*s-w*s/2,z:(Math.floor(k/w)+.5)*s-h*s/2}};
+ const valid54=s=>!s.live||typeof s.g==='string'&&/^[.0-3]{180}$/.test(s.g)&&(s.pot==null||Number.isInteger(s.pot)&&s.pot>=0&&s.pot<180);
+ function begin54(){
+  room.g='.'.repeat(180);room.pot=null;room.potAt=5000;
+  for(const p of room.players){p.x=p.i%2?9:-9;p.z=p.i===0||p.i===3?-4.2:4.2;p.goal=null}
+ }
+ function brush54(p,list){
+  const c=String(p.i);let g=room.g;
+  for(const k of list)if(g[k]!==c)g=g.slice(0,k)+c+g.slice(k+1);
+  room.g=g
+ }
+ function splash54(p,k){
+  const [w,h]=GRID54,cx=k%w,cz=Math.floor(k/w),list=[];
+  for(let a=-2;a<3;a++)for(let b=-2;b<3;b++){const x=cx+a,z=cz+b;if(Math.abs(a*b)<4&&x>=0&&x<w&&z>=0&&z<h)list.push(z*w+x)}
+  brush54(p,list)
+ }
+ function step54(t,dt){
+  for(const p of alive()){
+   let x=0,z=0;const a=axes.get(p.id);
+   if(p.bot){
+    if(p.goal==null||cell54(p.x,p.z)===p.goal||t>p.until54){
+     // 가까운 남의 칸 하나를 골라 걸어간다. 물감 통이 가까우면 가끔 그쪽으로 간다.
+     let best=null,score=1e9;
+     for(let j=0;j<14;j++){const k=Math.floor(Math.random()*180),q=spot54(k),v=Math.hypot(q.x-p.x,q.z-p.z)+(room.g[k]===String(p.i)?9:0);if(v<score){score=v;best=k}}
+     if(room.pot!=null&&Math.random()<.35)best=room.pot;
+     p.goal=best;p.until54=t+2600
+    }
+    const q=spot54(p.goal),d=Math.hypot(q.x-p.x,q.z-p.z)||1;x=(q.x-p.x)/d*.64;z=(q.z-p.z)/d*.64
+   }else if(a&&t-a.at<hold53(480)){x=a.x;z=a.z}
+   p.ax49=x;p.az49=z;
+   p.x=limit(p.x+dt*x*6.1,-EDGE54[0],EDGE54[0]);p.z=limit(p.z+dt*z*6.1,-EDGE54[1],EDGE54[1]);
+   const k=cell54(p.x,p.z);if(room.g[k]!==String(p.i))brush54(p,[k]);
+   if(room.pot!=null){const q=spot54(room.pot);if(Math.hypot(q.x-p.x,q.z-p.z)<1.05){
+    splash54(p,room.pot);room.pot=null;room.potAt=t+5000;p.score++;
+    room.burst49={seq:(room.burst49?.seq||0)+1,t,x:q.x,z:q.z,y:1.2,kind:'bolt',id:p.id};
+    if(!p.bot){p.touch47={n:(p.touch47?.n||0)+1,t,kind:'grab'};if(p.id===me.id)feedback47()}
+    event45(p.name+' · 물감 통 펑!')
+   }}
+  }
+  if(room.pot==null&&t>=room.potAt&&t<TIME54-4000){
+   // 누구에게도 너무 가깝지 않은 자리에 놓는다.
+   let best=0,far=-1;for(let j=0;j<8;j++){const k=Math.floor(Math.random()*180),q=spot54(k),d=Math.min(...alive().map(p=>Math.hypot(p.x-q.x,p.z-q.z)));if(d>far){far=d;best=k}}
+   room.pot=best;event45('물감 통이 나타났어!')
+  }
+ }
+ function court54(root,g){
+  const [w,h,s]=GRID54,rim=M(0xfff8e4),base=M(0x7c6a58);
+  box3(root,base,0,.03,0,w*s+.5,.05,h*s+.5);
+  for(const e of [-1,1]){box3(g,rim,0,.12,e*(h*s/2+.2),w*s+.7,.2,.22);box3(g,rim,e*(w*s/2+.2),.12,0,.22,.2,h*s+.3)}
+  const tile=visual.tile54=new THREE.InstancedMesh(new THREE.BoxGeometry(s*.95,.1,s*.95),new THREE.MeshLambertMaterial({color:0xadadad}),w*h);
+  tile.frustumCulled=false;root.add(tile);visual.look54='';visual.pop54=new Float32Array(w*h).fill(-1e6);visual.own54=new Map();
+  const pot=visual.pot54=new THREE.Group();root.add(pot);
+  add(new THREE.CylinderGeometry(.5,.42,.82,16),M(0xf7f7ff),0,.41,0,pot,false);
+  for(const [i,c] of COLOR54.entries()){const a=i*Math.PI/2+.4;oval(pot,M(c[0]),.23*Math.sin(a),.84,.23*Math.cos(a),.27,.1,.27,8)}
+  const hoop=add(new THREE.TorusGeometry(.47,.035,6,20,Math.PI),M(0x4b5d7a),0,.8,0,pot,false);hoop.rotation.y=.6;
+  pot.visible=false
+ }
+ const tint54=new THREE.Color(),place54=new THREE.Matrix4();
+ function tiles54(){
+  const now=clock(),tile=visual.tile54,own=visual.own54,self=pose.get(me.id);let g=room.g;if(!g)return;
+  // 참가한 친구 화면에서도 내가 밟은 칸은 바로 칠해 보이고, 방장이 정한 결과가 오면 그걸 따른다.
+  if(!host()&&self&&localTime>0&&!room.final50){const k=cell54(self.x,self.z);if(g[k]!==String(mine().i))own.has(k)||own.set(k,now)}
+  for(const [k,at] of own){if(g[k]===String(mine().i)||now-at>lead53(420)+300)own.delete(k);else g=g.slice(0,k)+mine().i+g.slice(k+1)}
+  const old=visual.look54,fresh=!old;let paint=false,moved=false;
+  for(let k=0;k<180;k++){
+   if(g[k]!==old[k]){
+    tint54.setHex(g[k]==='.'?(k+Math.floor(k/18))%2?0xf3ead8:0xfff9ec:COLOR54[g[k]][0]);tile.setColorAt(k,tint54);paint=true;if(!fresh)visual.pop54[k]=now
+   }
+   const u=(now-visual.pop54[k])/260;
+   if(fresh||u<1.3){const q=spot54(k);place54.makeTranslation(q.x,.1+(u>0&&u<1?.3*Math.sin(u*Math.PI):0),q.z);tile.setMatrixAt(k,place54);moved=true}
+  }
+  if(paint)tile.instanceColor.needsUpdate=true;if(moved)tile.instanceMatrix.needsUpdate=true;visual.look54=g
+ }
+ function draw54(dt){
+  const mid=center(),labels=[];tiles54();
+  const pot=visual.pot54;pot.visible=room.pot!=null;
+  if(pot.visible){const q=spot54(room.pot);pot.position.set(q.x,.2+.16*Math.abs(Math.sin(localTime*.005)),q.z);pot.rotation.y=localTime*.002}
+  for(const q of room.players){
+   const m=visual.marks.get(q.id),o=pose.get(q.id),p=m.actor49;
+   m.shield.visible=false;
+   if(!o||q.out){m.tag.hidden=true;m.halo.visible=p.g.visible=false;continue}
+   p.x=o.x;p.z=mid+o.z;p.ry=o.angle;animate(p,dt,o.speed);p.g.position.set(o.x,.15,o.z);p.g.rotation.y=o.angle;
+   m.halo.visible=true;m.halo.position.set(o.x,.2,o.z);
+   vec.set(o.x,3.25,mid+o.z).project(cam);m.tag.hidden=Math.abs(vec.x)>.99||Math.abs(vec.y)>.99||vec.z>=1;if(m.tag.hidden)continue;
+   const x=limit((.5+.5*vec.x)*innerWidth,28,innerWidth-28);let y=(.5-.5*vec.y)*innerHeight-12;
+   for(let j=0;j<4&&labels.some(l=>Math.abs(l[0]-x)<58&&Math.abs(l[1]-y)<22);j++)y-=22;
+   labels.push([x,y]);m.tag.style.left=x+'px';m.tag.style.top=y+'px';
+   text(m.tag,(q.id===me.id?'나':q.name.slice(0,5))+'  '+land54(q.i))
+  }
+ }
+ const bar54=make('div','bar54',head);bar54.hidden=true;for(let i=0;i<4;i++)make('i','',bar54).style.background='#'+COLOR54[i][0].toString(16).padStart(6,'0');
+ function hud54(t,p){
+  const my=land54(p.i),live=room.players.filter(q=>!q.out),place=1+live.filter(q=>land54(q.i)>my).length,left=Math.max(0,Math.ceil((TIME54-Math.max(t,0))/1000));
+  text(head.firstChild,'내 땅 '+my+'칸 · '+place+'등');text(head.children[1],left+'초');
+  for(let i=0;i<4;i++)bar54.children[i].style.flexGrow=room.players[i]?land54(i):0;
+  if(left<=5&&left>0&&t>0&&visual.tick54!==left){visual.tick54=left;ping(660,.09)}
+  text(tip,clock()<noticeUntil&&t>=0?notice:t<0?'너는 '+COLOR54[p.i][1]+'이야! 걸어가면 칠해져':room.final50?'그만! 땅을 세어 보자':room.pot!=null?'물감 통을 먹으러 가자!':left<=10?'얼마 안 남았어! 더 칠하자':'친구 땅도 밟으면 내 땅이 돼!')
  }
  // 4.6 • A side-on court. Simulation units are metres and seconds.
  const volley46=()=>room?.mode==='volley',gravity46=20,net46=3.44,r46=.615;
