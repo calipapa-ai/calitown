@@ -35,4 +35,5 @@
 - 초기 calitown_setup → upgrade.sql(ct_block, ct_places, ct_stock, ct_receipts, ct_earn 상한) → 3.1 메시지(ct_mail31 스키마) → 5.1 리빙(living51 스키마)
 - 이층집(calitown-stairs54.sql), 구름 강아지(calitown-pup54.sql) 실행함
 - 의상샵(calitown-dress54.sql) 실행함
+- 아파트(calitown-flat54.sql) 실행함
 - 데이터 정리: 집 1개 삭제, 가게 1개 자리 옮김
