@@ -1,0 +1,30 @@
+-- 5.4 새 가구 26가지. index.html 의 catalog51 과 이름, 크기, 값이 같아야 한다.
+-- 가구 목록에 줄만 더한다. 이미 있는 가구, 산 물건, 코인은 바꾸지 않는다. 두 번 실행해도 괜찮다.
+insert into living51.catalog (k, w, d, price, rug) values
+  ('canopy', 3, 4, 380, false),
+  ('bath', 3, 2, 250, false),
+  ('fire', 3, 1, 260, false),
+  ('tv', 3, 1, 220, false),
+  ('kitchen', 3, 1, 240, false),
+  ('fridge', 2, 1, 180, false),
+  ('vanity', 2, 1, 160, false),
+  ('swing', 2, 2, 210, false),
+  ('tent', 3, 3, 230, false),
+  ('bigbear', 2, 2, 300, false),
+  ('cake', 2, 2, 110, false),
+  ('horse', 2, 1, 140, false),
+  ('castle', 2, 1, 170, false),
+  ('shelf', 2, 1, 95, false),
+  ('globe', 1, 1, 70, false),
+  ('easel', 1, 1, 80, false),
+  ('guitar', 1, 1, 95, false),
+  ('record', 1, 1, 120, false),
+  ('cactus', 1, 1, 45, false),
+  ('monstera', 1, 1, 55, false),
+  ('moon', 1, 1, 90, false),
+  ('rocket', 1, 1, 100, false),
+  ('snowball', 1, 1, 75, false),
+  ('starrug', 4, 4, 60, true),
+  ('bunnyrug', 3, 3, 50, true),
+  ('checkrug', 5, 4, 80, true)
+on conflict (k) do nothing;
