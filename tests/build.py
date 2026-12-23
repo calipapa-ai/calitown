@@ -15,7 +15,8 @@ EXPOSE = ("window.wearUpdate=()=>wearUpdate();window.__t={person,okLook,"
           "ride:(z)=>ride(z,null,false,undefined,true),"
           "atlas30,network30,get sport45(){return sport45},"
           "get share53(){return typeof share53==='undefined'?null:share53},moveGap52,NET52,get zone(){return zone},me,people,busRide37,cam,R,S,"
-          "get level(){return level38}};")
+          "get level(){return level38},"
+          "get treasure54(){return typeof treasure54==='undefined'?null:treasure54},land:(p,x,z)=>collide(p,x,z),enterRoom,exitRoom,get radius(){return radius38}};")
 
 def main(src='index.html', name='test.html'):
     s = (ROOT / src).read_text(encoding='utf-8')

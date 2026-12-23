@@ -4454,7 +4454,7 @@ function bunnyTick(dt,t,mine){for(const b of bunnies){const u=b.g.userData;b.wai
  if(mv&&Math.sin(b.ph)>.95&&winter)footstep(b.x,b.z,b.ry,1)}}
 
 function lifeTick(dt,t,mine){
- avenue37.step(dt,t,mine);snow53.step(dt,t,mine);
+ avenue37.step(dt,t,mine);snow53.step(dt,t,mine);treasure54.step(dt,t,mine);
  smokeTick(dt);bunnyTick(dt,t,mine);
  // 눈송이
  if(fluff.visible){const cx=mine?mine.x:0,cz=mine?mine.z:0;fluff.position.set(cx,groundY38(cx,cz),cz);for(let i=0;i<fluffN;i++){let y=fluffP[i*3+1]-dt*(.7+(i%7)*.08);fluffP[i*3]+=Math.sin(t*.6+i)*dt*.35;if(y<0)y+=22;fluffP[i*3+1]=y}fluffG.attributes.position.needsUpdate=true}
@@ -4478,6 +4478,7 @@ function checkNear(p){let n=null;sitNear53(p);
   else if(r.id==='class36'&&(p.sit||closestDesk(p)))n={k:'seat',t:p.sit?'일어나기':'의자에 앉기'};
   else if(r.talk==='mia'&&Math.hypot(p.x-(r.ox+r.counter.x),p.z-(r.oz+r.counter.z))<3.2)n={k:'mia',t:'캡틴 미아랑 말하기'};
   else if(r.counter&&Math.hypot(p.x-(r.ox+r.counter.x),p.z-(r.oz+r.counter.z))<3.2)n={k:'shop',id:r.owner,t:r.owner===me.id?'가게 관리하기':'물건 보기'}}
+ else if(treasure54.near(p))n={k:'chest54',t:'보물 상자 열기'};
  else if(atStop(p))n={k:'bus',t:''+(service().open?'탑승 · ':'')+service().text};
  else if(near51(p))n={k:'market51',t:'코코 리빙 둘러보기'};
  else if(Math.hypot(p.x-trail.position.x,p.z-trail.position.z)<2.9)n={k:'lab',t:'캘리랩 광장 가기'};else if(Math.hypot(p.x,p.z-gate38-30.4)<3.1)n={k:'enter',lot:'class36',t:'코코초등학교 들어가기'};
@@ -4494,7 +4495,7 @@ function checkNear(p){let n=null;sitNear53(p);
  const key=n?n.k+(n.id||'')+(n.lot||'')+n.t:'';if(key===(near?.key||''))return;near=n?Object.assign(n,{key}):null;
  const b=$('ctx');if(near){b.textContent=near.t;b.classList.add('on');b.classList.toggle('bus37',near.k==='bus')}else b.classList.remove('on','bus37')}
 let talked=false;
-$('ctx').onclick=()=>{if(!near)return;if(busy()||play38.block())return;if(near.k==='market51')living51.open(0);if(near.k==='deco51')living51.open(1);if(near.k==='sport45')sport45.open();if(near.k==='hello37')avenue37.chat(near.r);if(near.k==='lab')location.href=labURL;if(near.k==='bus')station();if(near.k==='seat')sit();if(near.k==='photo')visitPlaza(true);if(near.k==='gift53')xmas53.open();if(near.k==='gramps'){talkMain(!talked);talked=true}if(near.k==='shop')openShop(near.id);if(near.k==='enter')enterRoom(near.lot);if(near.k==='exit')exitRoom();if(near.k==='arc')playGame(near.i);if(near.k==='mia')miaMain()};
+$('ctx').onclick=()=>{if(!near)return;if(busy()||play38.block())return;if(near.k==='market51')living51.open(0);if(near.k==='deco51')living51.open(1);if(near.k==='sport45')sport45.open();if(near.k==='hello37')avenue37.chat(near.r);if(near.k==='lab')location.href=labURL;if(near.k==='bus')station();if(near.k==='seat')sit();if(near.k==='photo')visitPlaza(true);if(near.k==='gift53')xmas53.open();if(near.k==='chest54')treasure54.unlock();if(near.k==='gramps'){talkMain(!talked);talked=true}if(near.k==='shop')openShop(near.id);if(near.k==='enter')enterRoom(near.lot);if(near.k==='exit')exitRoom();if(near.k==='arc')playGame(near.i);if(near.k==='mia')miaMain()};
 $('talk').addEventListener('click',e=>{if(e.target.id==='talk')closeTalk()});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').hidden=true;sheetFn=null}});
 
@@ -8950,6 +8951,124 @@ const xmas53=(()=>{
  return{ready,open(){if(play38.block())return;got=load();sheet(title,paint)}}
 })();
 
+// 5.4 • 보물찾기. 코인과 상자는 사람마다 따로 나온다(신호를 보내지 않는다). 하루에 받을 수 있는 양이 정해져 있다.
+const treasure54=(()=>{
+ const COINS=30,CHESTS=3,SPOTS=12,key='treasure54.'+me.id,title='보물찾기';
+ const day=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10),whole=(v,m)=>Number.isInteger(v)&&v>0?Math.min(v,m):0;
+ // n 주운 코인 수, c 연 상자 수, sum 오늘 받은 코인, owe 아직 서버에 저장 못 한 코인
+ function load(){const v=read37(key,{})||{},same=v.d===day();return{d:day(),n:same?whole(v.n,COINS):0,c:same?whole(v.c,CHESTS):0,sum:same?whole(v.sum,999):0,owe:whole(v.owe,300)}}
+ let got=load(),spots=[],chest=null,place='',rev=0,nextChest=8,scan=0,saveAt=0,saving=false,audio=null,tone=0,beep=0;
+ const save=()=>write37(key,got);
+ const gold=new THREE.MeshLambertMaterial({color:0xffc832,emissive:0x8a5200}),coins=new THREE.InstancedMesh(new THREE.CylinderGeometry(.36,.36,.1,20).rotateX(Math.PI/2),gold,SPOTS),
+  star=new THREE.Shape();
+ for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?.09:.2;star[i?'lineTo':'moveTo'](Math.sin(a)*q,Math.cos(a)*q)}
+ const stars=new THREE.InstancedMesh(new THREE.ExtrudeGeometry(star,{depth:.14,bevelEnabled:false}).translate(0,0,-.07),new THREE.MeshLambertMaterial({color:0xfff3b0,emissive:0x9a7a20}),SPOTS);
+ for(const m of [coins,stars]){m.frustumCulled=false;m.visible=false;S.add(m)}
+ const pose=new THREE.Object3D();
+ const box=new THREE.Group(),lid=new THREE.Group();box.visible=false;S.add(box);
+ {const wood=M(0x9a5426),trim=new THREE.MeshLambertMaterial({color:0xffc832,emissive:0x5a3500});
+  box3(box,wood,0,.34,0,1.15,.62,.78);for(const x of [-.42,.42])box3(box,trim,x,.34,0,.13,.65,.82);box3(box,trim,0,.62,0,1.18,.07,.81);
+  const heap=add(new THREE.SphereGeometry(.42,12,6,0,Math.PI*2,0,Math.PI/2),gold,0,.6,0,box,false);heap.scale.set(1.15,.42,.72);
+  lid.position.set(0,.66,-.38);box.add(lid);
+  const top=add(new THREE.CylinderGeometry(.39,.39,1.15,14,1,false,0,Math.PI),wood,0,0,.38,lid);top.rotation.z=Math.PI/2;
+  for(const x of [-.42,.42]){const b=add(new THREE.CylinderGeometry(.41,.41,.13,14,1,false,0,Math.PI),trim,x,0,.38,lid);b.rotation.z=Math.PI/2}
+  box3(lid,trim,0,.02,.79,.22,.27,.07);contact(box,0,.03,0,1.9,1.45)}
+ const beam=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(64,128,(g,w,h)=>{const a=g.createLinearGradient(0,0,w,0);a.addColorStop(0,'#fff0');a.addColorStop(.5,'#fff');a.addColorStop(1,'#fff0');g.fillStyle=a;g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='destination-in';const b=g.createLinearGradient(0,0,0,h);b.addColorStop(0,'#fff0');b.addColorStop(.75,'#fff');b.addColorStop(1,'#fff0');g.fillStyle=b;g.fillRect(0,0,w,h)}),color:0xffdf70,transparent:true,opacity:0,depthWrite:false}));
+ beam.scale.set(2.3,5.4,1);beam.position.y=2.5;box.add(beam);
+ const css=document.createElement('style');
+ css.textContent='.up54{position:fixed;z-index:40;pointer-events:none;font:26px Jua,system-ui,sans-serif;color:#ffd84a;-webkit-text-stroke:5px #6b3d00;paint-order:stroke fill;transform:translate(-50%,-50%);animation:up54 .9s ease-out forwards}@keyframes up54{0%{opacity:0;margin-top:14px}20%{opacity:1}100%{opacity:0;margin-top:-54px}}.t54{display:grid;gap:12px;color:var(--ink)}.t54 p{margin:0!important;font-size:16px;line-height:1.45}.t54 .bar54{height:16px;border-radius:9px;background:#dfe6ee;overflow:hidden}.t54 .bar54 i{display:block;height:100%;border-radius:9px;background:#ffbf2e}.t54 .find54{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:16px;background:#fff1c9;color:#6b4300}.t54 .find54 svg{flex:none;width:46px;height:46px;fill:#e08a00}@media(prefers-reduced-motion:reduce){.up54{animation-timing-function:steps(2)}}';
+ document.head.append(css);
+
+ function sing(list){
+  try{if(localStorage.getItem('ct31.sound')==='off')return;audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume().catch(()=>{});
+   list.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.075;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.3)})}catch{}
+ }
+ function float(text,x,y,z){const v=new THREE.Vector3(x,y,z).project(cam),q=view.getBoundingClientRect(),e=document.createElement('b');e.className='up54';e.textContent=text;
+  e.style.left=q.left+(v.x+1)/2*q.width+'px';e.style.top=q.top+(1-v.y)/2*q.height+'px';document.body.append(e);setTimeout(()=>e.remove(),950)}
+ // 걸어가서 설 수 있는 자리인지: 부딪힘 계산을 그대로 써서 밀려나지 않으면 된다.
+ function free(x,z){
+  if(Math.hypot(x,z)>radius38-6||Math.abs(z-roadZ)<5||Math.abs(x)<26&&z>gate38-3)return false;
+  const p={id:'t54',x,z};collide(p);return Math.hypot(p.x-x,p.z-z)<.02
+ }
+ function around(p,a,b){
+  for(let i=0;i<40;i++){const w=Math.random()*6.283,d=a+Math.random()*(b-a),x=p.x+Math.sin(w)*d,z=p.z+Math.cos(w)*d;
+   if(free(x,z)&&!spots.some(o=>Math.hypot(o.x-x,o.z-z)<5))return{x,z}}
+  return null
+ }
+ // 상자는 나무나 벤치 뒤에 숨긴다.
+ function hide(p){
+  const list=allSolids().filter(o=>o.r>.3&&o.r<1.6&&Math.hypot(o.x-p.x,o.z-p.z)>22&&Math.hypot(o.x-p.x,o.z-p.z)<75);
+  for(let i=0;i<60&&list.length;i++){const o=list[Math.floor(Math.random()*list.length)],x=o.x+(Math.random()-.5)*.6,z=o.z-o.r-1.25;if(free(x,z))return{x,z}}
+  return around(p,22,50)
+ }
+ const playing=()=>sport45.active()||play38.active()||busRide37.on;
+ function drop(){chest=null;box.visible=false}
+ function clear(){spots=[];drop();coins.visible=stars.visible=false;nextChest=Math.max(nextChest,6)}
+ function pick(o){
+  got=load();if(got.n>=COINS)return;
+  got.n++;got.sum+=o.v;got.owe+=o.v;save();o.t=.0001;
+  const now=performance.now();tone=now-beep<2500?Math.min(tone+1,7):0;beep=now;
+  const f=[784,880,988,1047,1175,1319,1480,1568][tone];sing([f,f*1.5]);haptic47('grab');float('+'+o.v,o.x,groundY38(o.x,o.z)+1.8,o.z);
+  if(got.n===COINS)toast('오늘 코인 '+COINS+'개를 다 주웠어! 내일 또 나와.')
+ }
+ function near(p){return !!chest&&!chest.t&&!playing()&&Math.hypot(p.x-chest.x,p.z-chest.z)<2.4&&!p.sit}
+ function unlock(){
+  const p=people.get(me.id);if(!p||!near(p))return;got=load();if(got.c>=CHESTS){drop();return}
+  const n=[10,12,15,20][Math.floor(Math.random()*4)];got.c++;got.sum+=n;got.owe+=n;save();chest.t=.0001;nextChest=40;
+  sing([523,659,784,1047,1319]);haptic47('win');react32(p,'happy');float('+'+n,chest.x,groundY38(chest.x,chest.z)+2.1,chest.z);
+  toast('코인 '+n+'개가 나왔어! '+(got.c<CHESTS?'상자 '+got.c+' / '+CHESTS:'오늘 상자 끝!'))
+ }
+ // 주운 코인은 모아서 저장한다. 놀이 상금과 겹치지 않게 놀이 중에는 쉰다.
+ async function settle(){
+  if(saving||playing()||!$('arc').hidden||!me.name||!got.owe||Date.now()<saveAt||document.hidden)return;
+  saving=true;got=load();const n=Math.min(30,got.owe);
+  try{const state=await api('ct_earn',{p_n:n});got=load();got.owe=Math.max(0,got.owe-n);save();setMy(state);saveAt=Date.now()+5000}
+  catch(e){saveAt=Date.now()+(String(e).includes('too_fast')?3500:20000)}
+  saving=false
+ }
+ setInterval(settle,1500);
+ function step(dt,t,p){
+  const at=zone+'.'+radius38;if(at!==place){place=at;rev=mapRev38;clear()}
+  // 집이 새로 지어지면 그 자리에 있던 것만 치운다.
+  if(rev!==mapRev38){rev=mapRev38;spots=spots.filter(o=>o.t||free(o.x,o.z));if(chest&&!chest.t&&!free(chest.x,chest.z))drop()}
+  const on=!!p&&!inRoom&&!playing()&&!moving;
+  coins.visible=stars.visible=on;box.visible=on&&!!chest;if(!on)return;
+  if((scan-=dt)<0){scan=.25;if(got.d!==day())got=load();
+   spots=spots.filter(o=>Math.hypot(o.x-p.x,o.z-p.z)<62);
+   if(spots.length<Math.min(SPOTS,COINS-got.n)){const q=around(p,spots.length<5?6:16,42);if(q)spots.push({...q,v:Math.random()<.12?3:Math.random()<.3?2:1,t:0,a:Math.random()*6})}
+   if(chest&&!chest.t&&Math.hypot(chest.x-p.x,chest.z-p.z)>120)drop()}
+  if(!chest&&got.c<CHESTS&&(nextChest-=dt)<0){const q=hide(p);nextChest=5;if(q){chest={...q,t:0,far:true};box.position.set(q.x,groundY38(q.x,q.z),q.z);box.scale.setScalar(1);lid.rotation.x=0}}
+  for(let i=spots.length-1;i>=0;i--){const o=spots[i];
+   if(o.t){o.t+=dt;if(o.t>.4)spots.splice(i,1)}
+   else if(got.n<COINS&&Math.hypot(o.x-p.x,o.z-p.z)<1.25&&p.y<2.2)pick(o)}
+  for(let i=0;i<SPOTS;i++){const o=spots[i];
+   if(!o||!o.t&&got.n>=COINS)pose.scale.setScalar(0);
+   else{const u=o.t/.4;pose.position.set(o.x,groundY38(o.x,o.z)+.72+Math.sin(t*2.4+o.a)*.09+u*1.5,o.z);pose.rotation.y=t*2.2+o.a+u*9;pose.scale.setScalar((.88+.16*o.v)*(1-u*u))}
+   pose.updateMatrix();coins.setMatrixAt(i,pose.matrix);stars.setMatrixAt(i,pose.matrix)}
+  coins.instanceMatrix.needsUpdate=stars.instanceMatrix.needsUpdate=true;
+  if(chest){const d=Math.hypot(chest.x-p.x,chest.z-p.z);
+   if(chest.t){chest.t+=dt;lid.rotation.x=-1.9*Math.min(1,chest.t*3);beam.material.opacity=.8*Math.max(0,1-chest.t/2);if(chest.t>1.9)box.scale.setScalar(Math.max(.001,1-(chest.t-1.9)*2.5));if(chest.t>2.3)drop()}
+   else{beam.material.opacity=Math.max(0,Math.min(1,(15-d)/8))*(.6+.15*Math.sin(t*4));if(chest.far&&d<13){chest.far=false;sing([1047,1319]);toast('반짝! 가까이에 보물 상자가 있어.')}}}
+ }
+ function paint(el){
+  got=load();const p=people.get(me.id),root=document.createElement('div');root.className='t54';
+  const line=(text,cls)=>{const e=document.createElement('p');e.textContent=text;if(cls)e.className=cls;root.append(e);return e};
+  const bar=k=>{const b=document.createElement('div'),i=document.createElement('i');b.className='bar54';i.style.width=k*100+'%';b.append(i);root.append(b)};
+  line('마을을 걸어 다니면서 코인을 줍고, 숨은 상자를 찾아 봐!');
+  line('주운 코인  '+got.n+' / '+COINS);bar(got.n/COINS);line('찾은 상자  '+got.c+' / '+CHESTS);bar(got.c/CHESTS);
+  const f=document.createElement('div');f.className='find54';
+  let say='오늘 상자를 다 찾았어. 내일 또 숨어 있을 거야!',turn=null;
+  if(got.c<CHESTS){if(inRoom||playing()||!p)say='밖으로 나가면 상자를 찾을 수 있어.';else if(!chest||chest.t)say='상자가 숨을 곳을 찾고 있어. 조금만 기다려 줘.';
+   else{const dx=chest.x-p.x,dz=chest.z-p.z,d=Math.hypot(dx,dz),c=Math.cos(camA),q=Math.sin(camA);turn=Math.atan2(dx*c-dz*q,-(dx*q+dz*c));say=d<12?'앗, 뜨거워! 바로 근처야.':d<28?'따뜻해! 조금만 더 가 봐.':'아직 차가워. 화살표 쪽으로 가 봐.'}}
+  if(turn!=null)f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('+turn+'rad)"><path d="M12 2l8 10h-5v10H9V12H4z"/></svg>';
+  const m=document.createElement('p');m.textContent=say;f.append(m);root.append(f);line('오늘 받은 코인  '+got.sum);el.replaceChildren(root)
+ }
+ setInterval(()=>{if(!$('sheet').hidden&&$('shT').textContent===title)paint($('shB'))},700);
+ item38('treasure54','보물찾기','M4 11a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v8H4zM4 12h16M12 11v4M8 6v13M16 6v13',()=>{if(!play38.block())sheet(title,paint)});
+ return{step,near,unlock,free,get spots(){return spots},get chest(){return chest},get got(){return got}}
+})();
+
 // 5.3 • 내 손으로 만드는 눈사람. 한 사람에 하나, 접속해 있는 동안 같은 동네 친구에게도 보인다.
 const snow53=(()=>{
  const key='snow53.'+me.id,all=new Map();let own=read37(key,null),last=-9e9,next=0;
@@ -8987,7 +9106,7 @@ const snow53=(()=>{
 // 5.3 • 메뉴는 자주 쓰는 것만 첫 화면에 두고 나머지는 놀이, 이동, 설정 안에 넣는다. 기능은 그대로 있다.
 (()=>{
  const home=['faces32','bWave','bBag','bLook','bHome','bPets','picMenu37'],
- groups=[['play','놀이','M7 8h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 3H9a4 4 0 0 1-7-3v-1a5 5 0 0 1 5-5zM7 11v4M5 13h4M16 12v.1M18 14v.1',['athMenu45','tagMenu38','hideMenu38','learnMenu37','bSnow53','bGift53','giftMenu37','filmMenu53']],
+ groups=[['play','놀이','M7 8h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 3H9a4 4 0 0 1-7-3v-1a5 5 0 0 1 5-5zM7 11v4M5 13h4M16 12v.1M18 14v.1',['athMenu45','treasure54','tagMenu38','hideMenu38','learnMenu37','bSnow53','bGift53','giftMenu37','filmMenu53']],
   ['go','이동','M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',['bBus','bSquare','bClass','bTree','store51','labShortcut']],
   ['set','설정','M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',['quality38','clock37','musicBar','vibe47','type48']]];
  item38('filmMenu53','소개 영상','M3 5h18v14H3zM10 9l5 3-5 3z',()=>enter54.open());
