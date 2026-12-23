@@ -32,6 +32,7 @@
 | 아파트 | Claude | 한 땅에 네 명까지 한 층씩 사는 아파트(flats54). 처음 짓는 사람이 이름을 정하고 1층에 삶, 할아버지 메뉴나 아파트 앞에서 층을 골라 입주. 2층부터의 방은 flatAt54 자리(신호 범위 720 안). 집 정보의 apt54, up54 는 서버만 정함. 서버에는 calitown-flat54.sql 을 먼저 실행. 시험: tests/flat.py |
 | 땅 색칠하기 | Claude | 운동장 게임에 2~4명이 60초 동안 땅을 칠하는 게임 추가(mode 'paint', paint54). 칸 180개를 글자로 적은 room.g 를 방장이 정해 통째로 보냄, 가끔 물감 통. 움직임과 전송 간격은 피구와 같은 틀. 서버 변경 없음. 시험: tests/paint.py, games.py paint 4 |
 | 얼음판 깨기 | Claude | 운동장 게임에 2~4명이 얼음 위에서 끝까지 버티는 게임 추가(mode 'ice', ice54). 얼음판 room.ice 는 방장이 정하고, 빠졌는지는 각자 화면의 얼음판(view54)으로 정해 'fall' 로 알림. 빨간 얼음은 어느 화면에서나 적어도 0.7초 보임. 서버 변경 없음. 시험: tests/ice.py, games.py ice 4 |
+| 코드 점검 | Claude | 조이스틱을 25초 넘게 누르고 있으면 30프레임으로 떨어지던 버그와, 쉬는 중의 30프레임을 느린 기기로 착각해 화질을 내리던 버그 고침(resting54). 울트라 화질 자동 조절을 1.5초마다 보고 해상도부터 낮추게 바꿈. 안 쓰는 변수, 함수, CSS 삭제. ChatGPT 점검 부탁은 docs/REVIEW-GPT.md. 시험: tests/rest.py |
 
 운영 DB 변경 이력
 - 초기 calitown_setup → upgrade.sql(ct_block, ct_places, ct_stock, ct_receipts, ct_earn 상한) → 3.1 메시지(ct_mail31 스키마) → 5.1 리빙(living51 스키마)

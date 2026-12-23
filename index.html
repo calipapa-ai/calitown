@@ -120,9 +120,7 @@ body.chase38 #toast{top:calc(103px + env(safe-area-inset-top));z-index:16}
 #living51 .sw51[aria-pressed=true]{outline:2px solid #156660}
 #living51 .row51 button{flex:1;white-space:nowrap;font-size:13px;padding:6px}
 #living51 .row51 b{flex:1}
-#living51 .tools51{position:sticky;bottom:-20px;background:#faf6ec;padding:8px 0;z-index:1}
 #living51 .hint51{background:#e2f1e9;color:#255957;padding:10px 12px;border-radius:12px;margin:5px 0}
-#living51 .danger51{color:#a33d32}
 #living51 .tag51{background:#ffe5a5;border-radius:12px;padding:3px 8px;color:#613d1a;font-size:12px;white-space:nowrap}
 @media(max-width:375px){#living51 header strong{font-size:17px}#living51 button,#living51 .tile51{font-size:12px}#living51 .row51{gap:4px}#pane51{padding:6px 8px 20px}}
 @media(orientation:landscape) and (max-height:570px){#living51 header{padding:4px 12px}#living51 header strong{font-size:16px}#living51 nav{padding:4px 8px}#living51 button{min-height:31px}#living51 .editor51{display:grid;grid-template-columns:47% 51%;gap:2%}#living51 #board51{position:sticky;top:0;max-width:100%}#living51 .side51{min-width:0}}
@@ -201,8 +199,7 @@ const enter54=(()=>{
 #roster30 div small{margin-left:auto}
 #roster30 div b{min-width:0;overflow-wrap:anywhere}
 #phone31 #friend31{width:100%;margin:0}
-body.lesson #alert31{top:calc(65px + env(safe-area-inset-top))}
-@media(max-height:520px){#phone31{height:min(94dvh,var(--phoneH,99dvh));width:min(490px,85vw);border-radius:20px}#phone31 header{padding:3px 11px}#phone31 #tune31{padding:2px 10px}#phone31 footer{padding:6px 12px}#phone31 #hint31{margin-top:3px}#phone31 .empty31{margin:2px auto}body.lesson #alert31{top:5px;left:23%;width:42vw}}
+@media(max-height:520px){#phone31{height:min(94dvh,var(--phoneH,99dvh));width:min(490px,85vw);border-radius:20px}#phone31 header{padding:3px 11px}#phone31 #tune31{padding:2px 10px}#phone31 footer{padding:6px 12px}#phone31 #hint31{margin-top:3px}#phone31 .empty31{margin:2px auto}}
 @keyframes hello31{from{transform:translate(-50%,-15px);opacity:.2}to{transform:translate(-50%,0);opacity:1}}
 @media(prefers-reduced-motion:reduce){#alert31{animation:none}}
 </style>
@@ -331,7 +328,7 @@ body :is(input:not([type=checkbox]),textarea,select){font-size:max(16px,1em)!imp
 #mapPin30 span{padding:4px 0 3px}
 body.net30 #mapPin30{top:calc(86px + env(safe-area-inset-top));z-index:1}
 #who{pointer-events:auto;cursor:pointer}
-body:is(.lesson,.wearing23,.decorating,.ride26) #mapPin30,#mapPin30[hidden]{display:none!important}
+#mapPin30[hidden]{display:none!important}
 #map30{position:fixed;padding:0;max-height:90vh;max-height:min(90dvh,800px);max-width:96vw;width:440px;box-sizing:border-box;overflow:auto;border:none;border-radius:26px;background:#fffaf0;color:#203847;margin:auto;box-shadow:0 16px 70px #0d293666;overscroll-behavior:contain;touch-action:pan-y;font:650 14px/1.45 system-ui,sans-serif;word-break:keep-all}
 #map30::backdrop{background:#0a233681;backdrop-filter:blur(4px)}
 #map30 header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;background:#fffaf0;padding:13px 17px 10px}
@@ -370,17 +367,10 @@ body:is(.lesson,.wearing23,.decorating,.ride26) #mapPin30,#mapPin30[hidden]{disp
 </div><div><div id="roster30"></div><p id="state30"></p><p>지도에는 지금 있는 동네의 친구만 표시돼. 다른 동네 친구는 가기를 누르면 바로 갈 수 있어.</p></div></section></dialog>
 <style>#addr30[hidden]{display:none!important}</style>
 <style>
-#startAddr30{display:flex;gap:6px;align-items:center;margin:8px 0 13px;font-size:14px}
-#startAddr30 label{margin-right:auto}
-#startAddr30 input,#startAddr30 select{width:77px;padding:7px 6px;border:1px solid #b1d1c9;border-radius:11px;background:#fff;color:#14534b;text-align:center;font:700 16px system-ui}
-#startAddr30 input{width:67px}
-#plan29[data-mode=edit] #startAddr30{display:none}
 #roster30{margin-top:12px}
 #map30 #mapX30:focus:not(:focus-visible){outline:none}
 #app :is(#bar,#top){padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
-#app #clock28{right:max(10px,env(safe-area-inset-right))}
-@media(max-height:550px){#map30{max-width:calc(98vw - env(safe-area-inset-left) - env(safe-area-inset-right))}#map30 section{padding-bottom:max(16px,env(safe-area-inset-bottom))}#roster30{margin-top:0}#startAddr30{margin:5px 0}#plan29[data-mode=new] form{padding:10px 15px}#plan29[data-mode=new] #subtitle29{display:none}#plan29 #go29{margin-top:6px;min-height:40px}}
-@media(max-width:350px){#startAddr30 label{font-size:12px}#startAddr30 input{width:60px}}
+@media(max-height:550px){#map30{max-width:calc(98vw - env(safe-area-inset-left) - env(safe-area-inset-right))}#map30 section{padding-bottom:max(16px,env(safe-area-inset-bottom))}#roster30{margin-top:0}}
 </style>
 <div id="bar">
  <div id="joy"><svg class="ui" aria-hidden="true" viewBox="0 0 100 100"><path d="M45 9l5-4 5 4M45 91l5 4 5-4M9 45l-4 5 4 5M91 45l4 5-4 5"/></svg><div id="knob"></div></div>
@@ -765,12 +755,9 @@ body.volley46 #sports45 #rest45{top:calc(82px + env(safe-area-inset-top))}
 {
 const $=id=>document.getElementById(id);
 const SB_URL="https://cpxyozkhijzlaukbybrz.supabase.co",SB_KEY="sb_publishable_Ex7i1023EL3Qmy4ApZzP-A_iExrPqBR";
-const LAB="https://calilab.art/town-bridge.html";
 const HAIRS=[['짧은 머리','short'],['단발','long'],['양갈래','twin'],['뽀글','curly'],['리본 포니','pony'],['만두머리','buns'],['긴 웨이브','wave']];
 const HAIRC=['#2b1d16','#6b3e22','#c98a4b','#f2d27a','#3a6fe0','#ff8fb1'];
 const SKINS=['#ffe0c8','#f6c9a4','#d9a27a','#9c6a48'];
-const TOPS=['#2f7cf6','#7fc4ff','#ff8fb1','#ffd35a','#6fd08c','#ffffff','#9a7bf0'];
-const BOTS=["#54c9b1",'#7097c4','#1d3f8f','#4a5a7a','#e9e2d0','#ff8fb1','#2f7cf6'];
 const HATS=[['없음','none'],['핀','clip'],['리본','bow'],['캡','cap'],['고양이 귀','cat'],['데이지 핀','daisy38'],['꽃','flower'],['별','star'],['베레모','beret'],['산타 모자','santa'],['루돌프 뿔','rudolph'],['구름 강아지 모자','pup'],['황금 왕관','crown'],['별빛 티아라','tiara'],['마법사 모자','wizard'],['유니콘 머리띠','unicorn']];
 const SPECS50=[['없음','none'],['동글','round'],['사각','square'],['고양이','cat'],['하트','heart'],['선글라스','sun']];
 const ACC50=[['없음','none'],['목도리','scarf'],['나비넥타이','bowtie'],['별 가방','bag'],['보석 목걸이','gem'],['곰돌이 배낭','pack'],['구름 강아지 배낭','pup']];
@@ -797,7 +784,6 @@ const WALLS=['#fff1dc','#ffe6ee','#e3f0ff','#eaf6e0','#fff6c9','#f1e8ff'];
 const ROOFS=['#2f7cf6','#ff8fb1','#5bb36a','#f2a33a','#9a7bf0','#e0533f'];
 const STYLES=[['세모 지붕','tri'],['둥근 지붕','round'],['2층 집','two'],['별빛 아파트','apt']];function houseStyle(v){return STYLES.find(pair=>pair.includes(v))?.[1]||'tri'}
 const clean=(s,n)=>String(s??'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
-const esc=s=>String(s??'').replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
 const rid=n=>{let s='';const a=new Uint8Array(n);crypto.getRandomValues(a);for(const x of a)s+='abcdefghijkmnpqrstuvwxyz23456789'[x%32];return s};
 const okPx=p=>typeof p==='string'&&/^[0-9a-f]{256}$/.test(p);
 const int=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v||0)));
@@ -1280,7 +1266,6 @@ function velvet38(shader38){
  lightShader43(shader38,true);
 }
 
-const mobile31=matchMedia('(pointer: coarse)').matches||innerWidth<720;
  const high31=Math.min(devicePixelRatio,1.2);
  R.setPixelRatio(high31);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
 view.prepend(R.domElement);
@@ -1511,7 +1496,7 @@ function starMesh(g,x,y,z,r){
 }
 if(festive){
  const g=holidayTree=new THREE.Group();g.position.set(0,0,-17);S.add(g);
- const snow=M(0xe5f4ff),gold=M(0xffb534),ruby=M(0xbd1428),colors=[0xff3850,0xffce38,0x29c9d4,0xff7eab,0xfffaf1];
+ const snow=M(0xe5f4ff),gold=M(0xffb534),colors=[0xff3850,0xffce38,0x29c9d4,0xff7eab,0xfffaf1];
  const lamps=[],tones=[];
  oval(g,snow,0,.09,0,5.41,.27,5.41,36);
  add(new THREE.CylinderGeometry(.68,.87,3,14),M(0x59331b),0,1.5,0,g);
@@ -1600,7 +1585,7 @@ function sky(){const h=kst().h;let i=0;while(i<SKY.length-2&&SKY[i+1][0]<=h)i++;
  stars.visible=nightF>.025;
  if(typeof lampPools37!=='undefined')for(const x of lampPools37){x.visible=nightF>.05;x.material.opacity=nightF*.30}winGlow();roomLight.intensity=inRoom?.3+nightF*.6:0;
  paintHills53(cb)}
-function clockLine(){const n=kst();const ap=n.hh<12?'오전':'오후';const h12=n.hh%12||12;const part=n.hh<5?'새벽':n.hh<11?'아침':n.hh<14?'점심':n.hh<18?'오후':n.hh<21?'저녁':'밤';
+function clockLine(){const n=kst();const h12=n.hh%12||12;const part=n.hh<5?'새벽':n.hh<11?'아침':n.hh<14?'점심':n.hh<18?'오후':n.hh<21?'저녁':'밤';
  $('clock').textContent=`${n.mo}월 ${n.day}일 ${SEA.name} · ${part} ${h12}:${String(n.mm).padStart(2,'0')}`+(WX.unknown?'':' · '+WX_NAME[WX.kind]+(WX.temp!=null?' '+WX.temp+'도':''))}
 setInterval(()=>{sky();clockLine()},20000);setInterval(loadWeather,15*60e3);
 const butter=[];
@@ -2728,7 +2713,7 @@ function houseObj(h,name,flat=null){h={...h,style:houseStyle(h.style)};const g=n
  add(new THREE.BoxGeometry(1.5,2.4,.15),M(0x8a5a3b),0,1.2,2.78,g);add(new THREE.SphereGeometry(.1,8,6),M(0xffd35a),.5,1.2,2.9,g,false);
  const win=W(M(0xbfe4ff));for(const sx of[-2.15,2.15]){add(new THREE.BoxGeometry(1.3,1.2,.12),win,sx,2,2.78,g,false);add(new THREE.BoxGeometry(1.5,.15,.3),M(0xffffff),sx,1.35,2.85,g,false)}
 
- add(new THREE.CylinderGeometry(.06,.06,1.1,6),M(0x8a5a3b),3.6,.55,4.2,g);const mb=add(new THREE.BoxGeometry(.5,.42,.7),roof,3.6,1.25,4.2,g);
+ add(new THREE.CylinderGeometry(.06,.06,1.1,6),M(0x8a5a3b),3.6,.55,4.2,g);add(new THREE.BoxGeometry(.5,.42,.7),roof,3.6,1.25,4.2,g);
  add(new THREE.PlaneGeometry(3,.75),new THREE.MeshBasicMaterial({map:signTex(flat?flat[0].house.apt54.n:name+'네 집','#fff8ec'),transparent:true,side:THREE.DoubleSide}),-3.2,1.2,4.6,g,false);
  add(new THREE.CylinderGeometry(.06,.06,1.2,6),M(0x8a5a3b),-3.2,.6,4.55,g);
 if(h.style==='apt'){
@@ -4015,7 +4000,6 @@ function goSchool38(){if(play38.block())return;
    solid(a*x,z,.52*s,.52*s)
   }
  }
- const grove=group(0,44);
  for(let j=-9;j<=9;j++){
   const x=j*3.7,s=.76+.16*Math.cos(j*1.32)+.21*Math.abs(Math.sin(j*4));
   const z=1.28*Math.cos(j*3.12);
@@ -4892,7 +4876,7 @@ function physics(p,dt){
 
 const busy=()=>$('living51')?.open||sport45?.locked()||play38.locked()||moving||school37.active||$('timer37').open||$('photo37').open||$('album37').open||$('break37').open||$("phone31").open||$('map30').open||!$('make').hidden||!$('talk').hidden||!$('sheet').hidden||!$('arc').hidden;
 let last=performance.now(),grampsT=8;
-let reduced31=false,window31=0,frames31=0,stable31=0,stamp31=0;
+let reduced31=false,window31=0,frames31=0,stamp31=0;
 // Stack names and speech in projected screen coordinates. Keep the local player closest to their avatar.
 const names38=(()=>{
  const boxes=[],queue=[],pos=new THREE.Vector3();
@@ -4967,6 +4951,8 @@ const names38=(()=>{
 })();
 
 let input52=performance.now();
+// 조이스틱이나 방향키를 누르고 있는 동안은 쉬는 게 아니다.
+const resting54=now=>{if(joy.x||joy.y||Object.values(keys).some(Boolean))input52=now;return now-input52>25000&&!busRide37.on&&!play38.active()&&!sport45.fast49()};
 for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(ev,()=>{input52=performance.now()},{capture:true,passive:true});
  function frame(now){requestAnimationFrame(frame);
  if(document.hidden||enter54.on||$('break37').open||R.getContext().isContextLost()){last=now;window31=frames31=0;return}
@@ -4975,14 +4961,14 @@ for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(
  if(school37.active&&now-stamp31<42)return;
  if(!$('arc').hidden&&now-stamp31<180)return;
  // 5.2 • 120 Hz phones draw at most 60 frames; eco level or 25 s without a touch draws 30. Less heat.
- if(now-stamp31<((level38===0||(now-input52>25000&&!busRide37.on&&!play38.active()&&!sport45.fast49()))?32:15.5))return;
+ const rest54=resting54(now);if(now-stamp31<(level38===0||rest54?32:15.5))return;
  stamp31=now;
  if(sport45.fast49()&&people.has(me.id)){
   const step=Math.min(.06,Math.max(0,(now-last)/1000));last=now;
   gfx38.frame(now,false);
   if(sport45.paint49(now,step)){frame.painted=false;return}
  }
- gfx38.frame(now,!idle31&&!school37.active&&$('arc').hidden&&$('make').hidden&&!moving);
+ gfx38.frame(now,!rest54&&!idle31&&!school37.active&&$('arc').hidden&&$('make').hidden&&!moving);
  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  const mine=people.get(me.id);
  if(mine){
@@ -5711,7 +5697,7 @@ function snowPark30(parent,x,z){
 // A zone-independent roster for all current districts. It also carries chat lines so friends anywhere can talk. No exact coordinates, home lots or credentials on this channel.
 // Only a wake-up signal travels via the directory. Inbox and text use authenticated RPC.
 const relay31=(()=>{
- let pending=[],running=false,last=0,bump=0,paused=false,armed=false,again=false;
+ let pending=[],running=false,last=0,bump=0,armed=false,again=false;
  const call=async data=>{
   if(!db||useLocal||!me.name)throw Error('offline');
   const {data:r,error}=await db.rpc('ct_mail31',{p_id:me.id,p_secret:me.secret,p_data:data});
@@ -6260,7 +6246,7 @@ const gfx38=(()=>{
  const choose=item38('quality38','화질','M2 4h20v14H2ZM8 21h8M12 18v3M5 14l5-5 3 3 3-4 3 6',()=>{
   const order=['auto','ultra','plus','max','high','normal','eco'];pref=order[(order.indexOf(pref)+1)%order.length];
   try{localStorage.setItem('ct.quality38',pref)}catch{}
-  scanned=false;since=frames=slow=prev=0;apply(pref==='auto'?1:['max','plus','ultra'].includes(pref)?2:levels38.indexOf(pref))
+  scanned=false;since=frames=slow=prev=0;need54=8;apply(pref==='auto'?1:['max','plus','ultra'].includes(pref)?2:levels38.indexOf(pref))
  });
  const treeProxy=()=>{const g=new THREE.Group();
  box3(g,M(0x96522d),0,1.41,0,.69,2.8,.69);
@@ -6684,34 +6670,6 @@ const gfx38=(()=>{
   const points=new THREE.Points(geo,mat);fountain.add(points);return points
  }
  let trimTree38=null;
- function baubles38(){
-  const g=new THREE.Group(),gold=M(0xffc259),white=M(0xfff8dd);
-  const palette=[0xd61e43,0x06bdd2,0xff9615,0xf85e99,0x5cd8ac].map(c=>M(c));
-  for(const [j,start,n,count] of [[0,0,96,16],[1,96,76,13],[2,172,58,11],[3,230,40,8]]){
-   for(let i=0;i<count;i++){
-    const k=start+Math.round((i+.38)*n/count);
-    const x=bulbs38.getX(k),z=bulbs38.getZ(k),a=Math.atan2(x,z),dx=Math.sin(a),dz=Math.cos(a);
-    const h=bulbs38.getY(k),l=.33+.12*((i+j)%3),y=h-l;
-    const X=x+.05*dx,Z=z+.05*dz;
-    box3(g,gold,X,h-l*.5,Z,.032,l,.032);
-    if((i+j)%3===0){
-     for(let m=0;m<4;m++){
-      const angle=m*Math.PI/4;
-      const ray=box3(g,m%2?white:gold,X,y,Z,.084,m%2?.434:.518,.08);
-      ray.rotation.set(0,a,angle,'YXZ')
-     }
-     oval(g,gold,X+.051*dx,y,Z+.051*dz,.102,.102,.102,7)
-    }else{
-     oval(g,palette[(i*2+j)%5],X,y,Z,.19,.21,.19,10);
-     box3(g,gold,X,y+.199,Z,.127,.087,.127);
-     oval(g,white,X+.146*dx-.067*dz,y+.108,Z+.146*dz+.067*dx,.051,.046,.052,6)
-    }
-   }
-  }
-  fuse(g);const mesh=g.children[0];mesh.castShadow=false;
-  mesh.material=new THREE.MeshPhongMaterial({vertexColors:true,shininess:34,specular:0x895f43,emissive:0x221307});
-  holidayTree.add(g);return g
- }
  function embellish38(){
   if(plus38){
    tiles38??=makeInlay38();
@@ -6834,7 +6792,7 @@ const gfx38=(()=>{
   R.shadowMap.type=i===2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
   size();if(started)request(i)
  }
- let at38=0,frames38=0;
+ let at38=0,frames38=0,late54=0,hold54=0,need54=8,raised54=-1e6;
  function frame(now,measure){
   if(!measure||!at38||now<=at38||now-at38>3500){at38=now;frames38=0}
   else if(++frames38&&now-at38>=2000){
@@ -6843,21 +6801,24 @@ const gfx38=(()=>{
   }
   if(!started)return;
   if(pref==='ultra'||pref==='plus'||pref==='max'){
-   if(!measure||!prev||now<=prev||now-prev>3500||!ready){prev=measure?now:0;return}
-   since+=now-prev;prev=now;frames++;
-   if(since>=3000){
-    const rate38=frames*1000/since;since=frames=0;
-    slow38=rate38<(ultra38?40:28)?slow38+1:0;
-    fast38=rate38>53?fast38+1:0;
-    if(slow38>=2||(ultra38&&rate38<16)){
-     slow38=fast38=0;
-     if(ultra38&&rate38<26)apply(1);else if(ultra38&&grade38<3){grade38++;setRatio38();applyArt38()}
-     else if(ultra38&&rate38<34)apply(1);
-     else if(!ultra38&&level38>0)apply(level38-1)
-    }else if(fast38>=4){
-     fast38=0;
+   // 5.4: 1.5초마다 본다. 많이 느리면 바로, 조금 느리거나 툭툭 끊기면 3초 뒤에 해상도부터 낮춘다.
+   if(!measure||!prev||now<=prev||now-prev>3500||!ready||now<hold54){prev=measure?now:0;since=frames=late54=0;return}
+   const gap54=now-prev;since+=gap54;prev=now;frames++;if(gap54>36)late54++;
+   if(since>=1500){
+    const rate38=frames*1000/since,rough54=late54/frames;since=frames=late54=0;
+    slow38=rate38<(ultra38?30:22)?slow38+2:rate38<(ultra38?46:28)||ultra38&&rough54>.1?slow38+1:0;
+    fast38=rate38>54&&rough54<.04?fast38+1:0;
+    if(slow38>=2){
+     // 올리자마자 다시 느려졌으면, 다음에는 더 오래 지켜본 뒤에 올린다.
+     slow38=fast38=0;need54=now-raised54<20000?Math.min(80,need54*2.5):need54;
+     if(ultra38&&grade38<3){grade38=Math.min(3,grade38+(rate38<34?2:1));setRatio38();applyArt38()}
+     else if(ultra38){if(rate38<34)apply(1)}
+     else if(level38>0)apply(level38-1);
+     hold54=now+700
+    }else if(fast38>=need54&&(grade38>0||!ultra38)){
+     fast38=0;raised54=now;hold54=now+700;
      if(!ultra38){apply(level38+1);if(ultra38){grade38=2;setRatio38();applyArt38()}}
-     else if(grade38>0){grade38--;setRatio38();applyArt38()}
+     else{grade38--;setRatio38();applyArt38()}
     }
    }
    return
@@ -6947,7 +6908,7 @@ play38=(()=>{
  const primary=$('primary38'),dash=$('dash38'),shape=$('shape38'),turn=$('turn38'),score=$('score38'),tips=$('tips38');
  const title={tail:'꼬리잡기',ice:'얼음땡',hide:'변신 숨바꼭질'},things=['Snowman','Fir','Post','Bench','Gift','Drift'],labels=['눈사람','작은 소나무','가로등','벤치','선물 상자','눈더미'];
  const mine=()=>people.get(me.id),time=()=>Date.now(),seen=new Set(),paid=new Set(),masks=new Map(),effects=new Map(),lastCatch=new Map();
- let room=null,offset=0,lastBeat=0,announce=0,lastState=0,dirty=false,outAt=0,hint=0,fx=null,audio=null,joined=false,waiting=false,spawned=false,invited='',blockedUntil=0,dashAt=0,latest=0,actors=null,decor=null,modelLevel=null,jumpTone=false,serial38=0;
+ let room=null,offset=0,lastBeat=0,announce=0,lastState=0,dirty=false,outAt=0,hint=0,fx=null,audio=null,joined=false,waiting=false,spawned=false,blockedUntil=0,dashAt=0,latest=0,actors=null,decor=null,modelLevel=null,serial38=0;
  const now=()=>time()+offset,host=()=>!!room&&room.host===me.id,run=()=>!!room?.startAt,active=()=>run()&&joined,hide=()=>room?.mode==='hide',member=id=>room?.players.find(v=>v.id===id),self=()=>member(me.id),seek=()=>room.startAt+(hide()?30000:0),blind=()=>active()&&hide()&&self()?.tag&&now()<seek(),hidden=id=>run()&&hide()&&member(id)?.tag===false;
  const locked=()=>modal.open||active()&&(now()<room.startAt||blind()||self()?.frozen>now()||self()?.jail||self()?.fixed||time()<blockedUntil);
  const speed=()=>active()?(self()?.tag?1.08:hide()?.4:1)*(time()<dashAt+3000?1.5:1):1;
