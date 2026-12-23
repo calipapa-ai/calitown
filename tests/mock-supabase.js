@@ -1,6 +1,12 @@
 // 테스트용 가짜 Supabase. 실제 서버 대신 같은 브라우저의 BroadcastChannel로 탭끼리 실시간 메시지를 주고받아.
 // window.__tx: 내가 보낸 broadcast 수, window.__rx[event]: 받은 수, window.__pt/__ptl: presence(track) 호출 기록.
 window.supabase={createClient:()=>({rpc:async(fn,a)=>{
+  // window.__home54={coins,house,rev,stairs,items}: 집이 있는 사람으로 시험할 때 쓴다 (tests/stairs.py).
+  const H=window.__home54;if(H){const st=()=>({data:{coins:H.coins,bag:[],house:H.house,shop:null,pets:[]},error:null}),copy=v=>JSON.parse(JSON.stringify(v));
+   if(['ct_join','ct_me','ct_house','ct_wear'].includes(fn))return st();
+   if(fn==='ct_block')return{data:copy([{id:a.p_id||H.id,name:'테스트',house:H.house,shop:null,pets:[]}].map(v=>({...v,id:H.id}))),error:null};
+   if(fn==='ct_stairs54'){if(H.stairs)return{data:null,error:{message:'up54'}};H.coins-=a.p_price;H.stairs=true;H.rev++;H.house={...H.house,up54:true,style:'two'};return st()}
+   if(fn==='ct_living51'){if(a.p_op==='save'){H.rev++;H.items=H.items.map(o=>({...o,x:null,z:null,t:0,up:0,...a.p_data.p.find(q=>q.id===o.id)}))}return{data:copy({rev:H.rev,wall:0,floor:0,stairs:H.stairs,coins:H.coins,deals:[],items:H.items}),error:null}}}
   if(fn==='ct_mail31')return{data:{state:'ok',mail:[],blocks:[]},error:null};
   if(fn==='ct_living51')return{data:{rev:0,wall:0,floor:0,coins:1000,deals:[],items:[]},error:null};if(fn==='ct_town'||fn==='ct_block'||fn==='ct_places')return{data:[],error:null};
   if(['ct_join','ct_house','ct_shop','ct_me','ct_wear'].includes(fn))return{data:{coins:1000,bag:[],house:null,shop:null,pets:[]},error:null};

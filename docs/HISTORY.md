@@ -26,6 +26,7 @@
 | 첫 화면 영상 | Claude | 들어오면 소개 영상이 먼저 나옴(enter54), 건너뛰기 버튼, 같은 탭에서는 한 번만, 메뉴와 옷장 버튼은 그 자리에서 다시 열기, 보는 동안 마을 그리기와 음악은 쉼 |
 | 보물찾기 | Claude | 마을을 걸으며 코인 줍기(하루 30개), 숨은 보물 상자(하루 3개), 방향을 알려 주는 보물찾기 메뉴(treasure54). 사람마다 따로 나오고 실시간 신호는 안 씀. 하루 한도는 기기에 저장. 시험: tests/treasure.py |
 | 가구와 동물 | Claude | 새 가구 26가지(more54), 상자 모서리 둥글게(round54), 매일 5가지씩 바뀌는 상점(stock54, 한국 날짜 기준), 동물 9종 새 모델과 3D 그림(petModel, petIcon). 서버에는 calitown-furniture54.sql 을 먼저 실행해야 새 가구를 살 수 있음. 시험: tests/shop.py |
+| 이층집 | Claude | 할아버지에게 1,500코인으로 증축(houseUp54), 방 안 계단을 걸어서 2층으로(stairs54, stairWalk54, floor54), 꾸미기에 1층/2층 단추(층마다 36개), 계단 자리에 있던 가구는 보관함으로. 서버에는 calitown-stairs54.sql 을 먼저 실행해야 증축할 수 있음. 시험: tests/stairs.py |
 
 운영 DB 변경 이력
 - 초기 calitown_setup → upgrade.sql(ct_block, ct_places, ct_stock, ct_receipts, ct_earn 상한) → 3.1 메시지(ct_mail31 스키마) → 5.1 리빙(living51 스키마)
