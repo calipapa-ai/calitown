@@ -3305,8 +3305,8 @@ $('bMenu').onclick=()=>menu.classList.toggle('on');
  if(ctx.state!=='running')ctx.resume().catch(()=>{});
  if(!source){
  loading=true;
- const buffer=await read44('winter-bgm.mp3?v=53',buf=>ctx.decodeAudioData(buf));
- source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.loopStart=.15;source.loopEnd=.15+64*3*60/112;/* 5.3: 파일 앞뒤 여유를 빼고 64마디만 이어 돌린다 */source.connect(volume);source.start(0,.3)
+ const buffer=await read44('winter-bgm.mp3?v=54',buf=>ctx.decodeAudioData(buf));
+ source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.loopStart=.15;source.loopEnd=.15+110669/960;/* 5.4: 캐럴 메들리 한 바퀴(tools/make-bgm-xmas.py 가 찍는 loop 초). 파일 앞뒤 여유는 빼고 돌린다 */source.connect(volume);source.start(0,.3)
  }
  sync()
  }catch{failed=true;row.querySelector('strong').textContent='재생 불가'}finally{loading=false}
