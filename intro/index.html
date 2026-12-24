@@ -113,7 +113,7 @@ function show(ids,{loop=false,rate=1}={}){
 const ended=v=>new Promise(r=>{const t=setTimeout(r,((v.duration||6)+4)*1000);v.onended=()=>{clearTimeout(t);r()}});
 
 /* 소리 */
-const bgm=new Audio('bgm.mp3');bgm.loop=true;bgm.volume=.5;let ac=null,quiet=false;
+const bgm=new Audio('../winter-bgm.mp3?v=54');bgm.loop=true;bgm.volume=.5;let ac=null,quiet=false;
 function tone(f,d=.25,w='triangle',g=.12,when=0){if(!ac||quiet)return;const t=ac.currentTime+when,o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(f,t);a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
 const chime=(...n)=>n.forEach((f,i)=>tone(f,.5,'triangle',.11,i*.09));
 function wake(){try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch{}if(!quiet)bgm.play().catch(()=>{})}
