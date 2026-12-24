@@ -29,7 +29,7 @@ async def main():
             assert len(r['rows']) == 3 and '코인이 없어' in r['coin'] and not errs and await A.evaluate("()=>!document.body.classList.contains('field45')")
         async def duo():
             ctx = await b.new_context(viewport={'width': 390, 'height': 780}); errs = []
-            await ctx.add_init_script(JIT + init_script({'A': player('aaaaaaaaaa', '테스트'), 'B': player('bbbbbbbbbb', '코돌이')}))
+            await ctx.add_init_script(JIT + NODRAW + init_script({'A': player('aaaaaaaaaa', '테스트'), 'B': player('bbbbbbbbbb', '코돌이')}))
             A, B = [await open_game(ctx, k, errs, 'ice-test.html') for k in 'AB']; await A.wait_for_timeout(4000)
             await click(A, '#athMenu45'); await click(A, '#ice45'); await A.wait_for_timeout(200); await A.screenshot(path='tests/out/ice-menu2.png'); await click(A, '#create45'); await B.wait_for_timeout(2600)
             await click(B, '#athMenu45'); await click(B, '#accept45')

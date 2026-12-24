@@ -5,6 +5,10 @@ ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore
         "--enable-precise-memory-info", "--js-flags=--expose-gc"]
 NOISE = ('agent-proxy', 'open-meteo')
 
+# 창 두 개를 띄우면 느린 컴퓨터에서는 그리느라 화면이 굳어 시간이 넘는다. 규칙과 신호만 볼 때는 그리기를 끈다.
+NODRAW = ("for(const C of [WebGL2RenderingContext,WebGLRenderingContext])for(const f of ['drawElements','drawArrays','drawElementsInstanced',"
+          "'drawArraysInstanced'])if(C.prototype[f])C.prototype[f]=()=>{};")
+
 def player(pid, name, zone='0-1', **look):
     base = {"id": pid, "secret": "s" * 20, "name": name, "homeZone": zone, "hair": "short", "hairC": "#6b3e22",
             "skin": "#ffe0c8", "top": "#2f7cf6", "bot": "#1d3f8f", "hat": "none"}

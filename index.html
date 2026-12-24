@@ -1148,6 +1148,7 @@ function lightShader43(s,actor=false){
      for(int j=0;j<6;j++){
        vec4 L=light43[j];vec3 off=L.xyz-place43;
        float dd=dot(off,off),fall=max(0.,1.-dd*.009);
+       if(fall<=0.)continue;
        glow43+=L.w*fall*fall/(1.+dd*.067);
        ${actor?'':`if(sky43.y>.01){
         vec3 h=normalize(cam43+normalize(off));
@@ -2512,7 +2513,9 @@ const land38=(()=>{
    const src=model(k),ins=new THREE.InstancedMesh(src.geometry,src.material,list.length);
    ins.receiveShadow=true;ins.frustumCulled=false;
    list.forEach(([a,b,s,ang],i)=>{m4.makeRotationY(ang);m4.scale(V.set(s,s,s));m4.setPosition(a,groundY38(a,b),b);ins.setMatrixAt(i,m4)});
-   root.add(ins);wild.push({ins,x,z,k,list})
+   // 5.4: 묶음 전체를 감싸는 상자. 나무 키와 잎 너비만큼 넉넉하게 잡는다.
+   const box54=new THREE.Box3();for(const [a,b,s] of list){const y=groundY38(a,b),w=3.2*s;box54.expandByPoint(V.set(a-w,y-1,b-w));box54.expandByPoint(V.set(a+w,y+8*s,b+w))}
+   root.add(ins);wild.push({ins,x,z,k,list,box54})
   }
   for(let i=0;i<3;i++){
    const g=new THREE.Group(),body=M(i===0?0xf5eee1:0xf9c542),ink=M(0x23323e);
@@ -2548,7 +2551,8 @@ const land38=(()=>{
   }
   sync()
  }
- function tick(p,t){
+ const sight54=new THREE.Frustum(),lens54=new THREE.Matrix4();
+ function tick(p,t,eye=cam){
   if(!p)return;
   const active=layout38&&!inRoom&&!busRide37.on;
   root.visible=active;
@@ -2556,10 +2560,13 @@ const land38=(()=>{
    const u=water38.uniforms;u.t.value=t;u.night.value=nightF;
    for(const m of fire)m.emissive.copy(warm).multiplyScalar(.85*nightF);
    for(const g of beds)g.visible=Math.hypot(g.position.x-p.x,g.position.z-p.z)<100;
-   for(const {ins,x,z,k,list} of wild){
+   eye.updateMatrixWorld();sight54.setFromProjectionMatrix(lens54.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
+   for(const {ins,x,z,k,list,box54} of wild){
     ins.visible=Math.abs(x-p.x)<[42,58,85][level38]&&Math.abs(z-p.z)<[42,58,85][level38];
     if(!ins.visible)continue;
     ins.castShadow=level38>0&&Math.abs(x-p.x)+Math.abs(z-p.z)<34;
+    // 화면 밖이면 그리지 않는다. 가까운 묶음은 그림자가 화면에 들어올 수 있어서 남긴다.
+    if(!ins.castShadow&&!sight54.intersectsBox(box54)){ins.visible=false;continue}
     if(k==='tree'){
      const fine44=detail44&&winter&&Math.hypot(x-p.x,z-p.z)<(plus38?39:24);
      const design44=fine44?models44.FirLite:model('tree');
@@ -3715,12 +3722,14 @@ function connect(){
    .subscribe(s=>{if(ch!==c)return;if(s==='SUBSCRIBED'){online=true;retry=0;track();status();refreshTown()}
     else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(s)){online=false;status();setTimeout(()=>{if(ch===c)connect()},Math.min(30000,2000*2**retry++))}})
  }catch{online=false;status()}}
-let lastSent=0,lastPos='',lastXZ52=null,lastV52=false;
+let lastSent=0,lastPos='',lastXZ52=null,lastV52=false,spot54=null,still54=0;
 function sendMove(force){const p=people.get(me.id);if(!p)return;const now=performance.now();
  const k=[p.x.toFixed(1),p.z.toFixed(1),p.ry.toFixed(1),p.sit].join('/'),gap=Math.max(sport45?.shared53()?2000:sport45?.fast49()?600:0,moveGap52());
+ // 5.4: 반올림한 자리가 같아도 걷는 중일 수 있다. 0.05초 동안 거의 안 움직였을 때만 멈춤으로 알린다.
+ if(!spot54||Math.hypot(p.x-spot54[0],p.z-spot54[1])>.015){spot54=[p.x,p.z];still54=now}
  let stop=false;
  if(!force){
-  if(k===lastPos){if(!lastV52)return;stop=true}
+  if(k===lastPos){if(!lastV52||now-still54<50)return;stop=true}
   else if(now-lastSent<gap)return
  }
  let vx=0,vz=0;
@@ -4675,9 +4684,15 @@ function lantern(x,z){if(!freeSpot(x,z,.8))return;const g=new THREE.Group();g.po
  if(winter)add(new THREE.SphereGeometry(.32,10,6,0,Math.PI*2,0,Math.PI/2),M(0xffffff),0,4.02,0,g,false).scale.set(1,.45,1);
  fuse(g);solids.push({x,z,r:.3})}
 function snowPile(x,z,s){if(!freeSpot(x,z,1.4*s))return;const m=M(winter?0xf4f8fc:0x6fbf5a);for(let k=0;k<3;k++){const b=add(new THREE.SphereGeometry(.9*s*(1-k*.22),12,8,0,Math.PI*2,0,Math.PI/2),m,(k-1)*.7*s,0,(k%2)*.4*s,S);b.scale.y=.55}}
+// 구슬 10개를 한 덩어리로 만들어 모든 소나무가 같이 쓴다.
+const beads54=(()=>{const cs=[0xff5f5f,0xffd35a,0x7fc4ff,0xff8fb1].map(c=>new THREE.Color(c)),pos=[],col=[],idx=[];
+ for(let i=0;i<10;i++){const y=1.1+i*.22,a=i*2.4,r=(3.9-y)*.42,b=new THREE.SphereGeometry(.07,6,4).translate(Math.cos(a)*r,y,Math.sin(a)*r),n=pos.length/3,v=b.attributes.position;
+  pos.push(...v.array);for(let j=0;j<v.count;j++)cs[i%4].toArray(col,col.length);for(const k of b.index.array)idx.push(k+n)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
+ return{g,m:new THREE.MeshBasicMaterial({vertexColors:true})}})();
 function pine(x,z,s=1){if(!freeSpot(x,z,1.5*s))return;const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);S.add(g);
  add(new THREE.CylinderGeometry(.18,.24,.8,6),M(0x8a5a3b),0,.4,0,g);[[1.4,1.6,1.4],[1.1,1.4,2.3],[.75,1.2,3.1]].forEach(([r,h,y])=>{add(new THREE.ConeGeometry(r,h,8),M(0x2e8a5a),0,y,0,g);if(winter)add(new THREE.ConeGeometry(r*.72,h*.35,8),M(0xffffff),0,y+h*.33,0,g,false)});
- const cs=[0xff5f5f,0xffd35a,0x7fc4ff,0xff8fb1];for(let i=0;i<10;i++){const y=1.1+i*.22,a=i*2.4,r=(3.9-y)*.42;add(new THREE.SphereGeometry(.07,6,4),new THREE.MeshBasicMaterial({color:cs[i%4]}),Math.cos(a)*r,y,Math.sin(a)*r,g,false)}
+ add(beads54.g,beads54.m,0,0,0,g,false);
  fuse(g);props38.Fir??=g;solids.push({x,z,r:.9*s})}
 { // 집 사이 빈 틈
  const gaps=[[-21,42],[21,42],[-21,58],[21,58],[-21,74],[21,74]];
@@ -6145,7 +6160,7 @@ function picture37(){if(play38.block())return;
    const dist=Math.min(19,Math.max(camD,7.9));
    shot.position.set(p.x+Math.sin(camA)*dist,4.6,p.z+Math.cos(camA)*dist);shot.lookAt(p.x,1.63,p.z)
   }
-  R.render(S,shot);
+  land38.tick(p,performance.now()/1000,shot);R.render(S,shot);
   const c=document.createElement('canvas'),src=R.domElement,w=c.width=src.width,h=c.height=src.height;
   const g=c.getContext('2d');g.drawImage(src,0,0);
   const s=Math.max(10,Math.min(w,h)*.036);g.font='bold '+s+'px system-ui';g.fillStyle='#132e43aa';
@@ -6298,7 +6313,7 @@ const gfx38=(()=>{
   if(!enabled)return;
   eye43.value.copy(cam.position);
   sky43.value.set(nightF,WX.kind==='storm'||WX.kind==='rain'?1:.08,now*.001);
-  if(now-lastLights43>=125||now<=lastLights43){
+  if(nightF>.01&&(now-lastLights43>=125||now<=lastLights43)){
    lastLights43=now;nearLamps43.length=0;
    const put=(x,y,z,k)=>{const d=(x-p.x)**2+(z-p.z)**2;if(d<1024)nearLamps43.push({x,y,z,k,d})};
    for(const m of lampPools37){const v=m.parent.position;put(v.x,4.43,v.z,1.65)}
@@ -6516,8 +6531,9 @@ const gfx38=(()=>{
   const geo=new THREE.BufferGeometry();
   geo.setIndex(idx);geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();canopy38=geo;return geo
  }
+ let relief54=null;
  function floorArt38(){
-  const relief38=tex(512,512,(c,w,h)=>{
+  relief54??=tex(512,512,(c,w,h)=>{
    c.fillStyle='#303030';c.fillRect(0,0,w,h);
    for(let y=0;y<12;y++)for(let x=-1;x<8;x++){
     const X=x*64+y%2*32,Y=y*h/12;
@@ -6526,8 +6542,8 @@ const gfx38=(()=>{
     }
    }
   },4);
-  relief38.encoding=THREE.LinearEncoding;
-  const mat=new THREE.MeshPhongMaterial({map:stoneT,bumpMap:relief38,bumpScale:.051,color:0xf6f3f2,specular:0x191720,shininess:19});
+  relief54.encoding=THREE.LinearEncoding;
+  const mat=new THREE.MeshPhongMaterial({map:stoneT,bumpMap:relief54,bumpScale:.051,color:0xf6f3f2,specular:0x191720,shininess:19});
   return mat
  }
  function ao38(){
@@ -6669,18 +6685,16 @@ const gfx38=(()=>{
    }`});
   const points=new THREE.Points(geo,mat);fountain.add(points);return points
  }
- let trimTree38=null;
  function embellish38(){
   if(plus38){
    tiles38??=makeInlay38();
    if(active){brass38??=makeBrass38();lace38??=makeLace38();petals38??=makeFlowers38();gleams38??=glints38()}
   }
-  for(const e of [brass38,lace38,trimTree38,gleams38,...(petals38||[])])if(e)e.visible=!!active&&plus38
+  for(const e of [brass38,lace38,gleams38,...(petals38||[])])if(e)e.visible=!!active&&plus38
  }
  function shine38(now,p){
   if(!active||!brass38)return;
   const d=p.x*p.x+p.z*p.z;
-  if(trimTree38)trimTree38.visible=!inRoom&&grade38<2&&p.x*p.x+(p.z+17)**2<2025;
   brass38.visible=!inRoom&&d<1764;lace38.visible=brass38.visible&&grade38<3;
   gleams38.visible=brass38.visible&&d<676&&grade38<2;
   if(gleams38.visible){
@@ -6775,12 +6789,12 @@ const gfx38=(()=>{
   catch(e){cache.delete(i);if(id===token)swap(null)}
   if(id===token){ready=true;if(i===2&&active)atelier44()}
  }
- function apply(i){
+ function apply(i,grade=0){
   detail44=false;level38=i;reduced31=i===0;crowd31.quality(i>0);
   ultra38=['max','plus','ultra'].includes(pref)&&i===2;max43=ultra38&&pref==='max';plus38=max43||ultra38&&pref==='plus';
   choose.lastChild.textContent=max43?'울트라 MAX':plus38?'울트라+':ultra38?'울트라':['max','plus','ultra'].includes(pref)?'보호 · '+names[i]:pref==='auto'?'자동 · '+names[i]:'화질 · '+names[i];
   choose.setAttribute('aria-label','화질 '+choose.lastChild.textContent+' 바꾸기');
-  grade38=0;slow38=fast38=0;since=frames=prev=at38=frames38=0;delete choose.dataset.fps;
+  grade38=grade;slow38=fast38=0;since=frames=prev=at38=frames38=0;delete choose.dataset.fps;
   setRatio38();
   const box38=plus38?27:ultra38?31:45;
   Object.assign(sun.shadow.camera,{left:-box38,right:box38,top:box38,bottom:-box38});
@@ -6807,7 +6821,8 @@ const gfx38=(()=>{
    if(since>=1500){
     const rate38=frames*1000/since,rough54=late54/frames;since=frames=late54=0;
     slow38=rate38<(ultra38?30:22)?slow38+2:rate38<(ultra38?46:28)||ultra38&&rough54>.1?slow38+1:0;
-    fast38=rate38>54&&rough54<.04?fast38+1:0;
+    // 절약은 일부러 30장면만 그리니까, 그 속도를 꾸준히 지키면 여유가 있는 것으로 본다.
+    fast38=rate38>(level38?54:27)&&rough54<.04?fast38+1:0;
     if(slow38>=2){
      // 올리자마자 다시 느려졌으면, 다음에는 더 오래 지켜본 뒤에 올린다.
      slow38=fast38=0;need54=now-raised54<20000?Math.min(80,need54*2.5):need54;
@@ -6817,7 +6832,7 @@ const gfx38=(()=>{
      hold54=now+700
     }else if(fast38>=need54&&(grade38>0||!ultra38)){
      fast38=0;raised54=now;hold54=now+700;
-     if(!ultra38){apply(level38+1);if(ultra38){grade38=2;setRatio38();applyArt38()}}
+     if(!ultra38)apply(level38+1,level38===1?2:0);
      else{grade38--;setRatio38();applyArt38()}
     }
    }
@@ -7894,6 +7909,7 @@ sport45=(()=>{
   if(visual.backKey49===key||!w||!h)return;
   const k=Math.min(R.getPixelRatio(),1.25,Math.sqrt(850000/(w*h)));
   const rt=new THREE.WebGLRenderTarget(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)),{encoding:THREE.sRGBEncoding,generateMipmaps:false,minFilter:THREE.LinearFilter});
+  land38.tick(people.get(me.id),performance.now()/1000);
   const restore=new Map(),show=(o,on)=>{if(o&&!restore.has(o)){restore.set(o,o.visible);o.visible=on}};
   for(const p of people.values()){show(p.g,false);for(const pet of p.pet)show(pet.g,false)}
   show(campus38,true);show(school,true);

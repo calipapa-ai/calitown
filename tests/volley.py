@@ -3,7 +3,7 @@
 import asyncio, sys
 from pathlib import Path
 from playwright.async_api import async_playwright
-from common import ARGS, player, init_script, open_game
+from common import *
 PAGE = sys.argv[1] if len(sys.argv) > 1 else 'test.html'
 OUT = Path(__file__).parent / 'out'
 src = (OUT / PAGE).read_text(encoding='utf-8')
@@ -22,7 +22,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
         ctx = await b.new_context(viewport={'width': 320, 'height': 480})
-        await ctx.add_init_script(JIT); await ctx.add_init_script(init_script({'A': player('aaaaaaaaaa', '테스트'), 'B': player('bbbbbbbbbb', '코돌이')}))
+        await ctx.add_init_script(JIT); await ctx.add_init_script(NODRAW + init_script({'A': player('aaaaaaaaaa', '테스트'), 'B': player('bbbbbbbbbb', '코돌이')}))
         errs = []; A = await open_game(ctx, 'A', errs, 'v-' + PAGE); B = await open_game(ctx, 'B', errs, 'v-' + PAGE)
         await A.wait_for_timeout(5000)
         until = lambda q, f, ms=20000: q.wait_for_function(f, timeout=ms, polling=200)

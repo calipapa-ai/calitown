@@ -29,7 +29,7 @@ async def main():
             assert await A.evaluate("()=>!document.body.classList.contains('field45')")
         async def duo():
             ctx = await b.new_context(viewport={'width': 390, 'height': 780}); errs = []
-            await ctx.add_init_script(JIT + init_script({'A': player('aaaaaaaaaa', '테스트'), 'B': player('bbbbbbbbbb', '코돌이')}))
+            await ctx.add_init_script(JIT + NODRAW + init_script({'A': player('aaaaaaaaaa', '테스트'), 'B': player('bbbbbbbbbb', '코돌이')}))
             A = await open_game(ctx, 'A', errs, 'paint-test.html'); B = await open_game(ctx, 'B', errs, 'paint-test.html'); await A.wait_for_timeout(4000)
             await click(A, '#athMenu45'); await click(A, '#paint45'); await A.wait_for_timeout(200); await A.screenshot(path='tests/out/paint-menu2.png'); await click(A, '#create45')
             await B.wait_for_timeout(2600); await click(B, '#athMenu45'); await click(B, '#accept45'); await A.wait_for_timeout(1500); await click(A, '#start45')
