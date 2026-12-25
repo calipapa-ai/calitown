@@ -2312,8 +2312,13 @@ function riverX38(z){
 }
 function half38(z){const slope=riverX38(z+.5)-riverX38(z-.5);return 5.1*Math.sqrt(1+slope*slope)}
 function deckY38(b,x){const u=(x-b.x)/8;return Math.abs(u)>1?0:b.h*(1-u*u)**2+.042}
+// 마을 공사로 놓은 다리(work54)만 여기 들어 있다. 거의 늘 비어 있다.
+const decks54=[];
 function groundY38(x,z){
  if(x>200)return stairY54(x,z);
+ if(decks54.length){const y=work54.lift(x,z);if(y)return y}
+ return baseY38(x,z)}
+function baseY38(x,z){
  if(!layout38)return 0;
  for(const b of crossings38)if(Math.abs(z-b.z)<=b.w+.02&&Math.abs(x-b.x)<=8)return deckY38(b,x);
  for(const [a,b,w,d,h] of rises38){
@@ -3025,6 +3030,12 @@ const local={
  async ct_shop({p_id,p_secret,p_shop}){const d=lget();const r=this.row(d,p_id,p_secret);if(p_shop&&!this.free(d,p_id,p_shop.lot))throw'lot_taken';r.shop=p_shop;lput(d);return st(r)},
  async ct_closet54({p_id,p_secret,p_k,p_price}){const d=lget(),r=this.row(d,p_id,p_secret),own=r.closet54||=[];if(p_k){const v=DRESS54.find(v=>v[1]===p_k);if(!v||v[2]!==p_price)throw'changed51';if(own.includes(p_k))throw'have54';if(r.coins<v[2])throw'no_coins';r.coins-=v[2];own.push(p_k);localStorage.setItem(LK,JSON.stringify(d))}return{coins:r.coins,items:own}},
  async ct_ride54({p_id,p_secret,p_k,p_c,p_plate,p_price}){const d=lget(),r=this.row(d,p_id,p_secret),own=r.ride54||=[];if(p_k){if(!/^#[0-9a-f]{6}$/.test(p_c||'')||!/^[0-9가-힣]{0,8}$/.test(p_plate||''))throw'plate54';const v=RIDES54.find(v=>v[0]===p_k),o=own.find(o=>o.k===p_k);if(p_price==null){if(!o)throw'none54';o.c=p_c;o.p=p_plate||''}else{if(!v||v[2]!==p_price)throw'changed51';if(o)throw'have54';if(r.coins<v[2])throw'no_coins';r.coins-=v[2];own.push({k:p_k,c:p_c,p:p_plate||''})}localStorage.setItem(LK,JSON.stringify(d))}return{coins:r.coins,items:own}},
+ async ct_work54({p_id,p_secret,p_op,p_zone,p_k,p_x,p_z,p_r,p_n,p_price}){const d=lget(),r=this.row(d,p_id,p_secret),T=new Date(Date.now()+324e5).toISOString().slice(0,10);let all=d.work54||[];const busy=all.some(w=>w.zone===p_zone&&w.st==='build'&&w.built>=T),own=all.find(w=>w.o===p_id&&(w.st!=='build'||w.built>=T));
+  if(p_op==='order'){if(p_price!==500)throw'changed51';if((r.house?.zone||p_zone)!==p_zone||!r.house)throw'live54';if(own)throw'mine54';if(busy)throw'busy54';if(all.filter(w=>w.zone===p_zone).length>11)throw'full54';if(r.coins<500)throw'no_coins';r.coins-=500;all.push({id:Date.now(),zone:p_zone,o:p_id,k:p_k,st:'plan'})}
+  if(p_op==='set'){if(!own||own.st==='build')throw'none54';Object.assign(own,{st:'set',x:p_x,z:p_z,r:p_r})}
+  if(p_op==='start'){if(own?.st!=='set')throw'none54';if(busy)throw'busy54';own.st='build';own.built=T}
+  if(p_op==='remove')all=all.filter(w=>!(w.id===p_n&&w.o===p_id&&w.st==='build'&&w.built<T));
+  d.work54=all;localStorage.setItem(LK,JSON.stringify(d));const m=all.find(w=>w.o===p_id&&(w.st!=='build'||w.built>=T))||null;return{coins:r.coins,mine:m,full:all.filter(w=>w.zone===p_zone).length>11,works:all.filter(w=>w.zone===p_zone&&w.x!=null).map(w=>({...w,n:d.p[w.o]?.name,s:w.st==='set'?'set':w.built<T?'done':'build'}))}},
  async ct_park54({p_id,p_secret,p_op,p_zone,p_spot,p_k,p_price}){const d=lget(),r=this.row(d,p_id,p_secret),t=Date.now();let all=(d.park54||[]).filter(v=>v.ends>t);if(p_op==='in'){if(p_price!==5)throw'changed51';if(!r.ride54?.some(v=>v.k===p_k))throw'none54';if(all.some(v=>v.o===p_id))throw'parked54';if(r.coins<5)throw'no_coins';if(all.some(v=>v.z===p_zone&&v.s===p_spot))throw'spot54';r.coins-=5;all.push({z:p_zone,s:p_spot,o:p_id,k:p_k,ends:t+6e5})}if(p_op==='out')all=all.filter(v=>v.o!==p_id);d.park54=all;localStorage.setItem(LK,JSON.stringify(d));const L=v=>Math.ceil((v.ends-t)/1000),m=all.find(v=>v.o===p_id);return{coins:r.coins,mine:m?{z:m.z,s:m.s,k:m.k,left:L(m)}:null,cars:all.filter(v=>v.z===p_zone).map(v=>{const w=d.p[v.o]?.ride54?.find(w=>w.k===v.k);return{s:v.s,o:v.o,n:d.p[v.o]?.name,k:v.k,c:w?.c,p:w?.p,left:L(v)}})}},
  async ct_wear({p_id,p_secret,p_look}){const d=lget();const r=this.row(d,p_id,p_secret);r.look=p_look;lput(d);return st(r)},
  async ct_bag_add({p_id,p_secret,p_items}){const d=lget();const r=this.row(d,p_id,p_secret);for(const it of p_items||[])if(it.k==='coupon')r.bag.push({u:uid(),k:'coupon',id:it.id,g:it.g,label:it.label});lput(d);return st(r)},
@@ -3423,9 +3434,9 @@ function tButtons(list){const b=$('tBody');b.innerHTML='';for(const [t,fn,cls] o
 function tBody(el){const b=$('tBody');b.innerHTML='';b.append(el)}
 const closeTalk=()=>{$('talk').hidden=true;clearInterval(typing)};
 function talkMain(first){
- $('tWho').textContent='슈투름바그너 할아버지';$('talk').hidden=false;grampsSay('좋은 날이구나.');
- tSay(first?'좋은 날이구나. 무슨 일로 왔니?':'또 도와줄 일이 있니?');
- tButtons([['집 공사 문의',houseBuild],...(my.house&&!my.house.up54?[[my.house.apt54?'우리 층 이층 공사':'이층집 증축',houseUp54,'gd']]:[]),['아파트 짓기 · 입주하기',()=>flats54.talk(),'gd'],['집 이주 문의',houseMove],['가게 차리기 문의',shopOpen],['그냥 왔어요',()=>{closeTalk();grampsSay('허허, 언제든 오렴.')}]])}
+ $('tWho').textContent='슈투름바그너 할아버지';$('talk').hidden=false;const news54=work54.news();grampsSay(news54?'다 완성했단다!':'좋은 날이구나.');
+ tSay(news54||(first?'좋은 날이구나. 무슨 일로 왔니?':'또 도와줄 일이 있니?'));
+ tButtons([['집 공사 문의',houseBuild],['마을 공사 문의',()=>work54.talk(),'gd'],...(my.house&&!my.house.up54?[[my.house.apt54?'우리 층 이층 공사':'이층집 증축',houseUp54,'gd']]:[]),['아파트 짓기 · 입주하기',()=>flats54.talk(),'gd'],['집 이주 문의',houseMove],['가게 차리기 문의',shopOpen],['그냥 왔어요',()=>{closeTalk();grampsSay('허허, 언제든 오렴.')}]])}
 // 땅 고르는 지도
 function lotMap(kind,cur,onPick){
  const root=document.createElement('div');root.className='lots38';
@@ -3780,7 +3791,7 @@ function connect(){
    .on('broadcast',{event:'sport45'},({payload})=>{if(ch===c)sport45.receive(payload)})
    .on('broadcast',{event:'tag38'},({payload})=>{if(ch===c)play38.receive(payload)})
    .on('broadcast',{event:'study37'},({payload})=>{if(ch===c)school37.receive(payload)})
-   .on('broadcast',{event:'act'},({payload:p})=>{const u=p&&people.get(p.id);if(!u)return;if(p.a==='jump'&&u.y<.01){u.sit=false;u.vy=8.45};if(p.a==='wave')u.wave=2.2;if(p.a==='face32')react32(u,p.mood);if(p.a==='heart')petHeart(u.id);if(p.a==='ride')ride54.hear(u,p.v);if(p.a==='horn')ride54.heard(u);if(p.a==='park')park54.see(300+Math.random()*900)})
+   .on('broadcast',{event:'act'},({payload:p})=>{const u=p&&people.get(p.id);if(!u)return;if(p.a==='jump'&&u.y<.01){u.sit=false;u.vy=8.45};if(p.a==='wave')u.wave=2.2;if(p.a==='face32')react32(u,p.mood);if(p.a==='heart')petHeart(u.id);if(p.a==='ride')ride54.hear(u,p.v);if(p.a==='horn')ride54.heard(u);if(p.a==='work')work54.see(300+Math.random()*900);if(p.a==='park')park54.see(300+Math.random()*900)})
    .on('broadcast',{event:'town'},()=>{clearTimeout(townT);townT=setTimeout(refreshTown,300)})
    .on('broadcast',{event:'interior51'},({payload})=>living51.incoming(payload))
    .on('broadcast',{event:'sold'},async({payload:p})=>{if(p?.to!==me.id)return;const u=people.get(p.id);note((u?.name||'친구')+'가 내 가게에서 '+clean(p.t,30)+'을(를) 샀어!');toast('내 가게에서 물건이 팔렸어!');try{setMy(await api('ct_me'));resheet()}catch{}})
@@ -4784,7 +4795,7 @@ function bunnyTick(dt,t,mine){for(const b of bunnies){const u=b.g.userData;b.wai
  if(mv&&Math.sin(b.ph)>.95&&winter)footstep(b.x,b.z,b.ry,1)}}
 
 function lifeTick(dt,t,mine){
- avenue37.step(dt,t,mine);snow53.step(dt,t,mine);treasure54.step(dt,t,mine);ride54.step(dt,t,mine);nav54.step(dt,mine);signal54.step(dt,mine);park54.step(mine);
+ avenue37.step(dt,t,mine);snow53.step(dt,t,mine);treasure54.step(dt,t,mine);ride54.step(dt,t,mine);nav54.step(dt,mine);signal54.step(dt,mine);park54.step(mine);work54.step(dt,mine);
  smokeTick(dt);bunnyTick(dt,t,mine);
  // 눈송이
  if(fluff.visible){const by54=busRide37.at54||mine,cx=by54?by54.x:0,cz=by54?by54.z:0;fluff.position.set(cx,busRide37.at54?0:groundY38(cx,cz),cz);for(let i=0;i<fluffN;i++){let y=fluffP[i*3+1]-dt*(.7+(i%7)*.08);fluffP[i*3]+=Math.sin(t*.6+i)*dt*.35;if(y<0)y+=22;fluffP[i*3+1]=y}fluffG.attributes.position.needsUpdate=true}
@@ -10018,7 +10029,7 @@ const signal54=(()=>{
    else if(waited>.8){toast('신호를 잘 지켰어! 최고 운전사!');haptic47('win')}
    waited=0}
   if(!road||a>16)waited=0;was=road?a:0}
- return{step,phase}
+ return{step,phase,bulbs,walk}
 })();
 
 // 5.4 • 마을 주차장. 여섯 칸, 10분에 5코인. 세워 둔 차는 서버(living51.park54)에 있고 그 동네 모두에게 보인다. 시간이 끝나면 저절로 집으로 간다.
@@ -10213,8 +10224,192 @@ const nav54=(()=>{
   box.showModal();look();if(matchMedia('(pointer: fine)').matches)field.focus();else box.querySelector('header button').blur()}
  box.onclose=()=>{turn++;clearTimeout(wait);size()};
  menu.insertBefore(item38('navMenu54','길 찾기',icon,()=>open()),$('store51'));
- return{open,start,stop,guess,names,find,cross,step(dt,p){step(dt,p);const show=!!ride54.riding&&!target;if(btn.classList.contains('on')!==show)btn.classList.toggle('on',show)},get crossing(){return crossing},get target(){return target},get path(){return path},get at(){return at}}
+ return{road,open,start,stop,guess,names,find,cross,step(dt,p){step(dt,p);const show=!!ride54.riding&&!target;if(btn.classList.contains('on')!==show)btn.classList.toggle('on',show)},get crossing(){return crossing},get target(){return target},get path(){return path},get at(){return at}}
 })();
+
+// 5.4 • 할아버지 마을 공사. 설계도를 사서(500코인) 자리를 정하고 할아버지에게 말하면 다음 날(한국 시간 자정) 완성된다.
+// 자료는 서버(living51.work54)에 있고 그 동네 모두에게 보인다. 크기는 calitown-work54.sql 의 size54 와 같아야 한다.
+const work54=(()=>{
+ const PRICE=500,KINDS=[['river','강',20,7],['bridge','다리',11,9],['tunnel','터널',11,8],['signal','신호등',2,2],['lake','호수',16,12],['park','공원',14,12]],info=k=>KINDS.find(v=>v[0]===k);
+ // 받침이 있으면 '을/이', 없으면 '를/가'
+ const eul=k=>info(k)[1]+(k==='bridge'||k==='lake'?'를':'을'),ga=k=>info(k)[1]+(k==='bridge'||k==='lake'?'가':'이');
+ const size=(k,r)=>{const v=info(k);return r%2?[v[3],v[2]]:[v[2],v[3]]},turn=(r,x,z)=>[[x,z],[z,-x],[-x,-z],[-z,x]][r];
+ const tone=c=>new THREE.Color(c).convertSRGBToLinear(),C=c=>M(tone(c));
+ let rows=[],mine=null,full=false,got='',timer=0,day='',busyW=false,placing=null,ghost=null,ghostKey='',okAt=0;const shown=new Map();
+ const seoul=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
+ const good=w=>w&&info(w.k)&&Number.isInteger(w.x)&&Number.isInteger(w.z)&&w.r>=0&&w.r<4&&['set','build','done'].includes(w.s);
+
+ // ---- 만들기 (가운데가 0,0) ----
+ const flat=(g,m,w,d,y,x=0,z=0)=>{const o=add(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),m,x,y,z,g,false);o.receiveShadow=true;return o};
+ const disc=(g,m,a,b,y,x=0,z=0,n=48)=>{const o=add(new THREE.CircleGeometry(1,n).rotateX(-Math.PI/2),m,x,y,z,g,false);o.scale.set(a,1,b);o.receiveShadow=true;return o};
+ const bankC=winter?0xf3f7fc:0xe9d6a4,waterC=0x46b4e6,rockC=0x9aa5b4;
+ function rocks(g,list){const m=C(rockC),s=C(0xffffff);for(const [x,z,q] of list){oval(g,m,x,.16*q,z,.5*q,.34*q,.42*q,16);if(winter)oval(g,s,x,.4*q,z,.34*q,.14*q,.29*q,14)}}
+ function reed(g,x,z){const m=C(0x4d9a5b),b=C(0x8a5a35);for(let i=0;i<4;i++){const a=x+Math.cos(i*2)*.2,c=z+Math.sin(i*2)*.2,h=1+i*.17;box3(g,m,a,h/2,c,.05,h,.05);oval(g,b,a,h+.12,c,.07,.2,.07,8)}}
+ function water(g,L,ends){
+  flat(g,C(bankC),L,6.5,.045);flat(g,C(waterC),L,5.1,.07);if(ends)for(const s of [-1,1]){disc(g,C(bankC),1.6,3.25,.047,s*(L/2-.4));disc(g,C(waterC),1.1,2.55,.072,s*(L/2-.4))}
+  const f=C(0xb9ecff);for(let i=0;i<L*.8;i++)flat(g,f,.7+(i*7%5)*.16,.07,.085,-L/2+.7+(i*3.7)%(L-1.4),-2+(i*1.63)%4)}
+ function sign(g,text,x,z,w=2.7,bg='#22456f'){const wood=C(0x9a6238);box3(g,wood,x,.75,z,.13,1.5,.13);box3(g,wood,x,1.62,z-.05,w+.16,.76,.09);plaque(g,text,w,.62,x,1.62,z+.01,bg,'#fff3cd')}
+ function done(w,g,extra){
+  const name=(clean(w.n,10)||'친구')+'네 '+info(w.k)[1];
+  if(w.k==='river'){water(g,18.4,true);rocks(g,[[-7.2,-2.7,1],[-3,2.8,.8],[2.2,-2.9,.9],[6.4,2.7,1.1],[8.6,-2.3,.8]]);reed(g,-5.4,2.7);reed(g,4.6,-2.8);sign(g,name,-8.4,3.2)}
+  if(w.k==='bridge'){
+   if(!extra.over){water(g,10.2,false);rocks(g,[[-4.6,-2.7,.9],[4.5,2.7,1]])}
+   const wood=C(0xc98552),dark=C(0x8a5230),red=C(0xd9524a),cream=C(0xfff0cf);
+   for(let i=0;i<18;i++){const z=-4.05+i*.476;box3(g,i%2?wood:C(0xbb7747),0,arch(z)-.09,z,3.7,.13,.46)}
+   for(const s of [-1,1]){let a=null;for(let i=0;i<=12;i++){const z=-3.9+i*.65,y=arch(z);if(a){const L=Math.hypot(.65,y-a);for(const [h,t] of [[1.05,.16],[.55,.1],[-.2,.24]]){const o=box3(g,h<0?dark:red,s*1.82,(y+a)/2+h,z-.325,.14,t,L+.05);o.rotation.x=-Math.atan2(y-a,.65)}}if(i%3===0){box3(g,red,s*1.82,y+.55,z,.2,1.25,.2);oval(g,cream,s*1.82,y+1.25,z,.17,.17,.17,14)}a=y}}
+   sign(g,name,3.7,3.5)}
+  if(w.k==='tunnel'){
+   const hill=new THREE.Group();hill.name='hill';g.add(hill);const out=new THREE.Shape();out.absellipse(0,0,5.4,5.9,0,Math.PI);out.closePath();const hole=new THREE.Path();hole.moveTo(-2.25,0);hole.lineTo(-2.25,2.1);hole.absarc(0,2.1,2.25,Math.PI,0,true);hole.lineTo(2.25,0);hole.closePath();
+   const ring=new THREE.Shape();ring.moveTo(-2.85,0);ring.lineTo(-2.85,2.1);ring.absarc(0,2.1,2.85,Math.PI,0,true);ring.lineTo(2.85,0);ring.closePath();
+   out.holes.push(hole);ring.holes.push(hole);const ex=(s,d,z,m)=>{const o=add(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:26}),m,0,0,z,hill);return o};
+   ex(out,6.4,-3.2,C(winter?0xf2f7fd:0x74c16a));for(const z of [-3.6,3.1])ex(ring,.5,z,C(0xc9b79c));
+   for(const s of [-1,1]){oval(hill,C(winter?0xffffff:0x5fae58),s*4.3,.9,0,1.3,1.4,3.1,20);oval(hill,C(0x3f8f63),s*3.4,5,-.6,.75,.95,.75,14);oval(hill,C(winter?0xffffff:0x57a877),s*3.4,5.8,-.6,.55,.6,.55,14)}
+   for(const s of [-1,1]){const p=new THREE.Group();p.rotation.y=s>0?0:Math.PI;hill.add(p);box3(p,C(0x22456f),0,5.05,3.52,4.1,.86,.12);plaque(p,name,3.9,.72,0,5.05,3.6,'#22456f','#fff3cd');fuse(p)}
+   fuse(hill);flat(g,C(0x8790a3),4.4,8,.05);for(let i=-1;i<2;i++)flat(g,C(0xffffff),.14,1.3,.07,0,i*2.4);const l=new THREE.MeshBasicMaterial({color:tone(0xffe08a)});for(const z of [-2,0,2])add(new THREE.BoxGeometry(.9,.1,.3),l,0,4.22,z,hill,false)}
+  if(w.k==='signal'){
+   const pole=C(0x5f7488),dark=C(0x3c4756),cream=C(0xffe6b0);oval(g,cream,0,.14,0,.42,.16,.42,18);box3(g,pole,0,2.5,0,.2,4.9,.2);box3(g,pole,0,4.86,1.35,.15,.15,2.8);box3(g,dark,0,4.6,2.35,.42,.86,2.12);box3(g,cream,0,5.1,2.35,.6,.1,2.3);box3(g,dark,0,2.3,.2,.62,1.15,.34);if(winter)oval(g,C(0xffffff),0,5.18,2.35,.36,.12,1.16,14);
+   const L=new THREE.Group();L.name='lamps';g.add(L);const b=(m,x,y,z,a,c,d)=>{const o=add(new THREE.SphereGeometry(1,16,12),m,x,y,z,L,false);o.scale.set(a,c,d)};
+   ['red','yellow','green'].forEach((k,i)=>{for(const s of [-1,1])b(signal54.bulbs[k].material,s*.2,4.6,1.68+i*.67,.09,.27,.27)});['red','green'].forEach((k,i)=>b(signal54.walk[k].material,0,2.58-i*.55,.39,.21,.21,.07))}
+  if(w.k==='lake'){
+   disc(g,C(bankC),7.9,5.9,.045);disc(g,C(waterC),7.1,5.1,.07);disc(g,C(0x329ed8),4.7,3.1,.08,.3,-.2);const f=C(0xb9ecff);for(let i=0;i<9;i++)flat(g,f,.9+(i%3)*.3,.08,.095,-5+i*1.2,-2.8+(i*2.3)%5.4);
+   const pad=C(0x4fae62),pink=C(0xff9fc0),y=C(0xffe07a);for(const [x,z] of [[-4.2,1.7],[-3.2,2.5],[4.4,-1.6],[3.5,2.6]]){oval(g,pad,x,.11,z,.6,.05,.52,18);oval(g,pink,x+.1,.24,z,.2,.14,.2,10);oval(g,y,x+.1,.36,z,.08,.07,.08,8)}
+   rocks(g,[[-6.9,-2.7,1.2],[6.6,3,1.1],[-1.4,-5.4,.9],[2.3,5.5,.8]]);reed(g,-7.2,1.4);reed(g,5.4,-4.2);reed(g,-4.6,-4.7);sign(g,name,-5.6,5.4);
+   const d=new THREE.Group();d.name='ducks';g.add(d);const white=C(0xfffdf5),bill=C(0xffa02e),ink=C(0x2b2d3a);for(const [i,q] of [1,.62,.62].entries()){const u=new THREE.Group();oval(u,white,0,.3,0,.42,.3,.62,18);oval(u,white,0,.52,-.55,.18,.16,.24,12);oval(u,white,0,.82,.42,.28,.28,.28,16);oval(u,bill,0,.76,.74,.13,.06,.16,10);for(const s of [-1,1]){oval(u,ink,s*.17,.9,.62,.04,.05,.04,8);oval(u,C(0xf0ead8),s*.38,.36,-.05,.1,.2,.4,12)}fuse(u);u.scale.setScalar(q);u.userData.i=i;d.add(u)}}
+  if(w.k==='park'){
+   const grass=C(winter?0xe6f1ee:0x86cf77),path=C(0xf1dcb4),wood=C(0xb5713f),white=C(0xfffaf0),red=C(0xf0605a),blue=C(0x4a9be8),yel=C(0xffcf4a);
+   flat(g,path,13.8,11.8,.045);for(const sx of [-1,1])for(const sz of [-1,1])flat(g,grass,5.5,4.5,.06,sx*3.7,sz*3.2);disc(g,path,2.5,2.5,.07);
+   for(const s of [-1,1]){for(let i=0;i<6;i++){box3(g,white,s*(1.7+i),.5,-5.7,.22,1,.12);box3(g,white,s*6.7,.5,-5.2+i*1.9,.12,1,.22)}box3(g,white,s*4.2,.62,-5.7,5.4,.13,.08);box3(g,white,s*6.7,.62,-.3,.08,.13,10.6)}
+   // 미끄럼틀
+   for(const x of [-5.1,-3.9])for(const z of [-4.4,-3.2])box3(g,blue,x,1.3,z,.16,2.6,.16);box3(g,yel,-4.5,1.7,-3.8,1.4,.14,1.4);const top=add(new THREE.ConeGeometry(1.25,.95,4),red,-4.5,3.05,-3.8,g);top.rotation.y=Math.PI/4;const sl=box3(g,red,-4.5,.93,-2.05,.95,.1,2.9);sl.rotation.x=.52;for(const s of [-1,1]){const e=box3(g,yel,-4.5+s*.5,1.06,-2.05,.1,.3,2.9);e.rotation.x=.52}for(let i=0;i<4;i++)box3(g,yel,-5.3,.4+i*.4,-3.8,.1,.1,1.1);
+   // 그네
+   for(const x of [2.7,5.7])for(const s of [-1,1]){const o=box3(g,blue,x,1.35,-3.6+s*.42,.13,2.8,.13);o.rotation.x=-s*.3}box3(g,yel,4.2,2.68,-3.6,3.2,.15,.15);for(const x of [3.6,4.85]){for(const s of [-1,1])box3(g,C(0xb9c2cc),x+s*.27,1.72,-3.6,.04,1.9,.04);box3(g,red,x,.78,-3.6,.7,.1,.36)}
+   // 의자, 꽃밭, 나무
+   for(const s of [-1,1]){const x=s*4.1;for(let j=-1;j<2;j++){box3(g,wood,x,.6,2.1+j*.27,2.3,.1,.23);box3(g,wood,x,1+j*.2,1.7,2.3,.16,.09)}for(const q of [-.95,.95])box3(g,C(0x43566b),x+q,.3,2.1,.12,.6,.7);
+    for(let i=0;i<9;i++){const c=[red,yel,C(0xff9fc0),white][i%4];oval(g,C(0x4d9a5b),s*(2.1+i*.5),.2,4.9,.26,.24,.3,10);oval(g,c,s*(2.1+i*.5),.46,4.9,.15,.13,.15,10)}
+    const x2=s*6;box3(g,C(0x8a5a35),x2,.6,3.8,.3,1.2,.3);for(let i=0;i<3;i++){const t=add(new THREE.ConeGeometry(1.15-i*.26,1.35,18),C(0x3f9a68),x2,1.65+i*.75,3.8,g);if(winter)oval(g,white,x2,2.2+i*.75,3.8,.42-i*.09,.2,.42-i*.09,12)}}
+   sign(g,name,0,-5.6,3,'#1c6b52')}
+ }
+ const arch=z=>{const u=z/4.4;return Math.abs(u)>1?0:1.25*(1-u*u)**2+.06};
+ function site(w,g){
+  const [a,b]=[info(w.k)[2],info(w.k)[3]],W=Math.max(a,3.2),D=Math.max(b,3.2),dirt=C(0xc9a274),dark=C(0xa87f52),or=C(0xff8b2e),white=C(0xffffff),st=tex(128,16,(c,w2,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffffff':'#ff7a2a';c.fillRect(i*16,0,16,h)}});
+  flat(g,dirt,W,D,.045);if(W>8){for(const [x,z,q] of [[-W*.24,D*.12,1.1],[W*.3,-D*.18,.8]])oval(g,dark,x,.1,z,1.5*q,.9*q,1.2*q,18);
+   // 굴착기
+   const y=C(0xffc21a),ink=C(0x3b4358),t=new THREE.Group();t.position.set(.6,0,.3);t.rotation.y=.5;g.add(t);for(const s of [-1,1]){box3(t,ink,s*.75,.32,0,.45,.6,2.3);for(const z of [-1,1])add(new THREE.CylinderGeometry(.31,.31,.46,16),ink,s*.75,.32,z*1.1,t).rotation.z=Math.PI/2}box3(t,y,0,1.05,-.25,1.7,.8,2);box3(t,y,-.35,1.95,.1,.9,1.1,1.1);box3(t,C(0xbfe6ff),-.35,2.05,.67,.72,.7,.05);const ar=box3(t,y,.5,2.1,1.35,.28,.28,2.3);ar.rotation.x=-.6;const a2=box3(t,y,.5,1.95,2.75,.24,.24,1.9);a2.rotation.x=1.05;box3(t,ink,.5,1.05,3.2,.75,.5,.5);fuse(t)}
+  const rail=(x,z,L,ry)=>{const o=add(new THREE.BoxGeometry(L,.24,.07),M(0xffffff,{map:st}),x,.86,z,g);o.rotation.y=ry;for(const s of [-1,1]){const q=s*(L/2-.1);box3(g,white,x+Math.cos(ry)*q,.5,z-Math.sin(ry)*q,.12,1,.12)}};
+  for(const s of [-1,1]){rail(0,s*(D/2-.1),W-.3,0);rail(s*(W/2-.1),0,D-.3,Math.PI/2);for(const q of [-1,1]){add(new THREE.ConeGeometry(.26,.75,16),or,s*(W/2-.5),.42,q*(D/2-.5),g);box3(g,or,s*(W/2-.5),.06,q*(D/2-.5),.6,.08,.6);oval(g,white,s*(W/2-.5),.46,q*(D/2-.5),.185,.08,.185,12)}}
+  const p=new THREE.Group();p.position.set(0,0,D/2);g.add(p);box3(p,C(0x9a6238),0,1.2,0,.14,2.4,.14);plaque(p,eul(w.k)+' 만드는 중',3.6,.72,0,2.45,.1,'#d9591c','#fff3cd');plaque(p,'내일 완성!',2.4,.56,0,1.75,.1,'#fff3cd','#8a3d10');fuse(p)}
+ function plan54(w,g,ok=true){
+  const [a,b]=[info(w.k)[2],info(w.k)[3]],W=Math.max(a,2.4),D=Math.max(b,2.4),map=tex(256,256,(c,q,h)=>{c.fillStyle=ok?'#2f7ddb':'#e8475f';c.fillRect(0,0,q,h);c.strokeStyle='#ffffffaa';c.lineWidth=3;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(i*32,0);c.lineTo(i*32,h);c.moveTo(0,i*32);c.lineTo(q,i*32);c.stroke()}c.lineWidth=12;c.strokeStyle='#fff';c.strokeRect(6,6,q-12,h-12)});
+  const m=new THREE.MeshBasicMaterial({map,transparent:true,opacity:.72,depthWrite:false});flat(g,m,W,D,.13).receiveShadow=false;
+  const post=C(ok?0xffffff:0xffd0d6),flag=C(ok?0x2f7ddb:0xe8475f);for(const s of [-1,1])for(const q of [-1,1]){box3(g,post,s*W/2,.6,q*D/2,.1,1.2,.1);oval(g,flag,s*W/2,1.25,q*D/2,.16,.16,.16,12)}
+  // 다리와 터널은 지나가는 길, 신호등은 불이 가는 쪽을 화살표로 보여 준다.
+  if(['bridge','tunnel','signal'].includes(w.k)){const t=new THREE.MeshBasicMaterial({color:0xffffff});for(const s of w.k==='signal'?[1]:[-1,1]){const o=add(new THREE.CircleGeometry(.7,3).rotateX(-Math.PI/2),t,0,.16,s*(D/2+.9),g,false);o.rotation.y=s>0?-Math.PI/2:Math.PI/2}}
+  if(w.n){const l=label((clean(w.n,10)||'친구')+'네 '+info(w.k)[1]+' 자리','rgba(31,93,170,.9)');l.position.y=2.5;g.add(l)}}
+ function build(w,opt={}){const g=new THREE.Group();if(w.s==='done')done(w,g,{over:opt.over});else if(w.s==='build')site(w,g);else plan54(w,g,opt.ok!==false);fuse(g);g.position.set(w.x,0,w.z);g.rotation.y=w.r*Math.PI/2;return g}
+ const lent=new Set([...Object.values(signal54.bulbs),...Object.values(signal54.walk)].map(m=>m.material));
+ const junk=g=>{g.parent?.remove(g);g.traverse(o=>{if(o.isMesh)o.geometry.dispose();if((o.isMesh||o.isSprite)&&!lent.has(o.material)){if(o.material.map&&o.material.map!==shadeT)o.material.map.dispose();o.material.dispose()}})};
+
+ // ---- 부딪히는 곳 ----
+ // 다리가 지나가는 자리(cuts)는 비워 둔다. 사람이 물에는 못 들어가고 다리로 건넌다.
+ function stream(L,cuts){const out=[],half=L/2-1.4;for(let x=-half;x<=half+.01;x+=2.3)if(cuts.every(c=>Math.abs(x-c)>=4.6))out.push([x,0,2.6]);
+  for(const c of cuts)for(const s of [-1,1]){if(Math.abs(c+s*4.6)<=half+1)out.push([c+s*4.6,0,2.6]);if(Math.abs(c+s*2.95)<=L/2)out.push([c+s*2.95,1.7,.95],[c+s*2.95,0,.95],[c+s*2.95,-1.7,.95])}return out}
+ function body(w,cuts,over){
+  const v=info(w.k);
+  if(w.s==='set')return[];if(w.s==='build'){if(v[2]<5)return[[0,0,1.6]];const r=v[3]/2,n=Math.ceil((v[2]-2*r)/2.4),o=[];for(let i=0;i<=n;i++)o.push([-(v[2]/2-r)+(n?i*(v[2]-2*r)/n:0),0,r]);for(const s of [-1,1])for(const q of [-1,1])o.push([s*(v[2]/2-.5),q*(v[3]/2-.5),.5]);return o}
+  return{river:()=>stream(18.8,cuts),bridge:()=>over?[]:stream(10.6,[0]),tunnel:()=>[-1,1].flatMap(s=>[-2.5,0,2.5].map(z=>[s*4,z,1.75])),signal:()=>[[0,0,.35]],lake:()=>[[0,0,5],[-3.3,0,3.75],[3.3,0,3.75],[-5.3,0,1.8],[5.3,0,1.8]],
+   park:()=>[[-4.5,-3.8,1],[-4.5,-1.9,.75],[3.2,-3.6,.6],[4.2,-3.6,.6],[5.2,-3.6,.6],[-4.1,2,.75],[4.1,2,.75],[-3.3,2,.6],[3.3,2,.6],[-6,3.8,.6],[6,3.8,.6],...[-6,-4.6,-3.2,-1.9,1.9,3.2,4.6,6].map(x=>[x,-5.7,.5]),...[-1,1].flatMap(s=>[-4.6,-3,-1.4,.2,1.8,3.6,5].map(z=>[s*6.7,z,.5])),...[-1,1].flatMap(s=>[2.4,3.6,4.8,6].map(x=>[s*x,4.9,.5]))]}[w.k]()}
+ const onRiver=(b,a)=>b.k==='bridge'&&a.k==='river'&&a.r%2===b.r%2&&(b.r%2?a.x===b.x&&Math.abs(a.z-b.z)<=7:a.z===b.z&&Math.abs(a.x-b.x)<=7);
+ function draw(){
+  const list=rows.filter(w=>good(w)&&fits(w,false)),want=new Map(list.map(w=>[w.id,w])),keyOf=w=>[w.k,w.x,w.z,w.r,w.s,w.n,list.some(a=>a.s==='done'&&onRiver(w,a))].join();
+  for(const [id,o] of shown)if(!want.has(id)||keyOf(want.get(id))!==o.key){junk(o.g);shown.delete(id)}
+  const S54=[];decks54.length=0;
+  for(const w of list){const over=list.some(a=>a.s==='done'&&onRiver(w,a));if(!shown.has(w.id)){const g=build(w,{over});S.add(g);shown.set(w.id,{g,w,key:keyOf(w)})}
+   // 강 위 다리: 강의 가로 방향에서 다리가 얼마나 떨어졌는지
+   const cuts=w.k==='river'?list.filter(b=>b.s==='done'&&onRiver(b,w)).map(b=>{const dx=b.x-w.x,dz=b.z-w.z;return[dx,-dz,-dx,dz][w.r]}):[];
+   for(const [x,z,r] of body(w,cuts,over)){const q=turn(w.r,x,z);S54.push({x:w.x+q[0],z:w.z+q[1],r})}
+   if(w.k==='bridge'&&w.s==='done')decks54.push(w)}
+  for(let i=benches.length;i--;)if(benches[i].work54)benches.splice(i,1);
+  for(const w of list)if(w.k==='park'&&w.s==='done')for(const s of [-1,1]){const q=turn(w.r,s*4.1,2.1);benches.push({x:w.x+q[0],z:w.z+q[1],ry:w.r*Math.PI/2,work54:1})}
+  lotSolids.work54=S54;cached31=null;ns31=-1}
+ function lift(x,z){for(const w of decks54){let a=x-w.x,b=z-w.z;if(w.r%2){const t=a;a=b;b=t}if(Math.abs(a)<1.95&&Math.abs(b)<4.4)return arch(b)}return 0}
+
+ // ---- 놓을 수 있는 자리 ----
+ const road=(x,z,more)=>nav54.road(x,z)||more&&[[2,0],[-2,0],[0,2],[0,-2]].some(([a,b])=>nav54.road(x+a,z+b));
+ function fits(w,live=true){
+  const [a,b]=size(w.k,w.r),small=w.k==='signal',q={id:'',x:0,z:0},n=Math.max(1,Math.ceil(a/1.5)),m=Math.max(1,Math.ceil(b/1.5));
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const x=w.x-a/2+a*i/n,z=w.z-b/2+b*j/m;
+   if(Math.hypot(x,z)>radius38-7||z>gate38-7&&Math.abs(x)<42||road(x,z,!small&&live)||baseY38(x,z))return'길이나 학교, 언덕 위에는 못 만들어.';
+   if(Math.abs(Math.abs(x)-111)<9&&Math.abs(z-roadZ)<9)return'터널 앞은 비워 두자.';
+   q.x=x;q.z=z;land38.limit(q);if(Math.abs(q.x-x)+Math.abs(q.z-z)>.01)return'여기는 물이나 동네 끝이야.'}
+  const box=(o,r)=>Math.hypot(Math.max(0,Math.abs(o.x-w.x)-a/2),Math.max(0,Math.abs(o.z-w.z)-b/2))<r;
+  for(const id in LOTS)if(box(LOTS[id],small?5:5.8))return'집이나 가게 자리와 너무 가까워.';
+  if(box(ride54.AT,small?7:8.5)||box({x:park54.AT.x,z:park54.AT.z},small?9:11.5)||box(GRAMPS,small?4:6)||box(closet54.AT,small?5:7)||box(PETSHOP,small?6:8))return'가게 앞은 비워 두자.';
+  if(!live)return true;
+  for(const o of rows){if(o.id===mine?.id||!good(o))continue;const [c,d]=size(o.k,o.r);if(Math.abs(o.x-w.x)*2<a+c&&Math.abs(o.z-w.z)*2<b+d&&!onRiver(w,o)&&!onRiver(o,w))return'다른 공사 자리와 겹쳐.'}
+  const mineS=new Set(lotSolids.work54||[]);for(const s of allSolids())if(!mineS.has(s)&&box(s,s.r+(small||s.r<.4||s.r>1.6?.3:1.5)))return'나무나 물건이 있어. 조금만 옮겨 보자.';
+  return true}
+
+ // ---- 서버 ----
+ const say54=e=>{const s=String(e);return s.includes('PGRST202')?'마을 공사는 아직 준비 중이란다.':s.includes('live54')?'우리 동네만 공사할 수 있단다. 집이 있는 동네로 가 보렴.':s.includes('busy54')?'지금은 공사 중이란다. 내일 오렴!':s.includes('mine54')?'하던 공사부터 마치자꾸나.':s.includes('full54')?'이 동네는 벌써 꽉 찼단다.':s.includes('spot54')?'앗, 다른 공사 자리와 겹치는구나.':s.includes('no_coins')?'코인이 모자라는구나. 500코인을 모아 오렴.':errMsg(e)};
+ async function rpc(op,a={}){const z=zone,d=await api('ct_work54',{p_op:op,p_zone:z,p_k:a.k??null,p_x:a.x??null,p_z:a.z??null,p_r:a.r??null,p_n:a.n??null,p_price:op==='order'?PRICE:null});
+  if(d&&z===zone){rows=Array.isArray(d.works)?d.works:[];mine=d.mine||null;full=!!d.full;day=seoul();if(op!=='see'&&Number.isFinite(d.coins)){my.coins=d.coins;$('coins').textContent=my.coins.toLocaleString()}draw()}
+  if(op!=='see')send('act',{id:me.id,a:'work'});return d}
+ const see=(wait=300)=>{clearTimeout(timer);timer=setTimeout(()=>{if(document.hidden||!me.name||moving)return;rpc('see').catch(()=>{day=seoul()})},wait)};
+
+ // ---- 할아버지와 말하기 ----
+ const news=()=>{const seen=read37('work54.seen.'+me.id,[]),w=rows.find(w=>w.o===me.id&&w.s==='done'&&!(Array.isArray(seen)?seen:[]).includes(w.id));if(!w)return null;try{localStorage.setItem('work54.seen.'+me.id,JSON.stringify([...(Array.isArray(seen)?seen:[]),w.id].slice(-40)))}catch{}return'다 완성했단다! 네 '+ga(w.k)+' 아주 멋지구나. 또 뭐 도와줄까?'};
+ const back=['처음으로',()=>talkMain()];
+ async function run(op,a,ok){if(busyW)return;busyW=true;try{await rpc(op,a);ok()}catch(e){tSay(say54(e));tButtons([back])}busyW=false}
+ async function talk(){
+  tSay('어디 보자…');tButtons([]);try{await rpc('see')}catch(e){tSay(say54(e));tButtons([back]);return}
+  if($('talk').hidden)return;
+  const hi=news(),site=rows.find(w=>w.s==='build'),own=rows.filter(w=>w.o===me.id&&w.s==='done'),list=[];if(own.length)list.push(['내가 만든 것 치우기',()=>clear(own)]);list.push(back);
+  if(mine&&mine.zone!==zone){tSay(titleZone(mine.zone)+'에서 '+eul(mine.k)+' 만들던 중이지? 거기로 가 보렴.');tButtons(list);return}
+  if(mine?.st==='build'){tSay('네 '+eul(mine.k)+' 뚝딱뚝딱 만들고 있단다. 내일 오렴!');tButtons(list);return}
+  if(mine?.st==='plan'){tSay(info(mine.k)[1]+' 설계도를 가지고 있구나. 어디에 만들지 정해 오렴.');tButtons([['자리 정하러 가기',place,'yes'],...list]);return}
+  if(site){tSay('지금은 '+(clean(site.n,10)||'친구')+'네 '+eul(site.k)+' 만드는 공사 중이란다. 내일 오렴!');tButtons(mine?[['자리 다시 정하기',place],...list]:list);return}
+  if(mine?.st==='set'){tSay('자리는 정했니? 다 했다고 하면 공사를 시작하마.');tButtons([['다 했어요!',()=>run('start',{},()=>{haptic47('win');grampsSay('뚝딱뚝딱! 공사 시작!');tSay('좋아, 바로 시작하마! 내일이면 다 완성될 거야. 내일 오렴!');tButtons([['네!',closeTalk,'yes']])}),'yes'],['자리 다시 정하기',place],...list]);return}
+  if(!my.house||(my.house.zone||zone)!==zone){tSay(hi||(my.house?'마을 공사는 집이 있는 동네에서만 할 수 있단다.':'마을 공사는 이 동네에 사는 친구만 할 수 있단다. 먼저 집을 지으렴.'));tButtons(list);return}
+  if(full){tSay('이 동네는 벌써 꽉 찼단다. 더 만들 자리가 없구나.');tButtons(list);return}
+  tSay(hi||'우리 동네에 무엇을 만들까? 하나에 '+PRICE+'코인이란다.');
+  const root=document.createElement('div');root.className='works54';for(const v of KINDS){const b=document.createElement('button');b.type='button';b.innerHTML='<canvas width="240" height="160"></canvas><b></b>';b.querySelector('b').textContent=v[1];b.onclick=()=>ask(v[0]);root.append(b);photo54(v[0],b.querySelector('canvas'))}
+  tBody(root);const f=document.createElement('div');f.className='foot54';for(const [t,fn] of list){const b=document.createElement('button');b.type='button';b.className='btn wh';b.textContent=t;b.onclick=fn;f.append(b)}root.after(f)}
+ const pics={};
+ function photo54(k,cv){const c=cv.getContext('2d');if(!pics[k]){const w={k,x:0,z:0,r:0,s:'done',n:me.name},g=build(w),sc=new THREE.Scene(),L=Math.max(info(k)[2],info(k)[3],7),cam2=new THREE.PerspectiveCamera(30,1.5,.1,120),sun=new THREE.DirectionalLight(0xfff1cc,.8);sun.position.set(-6,10,6);sc.add(new THREE.HemisphereLight(0xf3faff,0xffdabe,.6),sun,g);if(k==='signal')g.rotation.y=.9;cam2.position.set(L*.5,L*(k==='tunnel'?.62:.9),L*1.55);cam2.lookAt(0,k==='signal'?2.6:k==='tunnel'?2.4:.4,0);
+   const old=PR.getSize(new THREE.Vector2());PR.setSize(240,160,false);PR.render(sc,cam2);const p=pics[k]=document.createElement('canvas');p.width=240;p.height=160;p.getContext('2d').drawImage(pv,0,0,240,160);PR.setSize(old.x,old.y,false);junk(g)}c.drawImage(pics[k],0,0)}
+ function ask(k){tSay(eul(k)+' 만들까? 설계도 값은 '+PRICE+'코인이란다. 지금 '+my.coins.toLocaleString()+'코인이 있구나.');tButtons([[PRICE+'코인 내고 설계도 받기',()=>{if(my.coins<PRICE){tSay('코인이 모자라는구나. '+PRICE+'코인을 모아 오렴.');tButtons([['다른 것 보기',talk],back]);return}run('order',{k},()=>{haptic47('win');tSay('자, '+info(k)[1]+' 설계도란다! 들고 다니면서 어디에 만들지 정하렴.');tButtons([['자리 정하러 가기',place,'yes'],['나중에 할래요',closeTalk]])})},'yes'],['다른 것 보기',talk],back])}
+ function clear(own){tSay('무엇을 치울까? 코인은 돌려줄 수 없단다.');tButtons([...own.map(w=>[info(w.k)[1]+' 치우기',()=>{tSay('정말 네 '+eul(w.k)+' 치울까? 다시 만들려면 '+PRICE+'코인이 든단다.');tButtons([['네, 치워 주세요',()=>run('remove',{n:w.id},()=>{tSay('깨끗이 치웠단다.');tButtons([['마을 공사 문의',talk],back])})],['아니요',talk,'yes']])}]),back])}
+
+ // ---- 설계도를 들고 자리 정하기 ----
+ const css=document.createElement('style');css.textContent='.works54{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:44dvh;overflow:auto}.works54 button{border:2px solid #dce6eb;border-radius:16px;background:linear-gradient(#cfeafd,#fff6dc);padding:4px 4px 7px;color:var(--ink);font-size:16px}.works54 canvas{width:100%;display:block;border-radius:12px}.works54 b{font-weight:400}.foot54{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.foot54 .btn{flex:1}'
+  +'#place54{position:fixed;z-index:21;left:50%;transform:translateX(-50%);bottom:calc(var(--pad) + var(--stick) + 58px);width:min(400px,calc(100vw - 24px));box-sizing:border-box;padding:11px 12px;border-radius:20px;background:#fff;color:#1d3f78;box-shadow:var(--drop);display:grid;gap:8px;pointer-events:auto}#place54[hidden]{display:none}#place54 p{margin:0;font-size:15px;line-height:1.35;text-align:center;min-height:1.35em}#place54.no p{color:#c02b45}#place54 div{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:7px}#place54 button{border:0;border-radius:14px;height:46px;font-size:16px;background:#dbe8fb;color:#1d3f78}#place54 .go54{background:#ffd05a;color:#46300a}#place54 .go54:disabled{background:#e6e9ee;color:#8b95a5}.place54 :is(#ride54,#find54,#ctx,#nav54,#sit53){display:none!important}body:is(.riding37,.chase38,.field45) #place54{display:none}@media(max-height:480px){#place54{bottom:var(--pad)}}';document.head.append(css);
+ const bar=document.createElement('section');bar.id='place54';bar.hidden=true;bar.innerHTML='<p></p><div><button type="button">돌리기</button><button type="button" class="go54">여기에 고정!</button><button type="button">나중에</button></div>';document.body.append(bar);
+ const msg=bar.querySelector('p'),[bTurn,bFix,bLater]=bar.querySelectorAll('button');
+ function place(){if(!mine||mine.zone!==zone||inRoom)return;closeTalk();placing={k:mine.k,r:mine.r??0};ghostKey='';bar.hidden=false;document.body.classList.add('place54');for(const o of shown.values())if(o.w.id===mine.id)o.g.visible=false;toast('걸어 다니면 설계도가 앞에서 따라와!')}
+ function quit(){placing=null;bar.hidden=true;document.body.classList.remove('place54');if(ghost){junk(ghost);ghost=null}for(const o of shown.values())o.g.visible=!inRoom}
+ bTurn.onclick=()=>{if(placing){placing.r=(placing.r+1)%4;okAt=0}};bLater.onclick=()=>{quit();toast('설계도는 할아버지가 맡아 줄게. 할아버지한테 말하면 다시 정할 수 있어.')};
+ bFix.onclick=async()=>{const w=placing?.at;if(!w||placing.why!==true||busyW)return;busyW=true;try{await rpc('set',w);quit();haptic47('win');toast('자리를 정했어! 할아버지한테 가서 다 했다고 말하자.')}catch(e){toast(String(e).includes('spot54')?'앗, 다른 공사 자리와 겹쳐.':errMsg(e))}busyW=false};
+ function aim(p){
+  const t=performance.now();if(t<okAt)return;okAt=t+140;
+  const [a,b]=size(placing.k,placing.r),s=Math.sin(p.ry),c=Math.cos(p.ry),d=2.2+Math.abs(s)*a/2+Math.abs(c)*b/2;let x=Math.round(p.x+s*d),z=Math.round(p.z+c*d),r=placing.r;
+  // 다리는 강 가까이 가면 강 가운데에 딱 맞는다. 강도 다리에 맞는다.
+  if(placing.k==='bridge'||placing.k==='river')for(const o of rows){if(o.id===mine?.id||!good(o)||o.k!==(placing.k==='bridge'?'river':'bridge'))continue;const v=o.r%2,al=v?z-o.z:x-o.x,ac=v?x-o.x:z-o.z;if(Math.abs(ac)<6&&Math.abs(al)<10){r=o.r;const q=Math.max(-7,Math.min(7,al));x=v?o.x:o.x+q;z=v?o.z+q:o.z;break}}
+  const w={k:placing.k,x,z,r},key=[x,z,r].join();if(key===ghostKey)return;const why=fits(w);ghostKey=key;placing.at=w;const was=placing.why;placing.why=why;bar.classList.toggle('no',why!==true);bFix.disabled=why!==true;msg.textContent=why===true?eul(w.k)+' 여기에 만들까?':why;
+  if(ghost&&was===why&&ghost.userData.k===w.k||ghost&&(was===true)===(why===true)&&ghost.userData.k===w.k){ghost.position.set(x,.02,z);ghost.rotation.y=r*Math.PI/2}
+  else{if(ghost)junk(ghost);ghost=build({...w,s:'set',n:''},{ok:why===true});ghost.position.y=.02;ghost.userData.k=w.k;S.add(ghost)}}
+
+ function step(dt,p){
+  if(got!==zone&&me.name&&!moving){got=zone;rows=[];mine=null;if(placing)quit();draw();see(1100)}
+  if(day&&day!==seoul()&&!moving){day=seoul();see(2000+Math.random()*20000)}
+  if(placing){if(inRoom||moving||busRide37.on||!mine)quit();else if(p)aim(p)}
+  const t=performance.now()/1000;
+  for(const o of shown.values()){const vis=!inRoom&&!(placing&&o.w.id===mine?.id);if(o.g.visible!==vis)o.g.visible=vis;if(!vis||o.w.s!=='done')continue;
+   if(o.w.k==='lake')for(const d of o.g.getObjectByName('ducks').children){const a=t*.16-d.userData.i*.34,x=Math.cos(a)*3.9,z=Math.sin(a)*2.5;d.position.set(x,.03+Math.sin(t*2+d.userData.i)*.025,z);d.rotation.y=Math.atan2(-Math.sin(a)*3.9,Math.cos(a)*2.5)}
+   // 터널 안에 들어가면 산을 걷어서 내가 보이게 한다.
+   if(o.w.k==='tunnel'&&p){let a=p.x-o.w.x,b=p.z-o.w.z;if(o.w.r%2){const q=a;a=b;b=q}const h=o.g.getObjectByName('hill'),v=!(Math.abs(a)<2.6&&Math.abs(b)<4.6);if(h.visible!==v)h.visible=v}}}
+ return{step,see,talk,news,lift,fits,draw,build,place,quit,KINDS,get rows(){return rows},get mine(){return mine},get shown(){return shown},get placing(){return placing}}
+})();
+
 
 // 5.3 • 크리스마스 선물 달력. 12월 1일부터 25일까지 하루에 한 칸. 코인은 원래 있던 ct_earn으로 받는다.
 const xmas53=(()=>{
