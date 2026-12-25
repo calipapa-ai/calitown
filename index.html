@@ -3770,6 +3770,8 @@ const share53=(()=>{let others=[],games=[],seen=-1e9;
  }})();
 function moveGap52(){const n=people.size;return n<=1?2000:share53.gap(n)}
 let greet52=0;
+// 5.4: 신호가 평소보다 몇 초 늦게 왔는지. 가장 빨리 온 신호를 기준으로 삼는다. 빠른 탈것은 0.1초만 틀려도 1미터 넘게 튄다.
+function late54(u,t){if(!Number.isFinite(t))return 0;const d=performance.now()-t;if(u.off54==null||d<u.off54||d-u.off54>1500)u.off54=d;const late=d-u.off54;u.off54+=late*.02;return Math.min(.5,late/1000)}
 function track(){if(!online||!ch||!me.name)return;if(!presence52.ok()){presence52.later(track);return}presence52.use();const p=people.get(me.id);ch.track({id:me.id,look:myLook(),x:p?.x||0,z:p?.z||0,r:p?.ry||0,s:!!p?.sit,snow:snow53.mine(),ride:ride54.mine()}).catch(()=>{})}
 let townT=null;
 function connect(){
@@ -3786,7 +3788,7 @@ function connect(){
      ride54.hear(people.get(m.id),m.ride)}
     for(const id of[...people.keys()])if(!seen.has(id)){note(people.get(id).name+' 친구가 나갔어.');drop(id)}
     status()})
-   .on('broadcast',{event:'mv'},({payload:p})=>{const u=p&&people.get(p.id);if(!u||u.id===me.id)return;const x=num(p.x),z=num(p.z);if(x==null||z==null)return;if(Math.hypot(u.x-x,u.z-z)>28){u.x=x;u.z=z;snapPets(u)}u.tx=x;u.tz=z;u.tr=num(p.r)??u.tr;u.sit=!!p.s;const vx=num(p.vx)||0,vz=num(p.vz)||0,cap=Math.hypot(vx,vz)>16?16/Math.hypot(vx,vz):1;u.vx52=vx*cap;u.vz52=vz*cap;u.mv52=performance.now();u.gap52=Math.min(2.5,Math.max(.1,num(p.g)||.12))})
+   .on('broadcast',{event:'mv'},({payload:p})=>{const u=p&&people.get(p.id);if(!u||u.id===me.id)return;const x=num(p.x),z=num(p.z);if(x==null||z==null)return;if(Math.hypot(u.x-x,u.z-z)>28){u.x=x;u.z=z;snapPets(u)}u.tx=x;u.tz=z;u.tr=num(p.r)??u.tr;u.sit=!!p.s;const vx=num(p.vx)||0,vz=num(p.vz)||0,cap=Math.hypot(vx,vz)>16?16/Math.hypot(vx,vz):1;u.vx52=vx*cap;u.vz52=vz*cap;u.mv52=performance.now();const late=late54(u,p.t);u.tx+=u.vx52*late;u.tz+=u.vz52*late;u.gap52=Math.min(2.5,Math.max(.1,num(p.g)||.12))})
    .on('broadcast',{event:'say'},({payload:p})=>{const u=p&&people.get(p.id);if(!u)return;const t=clean(p.t,60);if(!t)return;say(u.id,t);line(u.name,t)})
    .on('broadcast',{event:'sport45'},({payload})=>{if(ch===c)sport45.receive(payload)})
    .on('broadcast',{event:'tag38'},({payload})=>{if(ch===c)play38.receive(payload)})
@@ -3811,7 +3813,7 @@ function sendMove(force){const p=people.get(me.id);if(!p)return;const now=perfor
  let vx=0,vz=0;
  if(!force&&!stop&&lastXZ52){const t=Math.max(.05,(now-lastSent)/1000);vx=(p.x-lastXZ52[0])/t;vz=(p.z-lastXZ52[1])/t;const sp=Math.hypot(vx,vz);if(sp<.2){vx=vz=0}else if(sp>16){vx*=16/sp;vz*=16/sp}}
  lastPos=k;lastSent=now;lastXZ52=[p.x,p.z];lastV52=!!(vx||vz);
- send('mv',{id:me.id,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+p.ry.toFixed(2),s:p.sit?1:0,vx:+vx.toFixed(2),vz:+vz.toFixed(2),g:+(gap/1000).toFixed(2)})}
+ send('mv',{id:me.id,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+p.ry.toFixed(2),s:p.sit?1:0,vx:+vx.toFixed(2),vz:+vz.toFixed(2),g:+(gap/1000).toFixed(2),t:Math.round(now)})}
 // Presence keeps its state while connected and moves travel by broadcast, so refresh it rarely.
 setInterval(()=>{if(online&&!document.hidden)track()},90000);
 setInterval(()=>{if(!document.hidden&&!useLocal)refreshTown()},12000);
@@ -5118,14 +5120,17 @@ for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(
  crowd31.step(mine,t);
  for(const p of people.values()){
   if(p.id!==me.id){
-   if(p.vx52||p.vz52){const age=(performance.now()-p.mv52)/1000;if(age<p.gap52*1.3){p.tx+=p.vx52*dt;p.tz+=p.vz52*dt}else p.vx52=p.vz52=0}
+   if(p.vx52||p.vz52){const age=(performance.now()-p.mv52)/1000;if(age<p.gap52*(p.ride54?2:1.3)){p.tx+=p.vx52*dt;p.tz+=p.vz52*dt}else p.vx52=p.vz52=0}
    if((p.far||p.light31)&&p.wave>0)p.wave=Math.max(0,p.wave-dt);
    if(p.far){
     p.x=p.tx;p.z=p.tz;p.ry=p.tr;
     if(p.bubble&&(p.bt-=dt)<=0){crowd31.clear(p.bubble);p.bubble=null}
     continue
    }
-   const ox=p.x,oz=p.z;p.x+=(p.tx-p.x)*Math.min(1,dt*8);p.z+=(p.tz-p.z)*Math.min(1,dt*8);if(!inRoom)land38.limit(p,{x:p.tx,z:p.tz},ox,oz);const sp=Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,.001);
+   const ox=p.x,oz=p.z,k54=Math.min(1,dt*(p.ride54?4.5:8));
+   // 5.4: 탈것은 알려 준 속도로 계속 굴러가고, 어긋난 만큼만 천천히 맞춘다. 신호가 올 때마다 덜컹거리지 않는다.
+   if(p.ride54&&!p.sit){p.x+=(p.vx52||0)*dt;p.z+=(p.vz52||0)*dt}
+   p.x+=(p.tx-p.x)*k54;p.z+=(p.tz-p.z)*k54;if(!inRoom)land38.limit(p,{x:p.tx,z:p.tz},ox,oz);const sp=Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,.001);
    if(sp>.3&&!(p.ride54&&sp<1.5))p.ry=angLerp(p.ry,Math.atan2(p.x-ox,p.z-oz),Math.min(1,dt*10));else p.ry=angLerp(p.ry,p.tr,Math.min(1,dt*6));
    physics(p,dt);if(!p.light31)animate(p,dt,sp>.3&&!p.ride54?Math.min(6.5,sp):0);p.g.position.set(p.x,groundY38(p.x,p.z)+p.y+(p.light31?(p.sit?-.32:sp>.3?.065*Math.sin(t*12):0):0),p.z);p.g.rotation.y=p.ry}
   if(p.bubble){p.bt-=dt;if(p.bt<=0){crowd31.clear(p.bubble);p.bubble=null}}
@@ -9864,16 +9869,18 @@ const ride54=(()=>{
  const good=v=>v&&info(v.k)?{k:v.k,c:/^#[0-9a-f]{6}$/i.test(v.c)?v.c:COLORS[4],p:plateOf(v.p)}:null;
  const flat=c=>M(new THREE.Color(c).convertSRGBToLinear());
  const rod=(g,m,a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),o=add(new THREE.CylinderGeometry(r,r,A.distanceTo(B),10),m,(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,g);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize());return o};
- function wheel(g,x,z,r,w){const o=new THREE.Group(),dark=M(0x2b2d3a),rim=M(0xeef2f6);o.position.set(x,r,z);g.add(o);
+ function wheel(g,x,z,r,w,host){const o=new THREE.Group(),dark=M(0x2b2d3a),rim=M(0xeef2f6);o.position.set(x,r,z);g.add(o);
   if(w<.15){add(new THREE.TorusGeometry(r-.06,.06,8,30),dark,0,0,0,o).rotation.y=Math.PI/2;for(let i=0;i<4;i++){const a=i*Math.PI/4,c=(r-.08)*Math.cos(a),s=(r-.08)*Math.sin(a);rod(o,rim,[0,c,s],[0,-c,-s],.014)}}
   else{add(new THREE.CylinderGeometry(r,r,w,26),dark,0,0,0,o).rotation.z=Math.PI/2;add(new THREE.CylinderGeometry(r*.6,r*.6,w+.04,20),rim,0,0,0,o).rotation.z=Math.PI/2;for(let i=0;i<5;i++){const a=i*Math.PI*.4;for(const s of [-1,1])oval(o,dark,s*(w/2+.02),r*.36*Math.cos(a),r*.36*Math.sin(a),.02,r*.11,r*.11,8)}}
+  // host: 세워 둔 차는 몸에, 달리는 차는 같은 축의 두 바퀴를 하나로 묶어 그리는 수를 줄인다.
+  if(host){g.remove(o);for(const c of [...o.children]){c.position.add(o.position).sub(host.position);host.add(c)}return host}
   fuse(o);return o}
  function plate(g,text,y,z,back,w){if(!text)return;const map=tex(256,96,(c,W,H)=>{c.fillStyle='#24305a';rrect(c,0,0,W,H,18);c.fill();c.fillStyle='#fffdf4';rrect(c,6,6,W-12,H-12,13);c.fill();c.fillStyle='#24305a';c.font='bold 54px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,W/2,H/2+3,W-30)});
   const m=add(new THREE.PlaneGeometry(w,w*.375),new THREE.MeshBasicMaterial({map,transparent:true}),0,y,z,g,false);if(back)m.rotation.y=Math.PI}
- function build(v){
-  const g=new THREE.Group(),paint=flat(v.c),cream=M(0xfff3dc),dark=M(0x343748),steel=M(0xc3ccd6),seat=M(0x6b4636),red=M(0xe2364a),lamp=new THREE.MeshLambertMaterial({color:0xfff3b0,emissive:0x8a6a10}),wheels=[];
+ function build(v,still){
+  const g=new THREE.Group(),host=still?g:undefined,paint=flat(v.c),cream=M(0xfff3dc),dark=M(0x343748),steel=M(0xc3ccd6),seat=M(0x6b4636),red=M(0xe2364a),lamp=new THREE.MeshLambertMaterial({color:0xfff3b0,emissive:0x8a6a10}),wheels=[];
   if(v.k==='car'){
-   for(const x of [-1,1])for(const z of [-1.32,1.36])wheels.push(wheel(g,x*1.02,z,.5,.42));
+   for(const z of [-1.32,1.36]){const o=still?g:new THREE.Group();if(!still){o.position.set(0,.5,z);g.add(o);wheels.push(o)}for(const x of [-1,1])wheel(g,x*1.02,z,.5,.42,o);if(!still)fuse(o)}
    box3(g,dark,0,.5,0,1.9,.3,4);box3(g,paint,0,.86,0,2.1,.62,3.7);
    oval(g,paint,0,.95,1.5,1.06,.5,.92,26);oval(g,paint,0,.95,-1.45,1.06,.56,.95,26);
    for(const x of [-1,1]){oval(g,paint,x*.95,.86,1.36,.3,.52,.72,20);oval(g,paint,x*.95,.88,-1.32,.3,.54,.74,20);box3(g,paint,x*.98,1.2,-.1,.2,.28,1.75);box3(g,cream,x*1.07,1.02,0,.06,.07,2.1);box3(g,cream,x*1.1,1.2,.24,.05,.06,.3);
@@ -9885,7 +9892,7 @@ const ride54=(()=>{
    const w=add(new THREE.TorusGeometry(.27,.045,8,22),dark,0,1.52,.55,g,false);w.rotation.x=-.5;
    plate(g,v.p,.72,2.385,false,.98);plate(g,v.p,.78,-2.43,true,.98)
   }else if(v.k==='moto'){
-   wheels.push(wheel(g,0,1.18,.54,.26),wheel(g,0,-1.05,.54,.3));
+   wheels.push(wheel(g,0,1.18,.54,.26,host),wheel(g,0,-1.05,.54,.3,host));
    oval(g,paint,0,1.12,.36,.34,.32,.6,22);oval(g,paint,0,.98,-.98,.27,.24,.62,20);oval(g,paint,0,1.02,1.16,.2,.17,.44,18);
    box3(g,seat,0,1.13,-.42,.5,.17,1.02);oval(g,seat,0,1.22,-.86,.27,.15,.22,16);
    oval(g,steel,0,.7,.08,.32,.3,.42,16);box3(g,dark,0,.5,.05,.34,.16,1.1);
@@ -9893,7 +9900,7 @@ const ride54=(()=>{
    oval(g,cream,0,1.42,1.02,.24,.24,.16,20);oval(g,lamp,0,1.42,1.11,.17,.17,.12,18).castShadow=false;oval(g,red,0,1.06,-1.6,.13,.09,.06,12);
    plate(g,v.p,.82,-1.62,true,.66)
   }else{
-   wheels.push(wheel(g,0,1.02,.56,.1),wheel(g,0,-.98,.56,.1));
+   wheels.push(wheel(g,0,1.02,.56,.1,host),wheel(g,0,-.98,.56,.1,host));
    const a=[0,.56,-.98],b=[0,1.12,-.42],c=[0,1.22,.66],d=[0,.52,-.06],e=[0,.56,1.02];
    for(const [p,q] of [[b,c],[b,d],[d,c]])rod(g,paint,p,q,.062);for(const s of [-.09,.09]){rod(g,paint,[s,.56,-.98],[s*.5,1.1,-.42],.034);rod(g,paint,[s,.56,-.98],[s,.52,-.06],.034);rod(g,steel,[s,.56,1.02],[s*.6,1.22,.66],.036)}
    rod(g,steel,c,[0,1.58,.54],.04);for(const s of [-1,1]){rod(g,steel,[0,1.58,.54],[s*.55,1.62,.42],.036);oval(g,seat,s*.56,1.62,.4,.13,.06,.06,12)}
@@ -9901,7 +9908,7 @@ const ride54=(()=>{
    const basket=M(0xe0a45c);box3(g,basket,0,1.36,1.0,.62,.07,.46);for(const s of [-1,1]){box3(g,basket,s*.3,1.53,1.0,.05,.34,.46);box3(g,basket,0,1.53,1.0+s*.22,.62,.34,.05)}for(const [x,q] of [[-.14,0xff8fb0],[.02,0xffd84f],[.16,0xffffff]])oval(g,M(q),x,1.68,1.0,.1,.1,.1,10);
    oval(g,red,0,.98,-1.02,.08,.08,.05,10);oval(g,lamp,0,1.3,.86,.09,.09,.08,12)
   }
-  fuse(g);g.userData={wheels,r:v.k==='car'?.5:.55,turn:0};contact(g,0,.06,0,v.k==='car'?3.5:1.5,v.k==='car'?5.8:3.6,.46);return g}
+  fuse(g);g.userData={wheels:still?[]:wheels,r:v.k==='car'?.5:.55,turn:0};contact(g,0,.06,0,v.k==='car'?3.5:1.5,v.k==='car'?5.8:3.6,.46);return g}
  const junk=g=>{g.parent?.remove(g);g.traverse(o=>{if(!o.isMesh&&!o.isSprite)return;if(o.isMesh)o.geometry.dispose();if(o.material.map&&o.material.map!==shadeT)o.material.map.dispose();o.material.dispose()})};
 
  // 가게: 뒤에 건물, 앞에 전시한 탈것 세 대
@@ -9912,7 +9919,7 @@ const ride54=(()=>{
   for(const s of [-1,1]){const t=add(new THREE.TorusGeometry(.62,.2,10,26),deep,s*3.4,4.98,-.5,g);t.scale.setScalar(.92);oval(g,gold,s*3.4,4.98,-.5,.26,.26,.16,16)}
   plaque(g,'씽씽 탈것 상점',5.6,1.17,0,4.98,-.28,'#27508c','#fff3cd');box3(g,deep,0,4.98,-.42,5.8,1.3,.2);
   const keeper=crowd31.small({skin:'#ffe0c8',hair:'short',hairC:'#4a2f22',hat:'cap',hatC:'#ffc93d',top:'#3f7fd0',bot:'#27508c',fit:'shorts'});keeper.position.set(0,.12,-2.2);g.add(keeper);
-  for(const [k,c,x,z,ry] of [['car','#e8475f',3.1,2,-.5],['moto','#4fc38a',-1.2,2.2,.55],['bike','#ff9a3d',-3.8,2.2,.55]]){const v=build({k,c,p:k==='bike'?'':'캘리54'});v.position.set(x,.12,z);v.rotation.y=ry;g.add(v)}
+  for(const [k,c,x,z,ry] of [['car','#e8475f',3.1,2,-.5],['moto','#4fc38a',-1.2,2.2,.55],['bike','#ff9a3d',-3.8,2.2,.55]]){const v=build({k,c,p:k==='bike'?'':'캘리54'},true);v.position.set(x,.12,z);v.rotation.y=ry;g.add(v)}
   fuse(g);for(const [x,z,r] of [[-3.6,-1.8,1.9],[0,-1.8,1.9],[3.6,-1.8,1.9],[3.1,2,1.7],[-1.2,2.2,.85],[-3.8,2.2,.85]])solids.push({x:AT.x+x,z:AT.z+z,r})}
 
  // 타기와 내리기
@@ -10034,7 +10041,7 @@ const signal54=(()=>{
 
 // 5.4 • 마을 주차장. 여섯 칸, 10분에 5코인. 세워 둔 차는 서버(living51.park54)에 있고 그 동네 모두에게 보인다. 시간이 끝나면 저절로 집으로 간다.
 const park54=(()=>{
- const AT={x:56,z:11.8},PRICE=5,X=s=>AT.x-8+(s-1)*3.2,SZ=10.2,shown=new Map();let rows=[],mine=null,got='',timer=0,busy54=false,check=0;
+ const AT={x:56,z:11.8},PRICE=5,X=s=>AT.x-8+(s-1)*3.2,SZ=10.2,shown=new Map();let rows=[],mine=null,got='',timer=0,busy54=false,check=0,queue=[];
  {const g=new THREE.Group();g.position.set(AT.x,0,AT.z);S.add(g);const tar=M(0x8a92a3),white=M(0xffffff),blue=M(0x2f7ddb),deep=M(0x22456f),gold=M(0xffc93d);
   box3(g,tar,0,.03,.9,20.4,.06,14.4);box3(g,white,0,.075,-5,19.6,.03,.14);for(let i=0;i<=6;i++)box3(g,white,-9.6+3.2*i,.075,-1.7,.14,.03,6.6);
   for(let i=0;i<6;i++){box3(g,gold,-8+3.2*i,.2,-4.5,1.7,.24,.26)}
@@ -10050,12 +10057,15 @@ const park54=(()=>{
  function draw(){
   const want=new Map(rows.filter(r=>left(r)>0).map(r=>[r.s,r]));
   for(const [s,o] of shown){const r=want.get(s);if(r&&r.o===o.r.o&&r.k===o.r.k&&r.c===o.r.c&&r.p===o.r.p){o.r=r;continue}ride54.junk(o.g);shown.delete(s)}
-  for(const [s,r] of want){if(shown.has(s))continue;const v=ride54.good(r);if(!v)continue;const g=ride54.build(v);g.position.set(X(s),.06,SZ);S.add(g);const l=label((r.o===me.id?'내 차':r.n||'친구'),r.o===me.id?'rgba(20,110,90,.9)':'rgba(36,48,90,.85)');l.position.set(0,v.k==='car'?2.75:2.35,0);l.scale.multiplyScalar(.8);g.add(l);shown.set(s,{g,r})}
-  lotSolids.park54=[...shown.keys()].map(s=>({x:X(s),z:SZ,r:1.15}));cached31=null;ns31=-1}
+  queue=[...want].filter(([s,r])=>!shown.has(s)&&ride54.good(r));park();lay()}
+ // 세워 둔 차를 한 장면에 하나씩 만든다.
+ function park(){const n=queue.shift();if(!n)return;const [s,r]=n;if(shown.has(s))return;const v=ride54.good(r),g=ride54.build(v,true);g.position.set(X(s),.06,SZ);S.add(g);const l=label((r.o===me.id?'내 차':r.n||'친구'),r.o===me.id?'rgba(20,110,90,.9)':'rgba(36,48,90,.85)');l.position.set(0,v.k==='car'?2.75:2.35,0);l.scale.multiplyScalar(.8);g.add(l);shown.set(s,{g,r})}
+ function lay(){lotSolids.park54=[...shown.keys(),...queue.map(q=>q[0])].map(s=>({x:X(s),z:SZ,r:1.15}));cached31=null;ns31=-1}
  const see=(wait=300)=>{clearTimeout(timer);timer=setTimeout(()=>{if(document.hidden||!me.name||moving)return;rpc('see').catch(()=>{})},wait)};
  function step(p){
   const t=now();if(got!==zone&&me.name&&!moving){got=zone;rows=[];draw();see(900)}
   if(t>check){check=t+1000;if([...shown.values()].some(o=>left(o.r)<=0)){draw()}if(mine&&left(mine)<=0){mine=null;toast('주차 시간이 끝나서 차가 집으로 돌아갔어.')}}
+  if(queue.length)park();
   const vis=!inRoom;for(const o of shown.values())if(o.g.visible!==vis)o.g.visible=vis}
  const spot=p=>{if(inRoom||p.z<SZ-3||p.z>SZ+7||Math.abs(p.x-AT.x)>10.2)return 0;let best=0,bd=9;for(let s=1;s<7;s++){if(shown.has(s))continue;const d=Math.abs(p.x-X(s))+Math.max(0,p.z-SZ-4)*.3;if(d<bd){bd=d;best=s}}return bd<9?best:0};
  function near(p){
@@ -10235,7 +10245,7 @@ const work54=(()=>{
  const eul=k=>info(k)[1]+(k==='bridge'||k==='lake'?'를':'을'),ga=k=>info(k)[1]+(k==='bridge'||k==='lake'?'가':'이');
  const size=(k,r)=>{const v=info(k);return r%2?[v[3],v[2]]:[v[2],v[3]]},turn=(r,x,z)=>[[x,z],[z,-x],[-x,-z],[-z,x]][r];
  const tone=c=>new THREE.Color(c).convertSRGBToLinear(),C=c=>M(tone(c));
- let rows=[],mine=null,full=false,got='',timer=0,day='',busyW=false,placing=null,ghost=null,ghostKey='',okAt=0;const shown=new Map();
+ let rows=[],mine=null,full=false,got='',timer=0,day='',busyW=false,placing=null,queue=[],ghost=null,ghostKey='',okAt=0;const shown=new Map();
  const seoul=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
  const good=w=>w&&info(w.k)&&Number.isInteger(w.x)&&Number.isInteger(w.z)&&w.r>=0&&w.r<4&&['set','build','done'].includes(w.s);
 
@@ -10322,15 +10332,17 @@ const work54=(()=>{
  function draw(){
   const list=rows.filter(w=>good(w)&&fits(w,false)),want=new Map(list.map(w=>[w.id,w])),keyOf=w=>[w.k,w.x,w.z,w.r,w.s,w.n,list.some(a=>a.s==='done'&&onRiver(w,a))].join();
   for(const [id,o] of shown)if(!want.has(id)||keyOf(want.get(id))!==o.key){junk(o.g);shown.delete(id)}
-  const S54=[];decks54.length=0;
-  for(const w of list){const over=list.some(a=>a.s==='done'&&onRiver(w,a));if(!shown.has(w.id)){const g=build(w,{over});S.add(g);shown.set(w.id,{g,w,key:keyOf(w)})}
+  const S54=[];decks54.length=0;queue=[];
+  for(const w of list){const over=list.some(a=>a.s==='done'&&onRiver(w,a));if(!shown.has(w.id))queue.push([w,over,keyOf(w)]);
    // 강 위 다리: 강의 가로 방향에서 다리가 얼마나 떨어졌는지
    const cuts=w.k==='river'?list.filter(b=>b.s==='done'&&onRiver(b,w)).map(b=>{const dx=b.x-w.x,dz=b.z-w.z;return[dx,-dz,-dx,dz][w.r]}):[];
    for(const [x,z,r] of body(w,cuts,over)){const q=turn(w.r,x,z);S54.push({x:w.x+q[0],z:w.z+q[1],r})}
    if(w.k==='bridge'&&w.s==='done')decks54.push(w)}
   for(let i=benches.length;i--;)if(benches[i].work54)benches.splice(i,1);
   for(const w of list)if(w.k==='park'&&w.s==='done')for(const s of [-1,1]){const q=turn(w.r,s*4.1,2.1);benches.push({x:w.x+q[0],z:w.z+q[1],ry:w.r*Math.PI/2,work54:1})}
-  lotSolids.work54=S54;cached31=null;ns31=-1}
+  lotSolids.work54=S54;cached31=null;ns31=-1;raise()}
+ // 한 장면에 하나씩 지어서 동네에 들어올 때 멈칫하지 않게 한다.
+ function raise(){const q=queue.shift();if(!q||shown.has(q[0].id))return;const g=build(q[0],{over:q[1]});S.add(g);shown.set(q[0].id,{g,w:q[0],key:q[2]})}
  function lift(x,z){for(const w of decks54){let a=x-w.x,b=z-w.z;if(w.r%2){const t=a;a=b;b=t}if(Math.abs(a)<1.95&&Math.abs(b)<4.4)return arch(b)}return 0}
 
  // ---- 놓을 수 있는 자리 ----
@@ -10401,6 +10413,7 @@ const work54=(()=>{
  function step(dt,p){
   if(got!==zone&&me.name&&!moving){got=zone;rows=[];mine=null;if(placing)quit();draw();see(1100)}
   if(day&&day!==seoul()&&!moving){day=seoul();see(2000+Math.random()*20000)}
+  if(queue.length)raise();
   if(placing){if(inRoom||moving||busRide37.on||!mine)quit();else if(p)aim(p)}
   const t=performance.now()/1000;
   for(const o of shown.values()){const vis=!inRoom&&!(placing&&o.w.id===mine?.id);if(o.g.visible!==vis)o.g.visible=vis;if(!vis||o.w.s!=='done')continue;
