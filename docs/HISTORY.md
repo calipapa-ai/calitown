@@ -38,6 +38,7 @@
 | 크리스마스 음악 | Claude | 배경음악을 단조 왈츠에서 장조 캐럴 메들리로 바꿈(징글벨, Deck the Halls, We Wish You a Merry Christmas. 모두 저작권 끝난 곡, 편곡은 tools/make-bgm-xmas.py). 예전 곡은 tools/make-bgm.py 로 다시 만들 수 있음. 소개 영상도 같은 파일(winter-bgm.mp3)을 쓰므로 음악을 바꾸면 intro/index.html 의 ?v= 도 올리기 |
 | 탈것 상점 | Claude | 광장 오른쪽 길가에 씽씽 탈것 상점(ride54, 메뉴 이동 칸에도 있음). 자전거 100, 오토바이 250, 자동차 400코인(RIDES54). 색은 공짜로 바꾸고 오토바이와 자동차는 번호판(숫자, 한글 8글자)도 정함. 타기/내리기 단추, 점프 단추는 경적. 타고 있는지는 track()의 ride 와 act 신호로 알리고, 놀이, 방, 버스, 앉기에서는 저절로 내림. 서버에는 calitown-ride54.sql 을 먼저 실행 |
 | 길 찾기 | Claude | 메뉴 이동 칸의 길 찾기(nav54). 주소(동, 호), 장소, 친구나 가게 이름을 치면 바닥에 화살표 길이 나옴. 길은 2m 칸으로 장애물을 피해 내 화면에서만 계산(신호와 SQL 없음). 도로 양 끝 터널 입구를 열고, 탈것으로 들어가면 다른 동네로 이어짐(cross). 걸어서는 못 넘어감. 친구 지도의 장소 소식은 presence 자리가 넉넉할 때만 보내게 바꿈 |
+| 버스 여행, 신호등, 주차장 | Claude | 버스 중간 그림 화면을 빼고 1분 여행으로 바꿈(마을 길 12초, trip54의 터널, 바다 다리, 숲길, 터널 36초, 새 동네 길 11초). 창밖 보기, 바로 내리기 단추. 새 동네 접속은 도착 길에서 함. 광장 앞 신호등(signal54)은 Date.now 30초 주기라 신호를 안 보냄. 마을 주차장(park54) 여섯 칸, 10분 5코인, 그 동네 모두에게 보이고 시간이 끝나면 저절로 사라짐. 서버에는 calitown-park54.sql 을 먼저 실행(ride54 다음) |
 
 운영 DB 변경 이력
 - 초기 calitown_setup → upgrade.sql(ct_block, ct_places, ct_stock, ct_receipts, ct_earn 상한) → 3.1 메시지(ct_mail31 스키마) → 5.1 리빙(living51 스키마)

@@ -29,9 +29,12 @@ async def shop(part):
         else:
             own = [{'k': 'bike', 'c': '#ff9a3d', 'p': ''}, {'k': 'moto', 'c': '#4fc38a', 'p': '34캘리'}, {'k': 'car', 'c': '#3f8cf0', 'p': '12캘3456'}]
             await A.evaluate("own=>{const k='ride54.'+__t.me.id;localStorage.setItem(k,JSON.stringify({own,last:'car'}))}", own); await A.reload(wait_until='commit'); await A.wait_for_function('()=>window.__t'); await A.wait_for_timeout(1500)
+            # 그리느라 느려지면 빠르기를 못 잰다. 재는 동안만 그리기를 끈다.
+            await A.evaluate('()=>{window.R0=__t.R.render;__t.R.render=()=>{}}')
             await put(-20, 22.5); await A.wait_for_timeout(300); walk = await go('ArrowRight', 1500); print('걷기', round(walk, 1)); top = {}
             for v in own:
-                await put(-40, 22.5, 1.57); await A.evaluate("v=>__t.ride54.on(v)", v); await A.wait_for_timeout(400); top[v['k']] = await go('ArrowRight', 2600); await A.screenshot(path=f"tests/out/ride-{v['k']}.png"); assert (await at())[2] == v['k']; await A.evaluate("()=>__t.ride54.off(true)")
+                await put(-40, 22.5, 1.57); await A.evaluate("v=>__t.ride54.on(v)", v); await A.wait_for_timeout(400); top[v['k']] = await go('ArrowRight', 2600); await A.evaluate('()=>{__t.R.render=R0}'); await A.wait_for_timeout(500); await A.screenshot(path=f"tests/out/ride-{v['k']}.png"); assert (await at())[2] == v['k']; await A.evaluate("()=>__t.ride54.off(true)"); await A.evaluate('()=>{__t.R.render=()=>{}}')
+            await A.evaluate('()=>{__t.R.render=R0}')
             print('빠르기', {k: round(v, 1) for k, v in top.items()}); assert walk < top['bike'] < top['moto'] < top['car'] < 18
             await put(0, 22.5, 0); await A.locator('#ride54').click(); await A.wait_for_timeout(400); assert (await at())[2] == 'car' and await A.inner_text('#ride54') == '내리기' and '빵빵' in await A.inner_text('#bJump')
             await A.click('#bJump'); assert await A.evaluate("()=>__t.people.get(__t.me.id).y") == 0

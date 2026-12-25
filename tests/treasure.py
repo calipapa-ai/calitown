@@ -21,7 +21,7 @@ async def main():
         await A.wait_for_function('()=>__t.treasure54.spots.length>=8', timeout=30000)
         for zone in ('0-1', '0-3'):
             if zone != '0-1':
-                await A.evaluate(f"()=>__t.ride('{zone}')"); await A.wait_for_function(f"()=>__t.zone==='{zone}'", timeout=30000); await A.wait_for_timeout(2500)
+                await A.evaluate(f"()=>{{__t.ride('{zone}');setTimeout(()=>__t.busRide37.skip(),1500)}}"); await A.wait_for_function(f"()=>__t.zone==='{zone}'", timeout=30000); await A.wait_for_timeout(2500)
             r = await A.evaluate(REACH); print(zone, r); assert r['자리'] > 300 and not r['못가는자리']
         await A.wait_for_function('()=>__t.treasure54.spots.length>=6', timeout=30000)
         await A.evaluate("()=>{const o=__t.treasure54.spots[0],p=__t.people.get(__t.me.id);p.x=o.x;p.z=o.z+3}"); await A.wait_for_timeout(1500); await A.screenshot(path='tests/out/treasure0.png')
