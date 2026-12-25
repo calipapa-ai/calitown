@@ -48,4 +48,5 @@
 - 아파트(calitown-flat54.sql) 실행함
 - 탈것 상점(calitown-ride54.sql) 실행함
 - 마을 주차장(calitown-park54.sql) 실행함
+- 할아버지 마을 공사(calitown-work54.sql) 실행함
 - 데이터 정리: 집 1개 삭제, 가게 1개 자리 옮김
