@@ -43,4 +43,5 @@
 - 이층집(calitown-stairs54.sql), 구름 강아지(calitown-pup54.sql) 실행함
 - 의상샵(calitown-dress54.sql) 실행함
 - 아파트(calitown-flat54.sql) 실행함
+- 탈것 상점(calitown-ride54.sql) 실행함
 - 데이터 정리: 집 1개 삭제, 가게 1개 자리 옮김
