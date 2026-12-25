@@ -46,4 +46,5 @@
 - 의상샵(calitown-dress54.sql) 실행함
 - 아파트(calitown-flat54.sql) 실행함
 - 탈것 상점(calitown-ride54.sql) 실행함
+- 마을 주차장(calitown-park54.sql) 실행함
 - 데이터 정리: 집 1개 삭제, 가게 1개 자리 옮김
