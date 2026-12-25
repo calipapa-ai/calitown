@@ -36,6 +36,7 @@
 | GPT 점검 반영 | GPT 점검, Claude 확인 | 화면 밖 배경 안 그리기, 절약 화질에서 다시 올라오기, 천천히 걸을 때 가짜 멈춤 신호 없애기, 화질 복구 때 해상도 한 번만 바꾸기, 밤 불빛 계산 줄이기, 소나무 구슬 한 덩어리로, 바닥 무늬 한 번만 만들기. 그대로 둔 것: 위치 전송 3초 상한(20명쯤 모이면 Supabase Pro 필요), 그림자 갱신 주기. 시험: tests/view.py |
 | 보물찾기 대결 | Claude | 2~4명이 같은 상자 10개(황금 2개는 2점)를 2분 동안 먼저 찾기. 술래잡기 방(play38)의 mode 'hunt'로 얹음. 상자 자리는 시작과 상태 신호의 box로 보내고 방장이 먼저 연 사람을 정함(tag38:box). 혼자 연습은 연습 친구 둘이고 신호와 코인 없음. 시험: tests/hunt.py |
 | 크리스마스 음악 | Claude | 배경음악을 단조 왈츠에서 장조 캐럴 메들리로 바꿈(징글벨, Deck the Halls, We Wish You a Merry Christmas. 모두 저작권 끝난 곡, 편곡은 tools/make-bgm-xmas.py). 예전 곡은 tools/make-bgm.py 로 다시 만들 수 있음. 소개 영상도 같은 파일(winter-bgm.mp3)을 쓰므로 음악을 바꾸면 intro/index.html 의 ?v= 도 올리기 |
+| 탈것 상점 | Claude | 광장 오른쪽 길가에 씽씽 탈것 상점(ride54, 메뉴 이동 칸에도 있음). 자전거 100, 오토바이 250, 자동차 400코인(RIDES54). 색은 공짜로 바꾸고 오토바이와 자동차는 번호판(숫자, 한글 8글자)도 정함. 타기/내리기 단추, 점프 단추는 경적. 타고 있는지는 track()의 ride 와 act 신호로 알리고, 놀이, 방, 버스, 앉기에서는 저절로 내림. 서버에는 calitown-ride54.sql 을 먼저 실행 |
 
 운영 DB 변경 이력
 - 초기 calitown_setup → upgrade.sql(ct_block, ct_places, ct_stock, ct_receipts, ct_earn 상한) → 3.1 메시지(ct_mail31 스키마) → 5.1 리빙(living51 스키마)
