@@ -3186,7 +3186,7 @@ function wearUpdate(){save();const p=people.get(me.id);if(p)restyle(p,myLook(),m
 $('go').onclick=async()=>{const n=clean($('nm').value,10);if(!n){$('nm').focus();$('nm').placeholder='이름을 꼭 적어 줘!';return}
  const first=!me.name;Object.assign(me,draft);me.name=n;save();$('make').hidden=true;
  const p=people.get(me.id);if(p)restyle(p,myLook(),me.name);else spawn(me.id,myLook(),me.name,1+Math.random()*1.3,18);if(first&&festive)visitPlaza(true);
- try{setMy(await api('ct_join',{p_name:me.name,p_look:myLook()}));await moveLocal()}catch(e){toast(errMsg(e))}
+ try{setMy(await api('ct_join',{p_name:me.name,p_look:myLook()}));bell54.ring();await moveLocal()}catch(e){toast(errMsg(e))}
  track();if(!ch)connect();network30.pulse();if(first)ride(zone,null,true);};
 $('bLook').onclick=openMake;
 
@@ -10237,6 +10237,10 @@ const nav54=(()=>{
  return{road,open,start,stop,guess,names,find,cross,step(dt,p){step(dt,p);const show=!!ride54.riding&&!target;if(btn.classList.contains('on')!==show)btn.classList.toggle('on',show)},get crossing(){return crossing},get target(){return target},get path(){return path},get at(){return at}}
 })();
 
+// 5.4 • 빠비 폰 알림. 들어올 때, 돌아올 때, 노는 동안 20분마다 서버에 알린다. 울릴지는 서버(ct_bell54)가 정한다. 실패해도 게임에는 아무 일 없다.
+const bell54=(()=>{let last=-1e9;const ring=()=>{const t=performance.now();if(useLocal||document.hidden||!me.name||t-last<6e5)return;last=t;db.rpc('ct_bell54',{p_id:me.id,p_secret:me.secret}).then(()=>{},()=>{})};
+ document.addEventListener('visibilitychange',()=>setTimeout(ring,1500));setInterval(ring,12e5);return{ring}})();
+
 // 5.4 • 할아버지 마을 공사. 설계도를 사서(500코인) 자리를 정하고 할아버지에게 말하면 다음 날(한국 시간 자정) 완성된다.
 // 자료는 서버(living51.work54)에 있고 그 동네 모두에게 보인다. 크기는 calitown-work54.sql 의 size54 와 같아야 한다.
 const work54=(()=>{
@@ -10635,7 +10639,7 @@ gfx38.boot();
  // 캘리랩에서 쿠폰을 가져온 경우
  let take=null;const m=location.hash.match(/^#ct-take=(.*)$/);if(m){try{take=JSON.parse(decodeURIComponent(m[1]))}catch{}history.replaceState(null,'',location.pathname+location.search)}
  if(!useLocal){try{db=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:20}}})}catch{useLocal=true}}
- if(me.name){spawn(me.id,myLook(),me.name,1+Math.random()*1.3,18);if(festive)visitPlaza(true);try{setMy(await api('ct_join',{p_name:me.name,p_look:myLook()}));await moveLocal()}catch(e){toast(errMsg(e))}}
+ if(me.name){spawn(me.id,myLook(),me.name,1+Math.random()*1.3,18);if(festive)visitPlaza(true);try{setMy(await api('ct_join',{p_name:me.name,p_look:myLook()}));bell54.ring();await moveLocal()}catch(e){toast(errMsg(e))}}
  else openMake();
  if(Array.isArray(take)&&take.length&&me.name){try{setMy(await api('ct_bag_add',{p_items:take.filter(x=>x&&x.k==='coupon').slice(0,50)}));toast('쿠폰 '+take.length+'장을 가방에 넣었어!')}catch(e){toast(errMsg(e))}}
  if(my.house)zone=my.house.zone;else zone=me.homeZone||base;
